@@ -54,10 +54,11 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
     void *paged_k_cache_ptr,
     void *paged_v_cache_ptr,
     void *output_ptr,
-    int const *qo_indptr_buffer_ptr,
+    int first_token_pos,
+    int num_tokens,
+    int seq_len,
     int const *paged_kv_indptr_buffer_ptr,
     int const *paged_kv_indices_buffer_ptr,
-    int const *paged_kv_last_page_len_buffer_ptr,
     int16_t request_id,
     bool qk_norm,
     bool rope,
@@ -88,18 +89,9 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
 
   float const sm_scale = 1.0f / sqrtf(static_cast<float>(HEAD_DIM)) * log2e;
 
-  int const first_token_pos = qo_indptr_buffer_ptr[request_id];
-  int const last_token_pos = qo_indptr_buffer_ptr[request_id + 1];
-  if (first_token_pos == last_token_pos) {
-    return;
-  }
-  int const num_tokens = last_token_pos - first_token_pos;
-
   int const first_page_pos = paged_kv_indptr_buffer_ptr[request_id];
   int const last_page_pos = paged_kv_indptr_buffer_ptr[request_id + 1];
   int const num_pages = last_page_pos - first_page_pos;
-  int const seq_len = (num_pages - 1) * PAGE_SIZE +
-                      paged_kv_last_page_len_buffer_ptr[request_id];
 
   // Page indices in static shared memory
   __shared__ __align__(16) int page_indices[MAX_PAGES_PER_REQUEST];
@@ -143,6 +135,9 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
 
   constexpr size_t S_O_OFFSET = S_D_OFFSET + S_D_SIZE;
   constexpr size_t S_O_SIZE = sizeof(float) * Q_ROWS * HEAD_DIM;
+
+  static_assert(S_O_OFFSET + S_O_SIZE <= mirage::runtime::MAX_DYNAMIC_SHARED_MEMORY_SIZE,
+                "attention workspace exceeds the persistent worker LDS");
 
   bf16 *s_q = reinterpret_cast<bf16 *>(smem + S_Q_OFFSET);
   bf16 *s_k = reinterpret_cast<bf16 *>(smem + S_K_OFFSET);

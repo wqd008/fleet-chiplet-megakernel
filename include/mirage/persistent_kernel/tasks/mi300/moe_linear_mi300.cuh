@@ -62,14 +62,15 @@ __device__ __forceinline__ void
                             int expert_offset) {
   using namespace ck_tile;
 
-  // Select tile sizes based on batch size (same heuristic as linear_ck_mi300)
-  constexpr bool use_large_tile = (BATCH_SIZE > 16);
+  // Prefer the 64-column tile for a narrow shard when K fits that pipeline.
+  constexpr bool use_large_tile = (BATCH_SIZE > 16 && (OUTPUT_SIZE >= 128 || REDUCTION_SIZE % 256 != 0));
   constexpr index_t MPerBlock = use_large_tile ? 32 : 16;
   constexpr index_t NPerBlock = use_large_tile ? 128 : 64;
   constexpr index_t KPerBlock = use_large_tile ? 128 : 256;
 
   constexpr index_t LoopM = (BATCH_SIZE + MPerBlock - 1) / MPerBlock;
   constexpr index_t LoopN = (OUTPUT_SIZE + NPerBlock - 1) / NPerBlock;
+  static_assert(REDUCTION_SIZE % KPerBlock == 0, "expert K must contain whole CK tiles");
   constexpr index_t NumLoopK = REDUCTION_SIZE / KPerBlock;
 
   constexpr index_t MWarp = 1;
@@ -122,11 +123,6 @@ __device__ __forceinline__ void
   }
 #endif
 
-  // Unpack expert_offset and n_tile_idx from packed metadata:
-  //   lower 16 bits = expert_offset, upper 16 bits = n_tile_idx
-  int const actual_expert_offset = expert_offset & 0xFFFF;
-  int const n_tile_idx = (expert_offset >> 16) & 0xFFFF;
-
   // MI300X adaptation / robustness guard.
   // `d_mask` is produced by the routing task (moe_topk_softmax_mi300).  Measured
   // on this machine, the MoE task can observe it in an inconsistent state --
@@ -143,7 +139,7 @@ __device__ __forceinline__ void
 
   // Iterate over activated experts with stride
 #pragma unroll 1
-  for (int ae_idx = actual_expert_offset;
+  for (int ae_idx = expert_offset;
        ae_idx < n_act;
        ae_idx += EXPERT_STRIDE) {
     // Get the actual expert ID from the mask (dense list of active expert IDs)
@@ -162,28 +158,16 @@ __device__ __forceinline__ void
     // For W2 with BATCH_SIZE>1, each token may have a different topk_slot.
     // We can't represent per-row offsets in a single CK Tile tensor view,
     // so W2 processes one token at a time.
-    constexpr index_t W2_LoopM_Outer = W13_LINEAR ? 1 : BATCH_SIZE;
-    constexpr index_t W2_BatchPerIter = W13_LINEAR ? BATCH_SIZE : 1;
-    constexpr index_t EffectiveLoopM = W13_LINEAR ? LoopM :
-        ((W2_BatchPerIter + MPerBlock - 1) / MPerBlock);
+    constexpr index_t m_tiles = W13_LINEAR ? LoopM : BATCH_SIZE;
+    for (index_t m_iter = 0; m_iter < m_tiles; ++m_iter) {
+      index_t const m_offset = W13_LINEAR ? m_iter * MPerBlock : m_iter;
+      index_t const m_size = W13_LINEAR ? min(index_t(MPerBlock), index_t(BATCH_SIZE) - m_offset) : 1;
+      if constexpr (!W13_LINEAR) {
+        if (expert_routing[m_offset] == 0) continue;
+      }
 
-    // Loop over tokens individually for W2, or all at once for W13
-    for (index_t w2_tok = 0; w2_tok < W2_LoopM_Outer; ++w2_tok) {
-
-    // Loop over M-tiles (batch dimension)
-    for (index_t m_iter = 0; m_iter < EffectiveLoopM; ++m_iter) {
-      index_t const m_local = m_iter * MPerBlock;
-      index_t const m_offset = W13_LINEAR ? m_local : w2_tok;
-      index_t const m_size = W13_LINEAR
-                                 ? ((m_local + MPerBlock <= BATCH_SIZE)
-                                        ? MPerBlock
-                                        : (BATCH_SIZE - m_local))
-                                 : 1;
-
-      // Each task handles one N-tile (indexed by n_tile_idx from bid.y)
-      // instead of looping over all N-tiles (eliminates redundant compute).
-      if (n_tile_idx < LoopN) {
-        index_t n_iter = n_tile_idx;
+      // Both pointers already start at this task's N shard.
+      for (index_t n_iter = 0; n_iter < LoopN; ++n_iter) {
         index_t const n_offset = n_iter * NPerBlock;
         index_t const n_size = (n_offset + NPerBlock <= OUTPUT_SIZE)
                                    ? NPerBlock
@@ -198,10 +182,8 @@ __device__ __forceinline__ void
           a_row_stride = REDUCTION_SIZE;
         } else {
           // W2: input is [batch, topk, reduction], one token at a time
-          int w2_topk_slot = 0;
-          int route_val = expert_routing[w2_tok];
-          if (route_val > 0) w2_topk_slot = route_val - 1;
-          a_base = d_input + w2_tok * (NUM_TOPK * REDUCTION_SIZE)
+          int const w2_topk_slot = expert_routing[m_offset] - 1;
+          a_base = d_input + m_offset * (NUM_TOPK * REDUCTION_SIZE)
                    + w2_topk_slot * REDUCTION_SIZE;
           a_row_stride = REDUCTION_SIZE;
         }
@@ -252,7 +234,7 @@ __device__ __forceinline__ void
           index_t m_lane = lane_id >> 5;
           index_t global_m = m_offset + tile_row;
 
-          if (global_m < BATCH_SIZE) {
+          if (tile_row < m_size) {
             int const route_val = expert_routing[global_m];
             if (route_val != 0) {
               int const topk_slot = route_val - 1;
@@ -296,7 +278,7 @@ __device__ __forceinline__ void
           index_t global_m = m_offset + tile_row;
           index_t global_n_base = n_offset + tile_col_base;
 
-          if (global_m < BATCH_SIZE) {
+          if (tile_row < m_size) {
             int const route_val = expert_routing[global_m];
             if (route_val != 0) {
               int const topk_slot = route_val - 1;
@@ -332,7 +314,6 @@ __device__ __forceinline__ void
         __syncthreads();
       } // n_iter
     }   // m_iter
-    }   // w2_tok (W2 per-token loop, trivial for W13)
   }     // activated expert loop
 }
 

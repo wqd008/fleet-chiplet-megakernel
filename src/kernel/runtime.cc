@@ -388,15 +388,18 @@ void register_mugraph(
             // the request dimension
             task.task_metadata.request_id = bid.x;
           }
-          // Set expert_offset for MoE tasks
+          // MI300 expert GEMMs receive N-sharded weight and output pointers.
+          if (task_type == TASK_MOE_W13_LINEAR_MI300 ||
+              task_type == TASK_MOE_W2_LINEAR_MI300) {
+            task.task_metadata.expert_offset = bid.x;
+          }
+          // Set expert_offset for tasks that decode both grid coordinates.
           // Pack expert_offset (bid.x) and n_tile_idx (bid.y) into one int:
           //   lower 16 bits = expert_offset, upper 16 bits = n_tile_idx
           if (task_type == TASK_MOE_W13_LINEAR_SM100 ||
               task_type == TASK_MOE_W2_LINEAR_SM100 ||
               task_type == TASK_MOE_W13_LINEAR_SM90 ||
               task_type == TASK_MOE_W2_LINEAR_SM90 ||
-              task_type == TASK_MOE_W13_LINEAR_MI300 ||
-              task_type == TASK_MOE_W2_LINEAR_MI300 ||
               task_type == TASK_LINEAR_SILU_MI300) {
             task.task_metadata.expert_offset =
                 (int)((bid.y << 16) | (bid.x & 0xFFFF));
