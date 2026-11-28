@@ -1,0 +1,38 @@
+# Fleet + MI300X 复现计划：Mixtral、DeepSeekMoE 和 DiT
+
+起点为 `fix/mi300x-moe-baseline` 分支的 `c893ed1`。Qwen3-30B-A3B 已在 gfx942 上验证。以下三项是待实现的移植，顺序为 **Mixtral-8x7B-v0.1 → DeepSeekMoE-16B-base → DiT-XL/2-256**。前两项共用 MoE 单层检查和 decoder 构图，DiT 另建去噪网络入口。[Qwen 正确性基线](../results/2026-11-28-MI300X-MoE-baseline.md) · [已有性能对照](../results/2026-11-28-MI300X-Qwen-MoE-gang-profiling/README.md)
+
+## 第一个可交付结果：Mixtral 真实单层
+
+**先改两个入口。** 当前单层脚本写死了 Qwen 的尺寸，且从已生成的 logits 开始检查。当前 demo 的普通 gate 投影则用 `num_experts // 64` 计算任务数，代入 Mixtral 的 8 个专家会得到 0。首轮要把 gate 投影也纳入验证，否则即使单层脚本通过，完整模型仍可能在 router 之前失败。[单层检查](../../experiments/check_mi300x_moe.py) · [MoE 构图](../../demo/qwen3/demo_30B_A3B.py)
+
+1. 在原 MI300X 容器记录所用 checkout、模型快照和 ROCm/PyTorch 版本。先运行下方已有的 Qwen 回归命令，保留普通版和 gang 版的输出。
+2. 将单层脚本的 hidden、专家中间维度、专家数、top-k 和权重归一化规则改为可配置，保留 Qwen 默认值。支持人工指定的无并列 logits，以及从参考模型保存的真实层输入和权重。
+3. 适配 Mixtral 的 8 列 gate 输出、GQA 和专家权重布局。若投影内部需要填充，只允许 8 个真实专家参与 top-2。逐层打包 W13/W2 权重并记录加载峰值显存。
+4. 用同一份真实层输入，在 batch 1、8、32 分别跑普通 W2 和 gang W2。依次核对 gate logits、top-2 ID 和权重、W13、激活、W2、加权输出。额外构造一次同一专家在不同 token 上占据不同 top-k 槽位的输入，验证 W2 的索引。**首个完成标志是六组单层结果均可重跑，并保存参考值和误差。**
+
+在原容器执行以下命令可重跑已有的 Qwen 单层检查。两个临时目录分别保存各自的 JIT 产物。
+
+```bash
+source /shared-docker/fleet-runs/env
+(cd "$(mktemp -d)" && python "$MIRAGE_HOME/experiments/check_mi300x_moe.py" --batch 32)
+(cd "$(mktemp -d)" && python "$MIRAGE_HOME/experiments/check_mi300x_moe.py" --batch 32 --gang)
+```
+
+## 三个模型的实施与验收
+
+| 模型 | 接下来实现什么 | 何时算复现完成 |
+|---|---|---|
+| **Mixtral-8x7B-v0.1** | 将已验证的单层接入完整 32 层 decoder。按模型配置处理 RoPE、GQA 和 KV cache。分别控制 W13、W2 的 gang 开关。 | 与 Transformers 对照固定前缀的 logits 和多步 greedy 输出，保留两个不同提示的结果。采集 batch 1 的专家阶段时间线，此时只有两个活跃专家，适合观察 XCD 分工。[官方配置](https://huggingface.co/mistralai/Mixtral-8x7B-v0.1/blob/main/config.json) |
+| **DeepSeekMoE-16B-base** | 保留首层稠密 FFN。后续 MoE 层由 64 个路由专家选 6 个，两个共享专家在官方实现中合并为中间宽度 2816 的 FFN。将两条分支接到同一输入，明确汇合和残差位置。 | 分别对齐共享 FFN 输出、加权路由输出、合并残差后的输出，再对齐完整 28 层的 logits 和多步生成。时间线保留两条分支的起止时间和汇合等待。[官方配置](https://huggingface.co/deepseek-ai/deepseek-moe-16b-base/blob/main/config.json) · [参考实现](https://huggingface.co/deepseek-ai/deepseek-moe-16b-base/blob/main/modeling_deepseek.py) |
+| **DiT-XL/2-256** | 以一次完整 `model(x_t, t, y)` 去噪前向为边界。先跑一个含条件调制、LayerNorm、带 bias 的 QKV、双向 attention、tanh 近似 GELU 和门控残差的 block，再接 patch/位置/条件嵌入、28 个 block 与最终投影、unpatchify。 | 固定 latent、类别和 timestep，对齐首层、中层、末层及最终噪声预测和方差通道。再接回官方采样器，固定随机种子、采样步数及 guidance 核对多步轨迹。256 版通过后再测 512 版。[官方实现](https://github.com/facebookresearch/DiT/blob/main/models.py) · [采样入口](https://github.com/facebookresearch/DiT/blob/main/sample.py) |
+
+**DeepSeek 先解决两个已定位的差异。** 官方配置的 `norm_topk_prob=false` 表示选出 top-6 后保留原 softmax 概率；Fleet MI300 代码生成固定传入 `renormalize=true`，要将这一语义从模型传到 router，并回归 Qwen。其次，DeepSeek W2 的 `K=1408` 可被 128 整除。普通 W2 在 batch ≤16 时选 256 并要求整除，gang W2 已有选择 128 的路径。先用 batch 1、8 验证普通 W2 的兼容 tile，再比较调度性能。[router 代码生成](../../src/kernel/task_register.cc) · [普通专家模板](../../include/mirage/persistent_kernel/tasks/mi300/moe_linear_mi300.cuh) · [gang 专家模板](../../include/mirage/persistent_kernel/tasks/mi300/gang_moe_linear_mi300.cuh)
+
+**DiT 先验证双向 attention。** 256×256 图像对应 `[B,4,32,32]` latent，2×2 patch 产生 256 个 token，1152 维隐藏状态分 16 头，每头 72 维。先在这个真实形状下用后方 patch 的扰动验证前方 patch 的输出能随之变化，并与官方 block 对照，再接完整网络。[DiT 模型定义](https://github.com/facebookresearch/DiT/blob/main/models.py)
+
+## 性能记录与交付
+
+- **两种 MoE** 分别报告 prefill、稳态 decode TPOT 和整批 token/s。保留默认普通版、编入 gang 支持但执行零个 gang 任务的普通版，以及独立选择 W13/W2 后最快的正确配置。记录 worker 静态 LDS 大小，沿用相同权重、提示、输出长度、精度及计时边界。
+- **DiT** 先在 batch 1、4 报告 ms/denoiser forward，再报告固定步数的采样总耗时。使用 classifier-free guidance 时标注网络实际 batch，VAE 解码单独计时。
+- **每个模型交付**可运行入口、固定输入与数值对照、预热后的重复计时及一份按算子和 XCD 展开的 trace。若某个算子仍通过外部 PyTorch/HIP 调用执行，在图和结果表中标明边界，便于后续与自研生成器比较。
