@@ -4,6 +4,10 @@ Fleet is a cooperative task scheduling system for LLM inference on AMD MI350 GPU
 
 **Paper**: [Fleet: Hierarchical Task-based Abstraction for Megakernels on Multi-Die GPUs](https://arxiv.org/abs/2604.15379) (submitted to ASPLOS 2027)
 
+## Qwen3 MoE on MI300X
+
+This fork runs the Qwen3-30B-A3B megakernel on gfx942. The [MI300X baseline report](docs/results/2026-11-28-MI300X-MoE-baseline.md) includes the pinned environment, single-layer numerical checks, full-model greedy comparisons, and commands for gang and non-gang execution.
+
 ## Key Ideas
 
 Modern multi-die GPUs like the AMD MI350 have 8 XCDs, each with its own 4 MB L2 cache. Traditional megakernel schedulers dispatch tasks to workers without regard for die topology, causing L2 thrashing when multiple XCDs read the same weights simultaneously.
