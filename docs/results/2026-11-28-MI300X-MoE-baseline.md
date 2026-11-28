@@ -47,6 +47,8 @@ fork 已经合并 `70cb04e` 的 gfx942 移植和后续环境、结果记录。�
 
 Fleet 的 combine 使用 FP32 权重，在 FP32 中累加残差和专家输出，最后转换为 BF16。Transformers 4.57.1 的 Qwen3 MoE 会先将路由权重转回激活精度，再将专家贡献累加到激活精度的输出，残差在后续步骤相加。这些舍入顺序确实不同。本次测量只能定位首次分歧的候选分数，无法将差值唯一归因到某个算子。[Transformers 参考实现](https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/qwen3_moe/modeling_qwen3_moe.py#L226-L264)
 
+后续真机对照定位了两个分歧位置的数值原因，并已在只改变 Transformers 的 MoE 合并运算时复现第 144 步的两个候选分数。[长序列舍入排查](2026-11-28-MI300X-MoE-long-rounding.md)
+
 ## 在已配置的实例上复跑
 
 宿主机执行下列命令进入本次容器并载入环境。首次下载权重时在原 `rocm` 容器补装了 Transformers 等 Python 依赖，正式构建和验证在独立的 `fleet-mi300x` 容器完成。checkout 和模型缓存在宿主机的持久挂载 `/shared-docker` 下。一次核验约需加载 57 GiB 权重并 JIT 编译，运行日志和每个配置生成的 task graph 位于 `/shared-docker/fleet-runs`。
