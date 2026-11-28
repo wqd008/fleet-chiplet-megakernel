@@ -29,7 +29,7 @@ __device__ __forceinline__ void warp_reduce_max_idx(T &val, long long &idx) {
     unsigned int other_idx_lo = __shfl_down(idx_lo, offset, NUM_THREADS_PER_WARP);
     unsigned int other_idx_hi = __shfl_down(idx_hi, offset, NUM_THREADS_PER_WARP);
     long long other_idx = (static_cast<long long>(other_idx_hi) << 32) | other_idx_lo;
-    if (other_val > val) {
+    if (other_val > val || (other_val == val && other_idx >= 0 && (idx < 0 || other_idx < idx))) {
       val = other_val;
       idx = other_idx;
     }
@@ -73,6 +73,8 @@ __device__ __forceinline__ void block_reduce_max_idx(T &val, long long &idx) {
       idx = block_max_idx;
     }
   }
+  // All waves reuse the same LDS slots for the next batch row.
+  __syncthreads();
 }
 
 template <typename T, int BATCH_SIZE, int CHUNK_SIZE, int NUM_PARTIAL_TASKS>

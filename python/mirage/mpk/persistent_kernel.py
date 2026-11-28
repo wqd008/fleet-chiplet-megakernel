@@ -1338,7 +1338,7 @@ class PersistentKernel:
         assert output_size % tile_n == 0, f"output_size {output_size} not divisible by {tile_n}"
         assert reduction_size % 256 == 0, f"W13 K={reduction_size} not divisible by 256"
         n_tiles = output_size // tile_n
-        m_tiles = max(1, batch_size // 16)
+        m_tiles = (batch_size + 15) // 16
         tiles_per_expert = m_tiles * n_tiles
         max_experts_per_xcd = (num_experts + 7) // 8
         total_tiles_per_xcd = max_experts_per_xcd * tiles_per_expert

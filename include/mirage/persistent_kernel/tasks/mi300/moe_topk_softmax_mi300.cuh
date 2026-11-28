@@ -40,12 +40,10 @@ static constexpr int MI300_WARP_SIZE = 64; // AMD wavefront size
 //   T           - data type (bf16)
 //   VPT         - values per thread (power of 2)
 //   NUM_EXPERTS - total number of experts (power of 2)
-//   WARPS_PER_CTA - number of wavefronts per CTA (typically 4)
 //   BYTES_PER_LDG - bytes per vectorized load (8 or 16)
 template <typename T,
           int VPT,
           int NUM_EXPERTS,
-          int WARPS_PER_CTA,
           int BYTES_PER_LDG>
 __device__ __forceinline__ void topk_softmax_mi300_task_impl(
     void *__restrict__ input_ptr,              // [num_rows, NUM_EXPERTS]
@@ -77,20 +75,15 @@ __device__ __forceinline__ void topk_softmax_mi300_task_impl(
   }
 #endif
 
-  // Initialize routing indices to 0 and active expert marks to -1
-  for (int expert = start_expert + threadIdx.x; expert < end_expert;
-       expert += blockDim.x) {
-    if (routing_indices != nullptr) {
-      for (int row = 0; row < num_rows; ++row) {
-        routing_indices[expert * num_rows + row] = 0;
-      }
-    }
-    if (active_expert_ids != nullptr) {
-      active_expert_ids[expert - start_expert] = -1;
-    }
+  // Keep marks separate from the compact output while different waves select experts.
+  __shared__ unsigned int active[(NUM_EXPERTS + 31) / 32];
+  for (int i = threadIdx.x; i < (NUM_EXPERTS + 31) / 32; i += blockDim.x) {
+    active[i] = 0;
   }
-  if (threadIdx.x == NUM_EXPERTS && active_expert_ids != nullptr) {
-    active_expert_ids[NUM_EXPERTS] = 0;
+  if (routing_indices != nullptr) {
+    for (int i = threadIdx.x; i < (end_expert - start_expert) * num_rows; i += blockDim.x) {
+      routing_indices[i] = 0;
+    }
   }
   __syncthreads();
 
@@ -113,10 +106,11 @@ __device__ __forceinline__ void topk_softmax_mi300_task_impl(
   int const lane_idx = threadIdx.x % MI300_WARP_SIZE;
   int const warp_base_row = warp_idx * ROWS_PER_WARP;
   int const thread_row_in_warp = lane_idx / THREADS_PER_ROW;
-  int const thread_row = warp_base_row + thread_row_in_warp;
+  int const first_row = warp_base_row + thread_row_in_warp;
   int const thread_group_idx = lane_idx % THREADS_PER_ROW;
 
-  if (thread_row < num_rows) {
+  for (int thread_row = first_row; thread_row < num_rows;
+       thread_row += blockDim.x / THREADS_PER_ROW) {
     // Load row data
     T *thread_row_ptr = input + thread_row * ELTS_PER_ROW;
     int const first_elt = thread_group_idx * ELTS_PER_LDG;
@@ -212,11 +206,12 @@ __device__ __forceinline__ void topk_softmax_mi300_task_impl(
         output[out_idx] = max_val;
         row_sum_for_renorm += max_val;
 
-        if (node_uses && routing_indices != nullptr) {
-          int const local_expert = expert - start_expert;
-          routing_indices[local_expert * num_rows + thread_row] = k_idx + 1;
+        if (node_uses) {
+          if (routing_indices != nullptr) {
+            routing_indices[(expert - start_expert) * num_rows + thread_row] = k_idx + 1;
+          }
           if (active_expert_ids != nullptr) {
-            active_expert_ids[local_expert] = local_expert;
+            atomicOr(&active[expert / 32], 1u << (expert % 32));
           }
         }
       }
@@ -242,20 +237,16 @@ __device__ __forceinline__ void topk_softmax_mi300_task_impl(
     }
   }
   __syncthreads();
-
-  __syncthreads();
-
-  // Compact active expert marks into dense list
-  if (active_expert_ids != nullptr) {
-    for (int expert = start_expert + threadIdx.x; expert < end_expert;
-         expert += blockDim.x) {
-      int const local_expert = expert - start_expert;
-      int const mark = active_expert_ids[local_expert];
-      if (mark >= 0) {
-        int const pos = atomicAdd(active_expert_ids + NUM_EXPERTS, 1);
-        active_expert_ids[pos] = expert;
+  if (active_expert_ids != nullptr && threadIdx.x == 0) {
+    int count = 0;
+    for (int word = 0; word < (NUM_EXPERTS + 31) / 32; ++word) {
+      unsigned int bits = active[word];
+      while (bits) {
+        active_expert_ids[count++] = 32 * word + __ffs(bits) - 1;
+        bits &= bits - 1;
       }
     }
+    active_expert_ids[NUM_EXPERTS] = count;
   }
 }
 

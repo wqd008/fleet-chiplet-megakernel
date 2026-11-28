@@ -1,11 +1,10 @@
 #!/bin/bash
 # B4: does gang-MoE beat the non-gang MoE path?  The plan's most basic Part B
 # question, and one the README never answers.
-set -u
-cd /root/projects/fleet-chiplet-megakernel || exit 1
+set -eu
+export MIRAGE_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 export AMDGPU_TARGETS=gfx942
-export MIRAGE_HOME=/root/projects/fleet-chiplet-megakernel
 export MIRAGE_ROOT=$MIRAGE_HOME
 export HIP_VISIBLE_DEVICES=0
 
@@ -14,14 +13,17 @@ PROMPT="Explain the key differences between RISC and CISC processor architecture
 run() {
   local tag="$1" gang="$2" gangmoe="$3" bs="$4"
   echo "=== $tag  (USE_GANG=$gang USE_GANG_MOE=$gangmoe bs=$bs) ==="
-  rm -rf permanent_output_dir
+  local dir
+  dir=$(mktemp -d)
+  cd "$dir"
   USE_GANG="$gang" USE_GANG_MOE="$gangmoe" \
-    /root/venvs/fleet/bin/python demo/qwen3/demo_30B_A3B.py --use-mirage \
+    "${PYTHON:-python3}" "$MIRAGE_HOME/demo/qwen3/demo_30B_A3B.py" --use-mirage \
     --model Qwen/Qwen3-30B-A3B \
     --max-num-batched-tokens "$bs" --max-num-batched-requests "$bs" \
     --max-seq-length 1400 --max-new-tokens 256 --ignore-eos \
-    --prompt "$PROMPT" > "/tmp/moe_$tag.log" 2>&1
-  echo "  exit=$? $(grep -oE 'Decode: [0-9]+ tokens.*' /tmp/moe_$tag.log | tail -1)"
+    --prompt "$PROMPT" > "$dir/run.log" 2>&1
+  echo "  $dir/run.log"
+  grep -F "Fleet elapsed" "$dir/run.log"
 }
 
 # bs=32 is the batch we know MPerBlock=16 tiles can legalise.

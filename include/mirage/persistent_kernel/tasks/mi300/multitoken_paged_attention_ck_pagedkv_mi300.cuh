@@ -363,21 +363,32 @@ __device__ __forceinline__ void multitoken_paged_attention_ck_pagedkv_task_impl(
     float q_eps,
     float k_eps) {
 
-  int const first_tp = qo_indptr_buffer_ptr[request_id];
-  int const last_tp = qo_indptr_buffer_ptr[request_id + 1];
-  int const nt = last_tp - first_tp;
+  int first = qo_indptr_buffer_ptr[request_id];
+  int last = qo_indptr_buffer_ptr[request_id + 1];
+  if (first == last) return;
 
-  // Always use the MFMA-based implementation. The CK PagedKV path
-  // (multitoken_paged_attention_ck_pagedkv) depends on RDC-linked CK FMHA
-  // TUs that are not yet available, so its ck_fmha_pagedkv_exec is a stub.
-  multitoken_paged_attention_ck<T, NUM_QO_HEADS, NUM_KV_HEADS,
-      KV_CACHE_STRIDE, QKV_STRIDE, O_STRIDE, HEAD_DIM, MAX_SEQ_LEN,
-      PAGE_SIZE, MAX_TOKENS>(
-      qkv_ptr, paged_k_cache_ptr, paged_v_cache_ptr, output_ptr,
-      qo_indptr_buffer_ptr, paged_kv_indptr_buffer_ptr,
-      paged_kv_indices_buffer_ptr, paged_kv_last_page_len_buffer_ptr,
-      request_id, qk_norm, rope, q_norm_weight_ptr, k_norm_weight_ptr,
-      cos_ptr, sin_ptr, q_eps, k_eps);
+  // Size the Q, scores, softmax and output buffers for a chunk that fits LDS.
+  // K and V each have 32 rows. Allow for the reduction scratch and alignment.
+  constexpr int fixed_bytes = 2 * 32 * HEAD_DIM * sizeof(bf16) + 16 * 3;
+  constexpr int bytes_per_row = HEAD_DIM * (sizeof(bf16) + sizeof(float)) +
+                                (32 + 2) * sizeof(float);
+  constexpr int tokens_that_fit = (mirage::runtime::MAX_DYNAMIC_SHARED_MEMORY_SIZE - fixed_bytes) /
+                                  ((NUM_QO_HEADS / NUM_KV_HEADS) * bytes_per_row);
+  static_assert(tokens_that_fit > 0, "one attention token must fit worker LDS");
+  constexpr int chunk = MAX_TOKENS < tokens_that_fit ? MAX_TOKENS : tokens_that_fit;
+  int pages = paged_kv_indptr_buffer_ptr[request_id + 1] - paged_kv_indptr_buffer_ptr[request_id];
+  int full_seq_len = (pages - 1) * PAGE_SIZE + paged_kv_last_page_len_buffer_ptr[request_id];
+  for (int pos = first; pos < last; pos += chunk) {
+    int n = min(chunk, last - pos);
+    // Earlier chunks have already populated the cache for this request.
+    multitoken_paged_attention_ck<T, NUM_QO_HEADS, NUM_KV_HEADS,
+        KV_CACHE_STRIDE, QKV_STRIDE, O_STRIDE, HEAD_DIM, MAX_SEQ_LEN, PAGE_SIZE, chunk>(
+        qkv_ptr, paged_k_cache_ptr, paged_v_cache_ptr, output_ptr,
+        pos, n, full_seq_len - (last - pos - n),
+        paged_kv_indptr_buffer_ptr, paged_kv_indices_buffer_ptr, request_id,
+        qk_norm, rope, q_norm_weight_ptr, k_norm_weight_ptr, cos_ptr, sin_ptr, q_eps, k_eps);
+    __syncthreads();
+  }
 }
 
 } // namespace kernel

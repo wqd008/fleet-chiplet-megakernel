@@ -43,7 +43,7 @@ if __name__ == "__main__":
     parser.add_argument("--max-num-batched-tokens", default=1, type=int, help="Max number of tokens in a batch")
     parser.add_argument("--max-num-batched-requests", default=1, type=int, help="Max number of requests in a batch")
     parser.add_argument("--page-size", default=4096, type=int, help="Page size")
-    parser.add_argument("--max-num-pages", default=16, type=int, help="Max num pages")
+    parser.add_argument("--max-num-pages", default=None, type=int, help="Max num pages")
     parser.add_argument("--output-dir", help="Output files directory")
     parser.add_argument("--trace-name", default="", help="Perfetto trace output name")
     parser.add_argument(
@@ -90,12 +90,12 @@ if __name__ == "__main__":
     parser.add_argument("--splitk-gate", action="store_true", help="Use split-k gating linear")
     parser.add_argument("--max-new-tokens", type=int, default=None, help="Max decode tokens (default: fill max-seq-length)")
     parser.add_argument("--prompt", type=str, default=None, help="Override default prompt")
+    parser.add_argument("--verify-greedy", action="store_true",
+                        help="Compare every generated token with Transformers greedy decoding")
     args = parser.parse_args()
-    # MI300X adaptation: demo/qwen3/demo.py forces this off on ROCm ("CUTLASS
-    # requires CUDA tensor cores"); this demo did not, so it ran with
-    # use_cutlass_kernel=True on MI300X.  The flag also selects the return value
-    # of grid_for_rmsnorm_linear_layer (size//64 when off), so leaving it on
-    # changes the linear grids as well as the kernel selection.
+    if args.verify_greedy and (not args.use_mirage or args.spec_decode):
+        parser.error("--verify-greedy requires standard --use-mirage decoding")
+    torch.set_grad_enabled(False)
     if getattr(torch.version, "hip", None):
         args.use_cutlass_kernel = False
     try:
@@ -111,6 +111,8 @@ if __name__ == "__main__":
         world_size = 1
         rank = 0
 
+    if args.verify_greedy and world_size != 1:
+        parser.error("--verify-greedy requires a single unsharded model")
     if world_size > 1:
         dist.init_process_group(backend="nccl", init_method="env://")
     global print
@@ -138,8 +140,6 @@ if __name__ == "__main__":
             tokenizer = AutoTokenizer.from_pretrained(model_name)
 
     total_num_requests = 1 if not args.use_mirage else args.max_num_batched_requests
-    # get all model weight tensors
-    tokens = torch.full((total_num_requests, args.max_seq_length), 0, dtype=torch.long, device="cuda")
 
     prompt = args.prompt if args.prompt else "Give me a short introduction to large language model."
     # This prompt is copied from https://github.com/apoorvumang/prompt-lookup-decoding/blob/main/demo-pld.ipynb
@@ -172,6 +172,28 @@ if __name__ == "__main__":
         messages, tokenize=False, add_generation_prompt=True
     )
     model_inputs = tokenizer([text], return_tensors="pt").to(model.device)
+    prompt_len = model_inputs.input_ids.shape[1]
+    if args.max_new_tokens is not None:
+        if args.max_new_tokens < 1:
+            parser.error("--max-new-tokens must be positive")
+        args.max_seq_length = min(args.max_seq_length, prompt_len + args.max_new_tokens)
+    if args.max_seq_length <= prompt_len or args.page_size < 1:
+        parser.error("the prompt needs space for a new token and a positive page size")
+    pages_per_request = (args.max_seq_length + args.page_size - 1) // args.page_size
+    required_pages = min(total_num_requests, args.max_num_batched_tokens) * pages_per_request
+    if args.max_num_pages is None:
+        args.max_num_pages = required_pages
+    elif args.max_num_pages < required_pages:
+        parser.error(f"--max-num-pages must be at least {required_pages} for this batch and sequence length")
+    tokens = torch.zeros((total_num_requests, args.max_seq_length), dtype=torch.long, device="cuda")
+    if args.verify_greedy:
+        # All benchmark requests use the same prompt. Run the intact model before repacking experts.
+        length = args.max_seq_length - prompt_len
+        reference_ids = model.generate(
+            **model_inputs, do_sample=False, max_new_tokens=length,
+            eos_token_id=None if args.ignore_eos else model.config.eos_token_id,
+            pad_token_id=tokenizer.eos_token_id,
+        )[0, prompt_len:].tolist()
     for r in range(total_num_requests):
         for i in range(model_inputs.input_ids.shape[-1]):
             tokens[r, i] = model_inputs.input_ids[0, i]
@@ -400,10 +422,6 @@ if __name__ == "__main__":
             }
             torch.cuda.empty_cache()
 
-        # DIAGNOSTIC: host-allocated and zero-initialised so the router's view of
-        # this buffer is defined.  If the router still sees NaNs the gate GEMM is
-        # not writing it at all; if it sees 0.0 the gate wrote nothing; if it sees
-        # real logits the earlier NaNs were uninitialised memory.
         moe_gate_out_torch = torch.zeros(
             (args.max_num_batched_tokens, num_experts),
             dtype=torch.bfloat16, device="cuda")
@@ -704,16 +722,7 @@ if __name__ == "__main__":
                     block_dim=(256, 1, 1),
                 )
             else:
-                # moe gate without split-k
-                #
-                # MI300X adaptation: this was grid_dim=(1, 1, 1) with
-                # block_dim=(256, 1, 1), which produced a moe_gate_out full of
-                # NaNs -> the router's tie-break degenerated to "always expert 0"
-                # -> the MoE collapsed to a single expert -> NaN propagated
-                # through the residual stream and every downstream layer.
-                # demo.py always sizes this grid as (output_dim // 64) with
-                # block_dim=(128, 1, 1) (see grid_for_rmsnorm_linear_layer);
-                # the gate's output is num_experts = 128, so 128 // 64 = 2.
+                # Split the expert logits into 64-column linear tasks.
                 mpk.linear_layer(
                     input=rmsnorm_out,
                     weight=w_moe_gate,
@@ -722,15 +731,11 @@ if __name__ == "__main__":
                     block_dim=(128, 1, 1),
                 )
             # topk+softmax
-            # block_dim must be WARPS_PER_CTA * 64 = 16 * 64 = 1024 to match the
-            # 16 warps the routing task is instantiated with (see
-            # src/kernel/task_register.cc).  With the original 256 threads only
-            # 16 of the batch's rows received routing.
             mpk.moe_topk_softmax_routing_layer(
                 input=moe_gate_out,
                 output=(moe_topk_weight, moe_routing_indices, moe_mask),
                 grid_dim=(1, 1, 1),
-                block_dim=(1024, 1, 1),
+                block_dim=(256, 1, 1),
             )
             # moe w13 linear
             if USE_GANG_MOE:
@@ -927,28 +932,21 @@ if __name__ == "__main__":
         print(f"step = {step}")
         for r in range(total_num_requests):
             generated_ids = tokens[r, : step[r] + 1]
+            if args.verify_greedy:
+                actual_ids = generated_ids[prompt_len:].tolist()
+                if actual_ids != reference_ids:
+                    raise AssertionError(f"request {r}: Fleet {actual_ids}, Transformers {reference_ids}")
             response = tokenizer.decode(generated_ids, skip_special_tokens=True)
             print(response)
         
+        if args.verify_greedy:
+            print(f"Verified all {total_num_requests} requests against Transformers: {reference_ids}")
         if total_num_requests > 1:
             print(f"Output length of each batch is same: {(step.max() == step.min()).item()}")
 
-        import math
-        prompt_len = prompt_lengths[0].item()
-        total_tokens = step.max().item() + 1
-        generated_tokens = total_tokens - prompt_len
-        prefill_iterations = math.ceil(prompt_len / args.max_num_batched_tokens)
-        decode_iterations = generated_tokens
-        total_iterations = prefill_iterations + decode_iterations
-        if total_iterations > 0:
-            avg_time_per_iter = run_time / total_iterations
-            decode_time_est = decode_iterations * avg_time_per_iter
-        else:
-            decode_time_est = 0
-        print("=" * 80)
-        print(f"Prefill: {prompt_len} tokens in {prefill_iterations} iterations")
-        print(f"Decode: {generated_tokens} tokens in {decode_iterations} iterations = {decode_time_est:.1f}ms total ({decode_time_est/max(generated_tokens,1):.3f}ms/token)")
-        print(f"Combined: {total_tokens} tokens, per-token latency: {run_time / total_tokens:.3f} ms")
-        print("=" * 80)
+        generated_tokens = (step + 1 - prompt_lengths).sum().item()
+        print(f"Fleet elapsed (prefill + decode): {run_time:.3f} ms, "
+              f"{generated_tokens} generated tokens across {total_num_requests} requests, "
+              f"{1000 * generated_tokens / run_time:.2f} generated tokens/s")
     if world_size > 1:
         dist.destroy_process_group()
