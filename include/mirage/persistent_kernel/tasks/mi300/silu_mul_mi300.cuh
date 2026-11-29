@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 #pragma once
+#include "bf16_intermediates.cuh"
 #include "tasks/common/common_header.cuh"
 #include <hip/hip_bf16.h>
 
@@ -92,7 +93,7 @@ __device__ __forceinline__ void silu_mul_task_impl(void const *input_ptr,
       for (int v = 0; v < 4; v++) {
         float x = __bfloat162float(in_arr[v]);
         float m = __bfloat162float(mul_arr[v]);
-        out_arr[v] = __float2bfloat16(fast_silu(x) * m);
+        out_arr[v] = __float2bfloat16(bf16_intermediate(fast_silu(x)) * m);
       }
 
       in_arr = reinterpret_cast<const bf16*>(&in_hi);
@@ -101,7 +102,7 @@ __device__ __forceinline__ void silu_mul_task_impl(void const *input_ptr,
       for (int v = 0; v < 4; v++) {
         float x = __bfloat162float(in_arr[v]);
         float m = __bfloat162float(mul_arr[v]);
-        out_arr[4 + v] = __float2bfloat16(fast_silu(x) * m);
+        out_arr[4 + v] = __float2bfloat16(bf16_intermediate(fast_silu(x)) * m);
       }
 
       nt_store_u64_hip(&d_output[offset],
@@ -115,7 +116,7 @@ __device__ __forceinline__ void silu_mul_task_impl(void const *input_ptr,
       for (int i = REMAINDER_START + threadIdx.x; i < OUTPUT_SIZE; i += blockDim.x) {
         float x = __bfloat162float(d_input[i]);
         float m = __bfloat162float(d_mul[i]);
-        nt_store_bf16_hip(&d_output[i], __float2bfloat16(fast_silu(x) * m));
+        nt_store_bf16_hip(&d_output[i], __float2bfloat16(bf16_intermediate(fast_silu(x)) * m));
       }
     }
   } else {
@@ -136,7 +137,7 @@ __device__ __forceinline__ void silu_mul_task_impl(void const *input_ptr,
         for (int v = 0; v < VEC_SIZE && offset + v < OUTPUT_SIZE; v++) {
           float x = __bfloat162float(d_input[batch_idx * I_STRIDE + offset + v]);
           float m = __bfloat162float(d_mul[batch_idx * I_STRIDE + offset + v]);
-          nt_store_bf16_hip(&d_output[batch_idx * O_STRIDE + offset + v], __float2bfloat16(fast_silu(x) * m));
+          nt_store_bf16_hip(&d_output[batch_idx * O_STRIDE + offset + v], __float2bfloat16(bf16_intermediate(fast_silu(x)) * m));
         }
         continue;
       }
@@ -157,7 +158,7 @@ __device__ __forceinline__ void silu_mul_task_impl(void const *input_ptr,
       for (int v = 0; v < 4; v++) {
         float x = __bfloat162float(in_arr[v]);
         float m = __bfloat162float(mul_arr[v]);
-        out_arr[v] = __float2bfloat16(fast_silu(x) * m);
+        out_arr[v] = __float2bfloat16(bf16_intermediate(fast_silu(x)) * m);
       }
 
       in_arr = reinterpret_cast<const bf16*>(&in_hi);
@@ -166,7 +167,7 @@ __device__ __forceinline__ void silu_mul_task_impl(void const *input_ptr,
       for (int v = 0; v < 4; v++) {
         float x = __bfloat162float(in_arr[v]);
         float m = __bfloat162float(mul_arr[v]);
-        out_arr[4 + v] = __float2bfloat16(fast_silu(x) * m);
+        out_arr[4 + v] = __float2bfloat16(bf16_intermediate(fast_silu(x)) * m);
       }
 
       nt_store_u64_hip(&d_output[base_out],
@@ -184,7 +185,7 @@ __device__ __forceinline__ void silu_mul_task_impl(void const *input_ptr,
         if (batch_idx < num_active_tokens) {
           float x = __bfloat162float(d_input[batch_idx * I_STRIDE + offset]);
           float m = __bfloat162float(d_mul[batch_idx * I_STRIDE + offset]);
-          nt_store_bf16_hip(&d_output[batch_idx * O_STRIDE + offset], __float2bfloat16(fast_silu(x) * m));
+          nt_store_bf16_hip(&d_output[batch_idx * O_STRIDE + offset], __float2bfloat16(bf16_intermediate(fast_silu(x)) * m));
         }
       }
     }

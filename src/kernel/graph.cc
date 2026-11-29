@@ -461,7 +461,8 @@ void Graph::register_task(char const *task_type, std::vector<int> params) {
   } else if (name == "paged_attention") {
     int variant_id = task_register->register_paged_attention_task(
         customized->bgraph, params);
-    task_config[op] = std::make_tuple(7, 1, TASK_PAGED_ATTENTION_1, variant_id);
+    task_config[op] = std::make_tuple(3 + 2 * params[2] + 2 * params[3], 1,
+                                      TASK_PAGED_ATTENTION_1, variant_id);
   } else if (name == "single_batch_extend_attention") {
     int variant_id = task_register->register_single_batch_extend_attention_task(
         customized->bgraph, params);

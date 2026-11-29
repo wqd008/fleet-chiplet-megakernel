@@ -2,6 +2,8 @@
 
 起点为 `fix/mi300x-moe-baseline` 分支的 `c893ed1`。Qwen3-30B-A3B 已在 gfx942 上验证。以下三项是待实现的移植，顺序为 **Mixtral-8x7B-v0.1 → DeepSeekMoE-16B-base → DiT-XL/2-256**。前两项共用 MoE 单层检查和 decoder 构图，DiT 另建去噪网络入口。[Qwen 正确性基线](../results/2026-11-28-MI300X-MoE-baseline.md) · [已有性能对照](../results/2026-11-28-MI300X-Qwen-MoE-gang-profiling/README.md)
 
+2026-11-29 的后续验证已将 Mixtral 的 32 层 decoder 接入 Fleet。两条 prompt 的普通和 gang W2 生成 ID 均匹配，每种 W2 有 15/16 步通过预设全词表 logits 门限。[完整 decoder 实测与剩余差异](../results/2026-11-29-MI300X-Mixtral-decoder.md)
+
 ## 第一个可交付结果：Mixtral 真实单层
 
 2026-11-29 已完成这个里程碑。第 0 层的普通和 gang W2 在 batch 1、8、32 均已通过真机对照。下列步骤保留为原始计划。[Mixtral 单层实测报告](../results/2026-11-29-MI300X-Mixtral-layer0.md)

@@ -1,0 +1,1203 @@
+{
+  "checkpoint": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+  "layers": 32,
+  "vocabulary": 32000,
+  "limits": {
+    "relative_l2": 0.03,
+    "peak_fraction": 0.06
+  },
+  "runs": {
+    "transformers": {
+      "backend": "transformers",
+      "checkpoint": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+      "num_layers": 32,
+      "vocabulary": 32000,
+      "max_new_tokens": 8,
+      "prompts": [
+        {
+          "prompt": "The capital of France is",
+          "prompt_ids": [
+            1,
+            415,
+            5565,
+            302,
+            4843,
+            349
+          ],
+          "generated_ids": [
+            264,
+            2990,
+            369,
+            349,
+            2651,
+            354,
+            871,
+            9689
+          ],
+          "completion": "a city that is known for its beauty"
+        },
+        {
+          "prompt": "The first five prime numbers are",
+          "prompt_ids": [
+            1,
+            415,
+            907,
+            3359,
+            8139,
+            5551,
+            460
+          ],
+          "generated_ids": [
+            28705,
+            28750,
+            28725,
+            28705,
+            28770,
+            28725,
+            28705,
+            28782
+          ],
+          "completion": "2, 3, 5"
+        }
+      ],
+      "torch": "2.12.0+rocm7.14.0",
+      "hip": "7.14.60850",
+      "transformers": "4.57.1",
+      "device": "AMD Instinct MI300X VF",
+      "arch": "gfx942:sramecc+:xnack-"
+    },
+    "ordinary": {
+      "backend": "ordinary",
+      "checkpoint": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+      "num_layers": 32,
+      "vocabulary": 32000,
+      "max_new_tokens": 8,
+      "prompts": [
+        {
+          "prompt": "The capital of France is",
+          "prompt_ids": [
+            1,
+            415,
+            5565,
+            302,
+            4843,
+            349
+          ],
+          "generated_ids": [
+            264,
+            2990,
+            369,
+            349,
+            2651,
+            354,
+            871,
+            9689
+          ],
+          "completion": "a city that is known for its beauty"
+        },
+        {
+          "prompt": "The first five prime numbers are",
+          "prompt_ids": [
+            1,
+            415,
+            907,
+            3359,
+            8139,
+            5551,
+            460
+          ],
+          "generated_ids": [
+            28705,
+            28750,
+            28725,
+            28705,
+            28770,
+            28725,
+            28705,
+            28782
+          ],
+          "completion": "2, 3, 5"
+        }
+      ],
+      "torch": "2.12.0+rocm7.14.0",
+      "hip": "7.14.60850",
+      "transformers": "4.57.1",
+      "device": "AMD Instinct MI300X VF",
+      "arch": "gfx942:sramecc+:xnack-",
+      "page_size": 8,
+      "prefill_chunk": 7,
+      "w13": "ordinary",
+      "allocated_bytes": 93487893504
+    },
+    "gang": {
+      "backend": "gang",
+      "checkpoint": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+      "num_layers": 32,
+      "vocabulary": 32000,
+      "max_new_tokens": 8,
+      "prompts": [
+        {
+          "prompt": "The capital of France is",
+          "prompt_ids": [
+            1,
+            415,
+            5565,
+            302,
+            4843,
+            349
+          ],
+          "generated_ids": [
+            264,
+            2990,
+            369,
+            349,
+            2651,
+            354,
+            871,
+            9689
+          ],
+          "completion": "a city that is known for its beauty"
+        },
+        {
+          "prompt": "The first five prime numbers are",
+          "prompt_ids": [
+            1,
+            415,
+            907,
+            3359,
+            8139,
+            5551,
+            460
+          ],
+          "generated_ids": [
+            28705,
+            28750,
+            28725,
+            28705,
+            28770,
+            28725,
+            28705,
+            28782
+          ],
+          "completion": "2, 3, 5"
+        }
+      ],
+      "torch": "2.12.0+rocm7.14.0",
+      "hip": "7.14.60850",
+      "transformers": "4.57.1",
+      "device": "AMD Instinct MI300X VF",
+      "arch": "gfx942:sramecc+:xnack-",
+      "page_size": 8,
+      "prefill_chunk": 7,
+      "w13": "ordinary",
+      "allocated_bytes": 93487893504
+    }
+  },
+  "comparisons": [
+    {
+      "backend": "ordinary",
+      "prompt": 0,
+      "steps": [
+        {
+          "step": 1,
+          "relative_l2": 0.0033098971471190453,
+          "peak_fraction": 0.0044843051582574844,
+          "max_abs": 0.125,
+          "rmse": 0.03749321773648262,
+          "fleet": {
+            "ids": [
+              264,
+              624
+            ],
+            "logits": [
+              27.875,
+              27.625
+            ],
+            "margin": 0.25
+          },
+          "transformers": {
+            "ids": [
+              264,
+              624
+            ],
+            "logits": [
+              27.875,
+              27.625
+            ],
+            "margin": 0.25
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 2,
+          "relative_l2": 0.003758401842787862,
+          "peak_fraction": 0.004464285913854837,
+          "max_abs": 0.125,
+          "rmse": 0.042711932212114334,
+          "fleet": {
+            "ids": [
+              2990,
+              4672
+            ],
+            "logits": [
+              28.125,
+              26.875
+            ],
+            "margin": 1.25
+          },
+          "transformers": {
+            "ids": [
+              2990,
+              4672
+            ],
+            "logits": [
+              28.0,
+              26.75
+            ],
+            "margin": 1.25
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 3,
+          "relative_l2": 0.0028631258755922318,
+          "peak_fraction": 0.0044052861630916595,
+          "max_abs": 0.125,
+          "rmse": 0.031225044280290604,
+          "fleet": {
+            "ids": [
+              369,
+              302
+            ],
+            "logits": [
+              28.375,
+              28.125
+            ],
+            "margin": 0.25
+          },
+          "transformers": {
+            "ids": [
+              369,
+              302
+            ],
+            "logits": [
+              28.375,
+              28.0
+            ],
+            "margin": 0.375
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 4,
+          "relative_l2": 0.003966307733207941,
+          "peak_fraction": 0.008849557489156723,
+          "max_abs": 0.25,
+          "rmse": 0.044980499893426895,
+          "fleet": {
+            "ids": [
+              349,
+              659
+            ],
+            "logits": [
+              28.125,
+              27.875
+            ],
+            "margin": 0.25
+          },
+          "transformers": {
+            "ids": [
+              349,
+              659
+            ],
+            "logits": [
+              28.25,
+              27.875
+            ],
+            "margin": 0.375
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 5,
+          "relative_l2": 0.002975387265905738,
+          "peak_fraction": 0.010884232819080353,
+          "max_abs": 0.29931640625,
+          "rmse": 0.033409588038921356,
+          "fleet": {
+            "ids": [
+              2651,
+              2173
+            ],
+            "logits": [
+              27.5,
+              27.375
+            ],
+            "margin": 0.125
+          },
+          "transformers": {
+            "ids": [
+              2651,
+              2173
+            ],
+            "logits": [
+              27.5,
+              27.25
+            ],
+            "margin": 0.25
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 6,
+          "relative_l2": 0.009445379488170147,
+          "peak_fraction": 0.01600000075995922,
+          "max_abs": 0.5,
+          "rmse": 0.1005554348230362,
+          "fleet": {
+            "ids": [
+              354,
+              544
+            ],
+            "logits": [
+              31.25,
+              29.625
+            ],
+            "margin": 1.625
+          },
+          "transformers": {
+            "ids": [
+              354,
+              544
+            ],
+            "logits": [
+              31.25,
+              29.625
+            ],
+            "margin": 1.625
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 7,
+          "relative_l2": 0.003727007657289505,
+          "peak_fraction": 0.010330578312277794,
+          "max_abs": 0.3125,
+          "rmse": 0.04157619550824165,
+          "fleet": {
+            "ids": [
+              871,
+              1287
+            ],
+            "logits": [
+              30.25,
+              28.125
+            ],
+            "margin": 2.125
+          },
+          "transformers": {
+            "ids": [
+              871,
+              1287
+            ],
+            "logits": [
+              30.25,
+              28.125
+            ],
+            "margin": 2.125
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 8,
+          "relative_l2": 0.004326960537582636,
+          "peak_fraction": 0.009345794096589088,
+          "max_abs": 0.25,
+          "rmse": 0.04904615506529808,
+          "fleet": {
+            "ids": [
+              9689,
+              6708
+            ],
+            "logits": [
+              26.75,
+              26.625
+            ],
+            "margin": 0.125
+          },
+          "transformers": {
+            "ids": [
+              9689,
+              6708
+            ],
+            "logits": [
+              26.75,
+              26.625
+            ],
+            "margin": 0.125
+          },
+          "logits_pass": true
+        }
+      ],
+      "pass_all": true
+    },
+    {
+      "backend": "ordinary",
+      "prompt": 1,
+      "steps": [
+        {
+          "step": 1,
+          "relative_l2": 0.010578305460512638,
+          "peak_fraction": 0.011363636702299118,
+          "max_abs": 0.3125,
+          "rmse": 0.10506648570299149,
+          "fleet": {
+            "ids": [
+              28705,
+              28747
+            ],
+            "logits": [
+              27.5,
+              26.625
+            ],
+            "margin": 0.875
+          },
+          "transformers": {
+            "ids": [
+              28705,
+              28747
+            ],
+            "logits": [
+              27.5,
+              26.5
+            ],
+            "margin": 1.0
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 2,
+          "relative_l2": 0.010955596342682838,
+          "peak_fraction": 0.009708737954497337,
+          "max_abs": 0.25,
+          "rmse": 0.05701228976249695,
+          "fleet": {
+            "ids": [
+              28750,
+              28740
+            ],
+            "logits": [
+              25.875,
+              21.75
+            ],
+            "margin": 4.125
+          },
+          "transformers": {
+            "ids": [
+              28750,
+              28740
+            ],
+            "logits": [
+              25.75,
+              21.75
+            ],
+            "margin": 4.0
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 3,
+          "relative_l2": 0.0074652694165706635,
+          "peak_fraction": 0.00826446246355772,
+          "max_abs": 0.25,
+          "rmse": 0.05957799032330513,
+          "fleet": {
+            "ids": [
+              28725,
+              28705
+            ],
+            "logits": [
+              30.125,
+              25.0
+            ],
+            "margin": 5.125
+          },
+          "transformers": {
+            "ids": [
+              28725,
+              28705
+            ],
+            "logits": [
+              30.25,
+              25.0
+            ],
+            "margin": 5.25
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 4,
+          "relative_l2": 0.004990645684301853,
+          "peak_fraction": 0.006916996091604233,
+          "max_abs": 0.21875,
+          "rmse": 0.04660402238368988,
+          "fleet": {
+            "ids": [
+              28705,
+              28770
+            ],
+            "logits": [
+              31.625,
+              29.25
+            ],
+            "margin": 2.375
+          },
+          "transformers": {
+            "ids": [
+              28705,
+              28770
+            ],
+            "logits": [
+              31.625,
+              29.25
+            ],
+            "margin": 2.375
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 5,
+          "relative_l2": 0.013229272328317165,
+          "peak_fraction": 0.009698275476694107,
+          "max_abs": 0.28125,
+          "rmse": 0.06763523817062378,
+          "fleet": {
+            "ids": [
+              28770,
+              28782
+            ],
+            "logits": [
+              29.125,
+              21.5
+            ],
+            "margin": 7.625
+          },
+          "transformers": {
+            "ids": [
+              28770,
+              28782
+            ],
+            "logits": [
+              29.0,
+              21.5
+            ],
+            "margin": 7.5
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 6,
+          "relative_l2": 0.005221857223659754,
+          "peak_fraction": 0.007518797181546688,
+          "max_abs": 0.25,
+          "rmse": 0.04527035728096962,
+          "fleet": {
+            "ids": [
+              28725,
+              1200
+            ],
+            "logits": [
+              33.0,
+              26.125
+            ],
+            "margin": 6.875
+          },
+          "transformers": {
+            "ids": [
+              28725,
+              1200
+            ],
+            "logits": [
+              33.25,
+              26.125
+            ],
+            "margin": 7.125
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 7,
+          "relative_l2": 0.0055437530390918255,
+          "peak_fraction": 0.0055555556900799274,
+          "max_abs": 0.1875,
+          "rmse": 0.05449036508798599,
+          "fleet": {
+            "ids": [
+              28705,
+              28782
+            ],
+            "logits": [
+              33.75,
+              27.0
+            ],
+            "margin": 6.75
+          },
+          "transformers": {
+            "ids": [
+              28705,
+              28782
+            ],
+            "logits": [
+              33.75,
+              27.0
+            ],
+            "margin": 6.75
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 8,
+          "relative_l2": 0.0320555754005909,
+          "peak_fraction": 0.03333333507180214,
+          "max_abs": 1.0,
+          "rmse": 0.16961626708507538,
+          "fleet": {
+            "ids": [
+              28782,
+              28781
+            ],
+            "logits": [
+              30.125,
+              22.875
+            ],
+            "margin": 7.25
+          },
+          "transformers": {
+            "ids": [
+              28782,
+              28781
+            ],
+            "logits": [
+              30.0,
+              22.625
+            ],
+            "margin": 7.375
+          },
+          "logits_pass": false
+        }
+      ],
+      "pass_all": false
+    },
+    {
+      "backend": "gang",
+      "prompt": 0,
+      "steps": [
+        {
+          "step": 1,
+          "relative_l2": 0.0033098971471190453,
+          "peak_fraction": 0.0044843051582574844,
+          "max_abs": 0.125,
+          "rmse": 0.03749321773648262,
+          "fleet": {
+            "ids": [
+              264,
+              624
+            ],
+            "logits": [
+              27.875,
+              27.625
+            ],
+            "margin": 0.25
+          },
+          "transformers": {
+            "ids": [
+              264,
+              624
+            ],
+            "logits": [
+              27.875,
+              27.625
+            ],
+            "margin": 0.25
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 2,
+          "relative_l2": 0.003758401842787862,
+          "peak_fraction": 0.004464285913854837,
+          "max_abs": 0.125,
+          "rmse": 0.042711932212114334,
+          "fleet": {
+            "ids": [
+              2990,
+              4672
+            ],
+            "logits": [
+              28.125,
+              26.875
+            ],
+            "margin": 1.25
+          },
+          "transformers": {
+            "ids": [
+              2990,
+              4672
+            ],
+            "logits": [
+              28.0,
+              26.75
+            ],
+            "margin": 1.25
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 3,
+          "relative_l2": 0.0028631258755922318,
+          "peak_fraction": 0.0044052861630916595,
+          "max_abs": 0.125,
+          "rmse": 0.031225044280290604,
+          "fleet": {
+            "ids": [
+              369,
+              302
+            ],
+            "logits": [
+              28.375,
+              28.125
+            ],
+            "margin": 0.25
+          },
+          "transformers": {
+            "ids": [
+              369,
+              302
+            ],
+            "logits": [
+              28.375,
+              28.0
+            ],
+            "margin": 0.375
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 4,
+          "relative_l2": 0.003966307733207941,
+          "peak_fraction": 0.008849557489156723,
+          "max_abs": 0.25,
+          "rmse": 0.044980499893426895,
+          "fleet": {
+            "ids": [
+              349,
+              659
+            ],
+            "logits": [
+              28.125,
+              27.875
+            ],
+            "margin": 0.25
+          },
+          "transformers": {
+            "ids": [
+              349,
+              659
+            ],
+            "logits": [
+              28.25,
+              27.875
+            ],
+            "margin": 0.375
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 5,
+          "relative_l2": 0.002975387265905738,
+          "peak_fraction": 0.010884232819080353,
+          "max_abs": 0.29931640625,
+          "rmse": 0.033409588038921356,
+          "fleet": {
+            "ids": [
+              2651,
+              2173
+            ],
+            "logits": [
+              27.5,
+              27.375
+            ],
+            "margin": 0.125
+          },
+          "transformers": {
+            "ids": [
+              2651,
+              2173
+            ],
+            "logits": [
+              27.5,
+              27.25
+            ],
+            "margin": 0.25
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 6,
+          "relative_l2": 0.009445379488170147,
+          "peak_fraction": 0.01600000075995922,
+          "max_abs": 0.5,
+          "rmse": 0.1005554348230362,
+          "fleet": {
+            "ids": [
+              354,
+              544
+            ],
+            "logits": [
+              31.25,
+              29.625
+            ],
+            "margin": 1.625
+          },
+          "transformers": {
+            "ids": [
+              354,
+              544
+            ],
+            "logits": [
+              31.25,
+              29.625
+            ],
+            "margin": 1.625
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 7,
+          "relative_l2": 0.003727007657289505,
+          "peak_fraction": 0.010330578312277794,
+          "max_abs": 0.3125,
+          "rmse": 0.04157619550824165,
+          "fleet": {
+            "ids": [
+              871,
+              1287
+            ],
+            "logits": [
+              30.25,
+              28.125
+            ],
+            "margin": 2.125
+          },
+          "transformers": {
+            "ids": [
+              871,
+              1287
+            ],
+            "logits": [
+              30.25,
+              28.125
+            ],
+            "margin": 2.125
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 8,
+          "relative_l2": 0.004326960537582636,
+          "peak_fraction": 0.009345794096589088,
+          "max_abs": 0.25,
+          "rmse": 0.04904615506529808,
+          "fleet": {
+            "ids": [
+              9689,
+              6708
+            ],
+            "logits": [
+              26.75,
+              26.625
+            ],
+            "margin": 0.125
+          },
+          "transformers": {
+            "ids": [
+              9689,
+              6708
+            ],
+            "logits": [
+              26.75,
+              26.625
+            ],
+            "margin": 0.125
+          },
+          "logits_pass": true
+        }
+      ],
+      "pass_all": true
+    },
+    {
+      "backend": "gang",
+      "prompt": 1,
+      "steps": [
+        {
+          "step": 1,
+          "relative_l2": 0.010578305460512638,
+          "peak_fraction": 0.011363636702299118,
+          "max_abs": 0.3125,
+          "rmse": 0.10506648570299149,
+          "fleet": {
+            "ids": [
+              28705,
+              28747
+            ],
+            "logits": [
+              27.5,
+              26.625
+            ],
+            "margin": 0.875
+          },
+          "transformers": {
+            "ids": [
+              28705,
+              28747
+            ],
+            "logits": [
+              27.5,
+              26.5
+            ],
+            "margin": 1.0
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 2,
+          "relative_l2": 0.010955596342682838,
+          "peak_fraction": 0.009708737954497337,
+          "max_abs": 0.25,
+          "rmse": 0.05701228976249695,
+          "fleet": {
+            "ids": [
+              28750,
+              28740
+            ],
+            "logits": [
+              25.875,
+              21.75
+            ],
+            "margin": 4.125
+          },
+          "transformers": {
+            "ids": [
+              28750,
+              28740
+            ],
+            "logits": [
+              25.75,
+              21.75
+            ],
+            "margin": 4.0
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 3,
+          "relative_l2": 0.0074652694165706635,
+          "peak_fraction": 0.00826446246355772,
+          "max_abs": 0.25,
+          "rmse": 0.05957799032330513,
+          "fleet": {
+            "ids": [
+              28725,
+              28705
+            ],
+            "logits": [
+              30.125,
+              25.0
+            ],
+            "margin": 5.125
+          },
+          "transformers": {
+            "ids": [
+              28725,
+              28705
+            ],
+            "logits": [
+              30.25,
+              25.0
+            ],
+            "margin": 5.25
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 4,
+          "relative_l2": 0.004990645684301853,
+          "peak_fraction": 0.006916996091604233,
+          "max_abs": 0.21875,
+          "rmse": 0.04660402238368988,
+          "fleet": {
+            "ids": [
+              28705,
+              28770
+            ],
+            "logits": [
+              31.625,
+              29.25
+            ],
+            "margin": 2.375
+          },
+          "transformers": {
+            "ids": [
+              28705,
+              28770
+            ],
+            "logits": [
+              31.625,
+              29.25
+            ],
+            "margin": 2.375
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 5,
+          "relative_l2": 0.013229272328317165,
+          "peak_fraction": 0.009698275476694107,
+          "max_abs": 0.28125,
+          "rmse": 0.06763523817062378,
+          "fleet": {
+            "ids": [
+              28770,
+              28782
+            ],
+            "logits": [
+              29.125,
+              21.5
+            ],
+            "margin": 7.625
+          },
+          "transformers": {
+            "ids": [
+              28770,
+              28782
+            ],
+            "logits": [
+              29.0,
+              21.5
+            ],
+            "margin": 7.5
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 6,
+          "relative_l2": 0.005221857223659754,
+          "peak_fraction": 0.007518797181546688,
+          "max_abs": 0.25,
+          "rmse": 0.04527035728096962,
+          "fleet": {
+            "ids": [
+              28725,
+              1200
+            ],
+            "logits": [
+              33.0,
+              26.125
+            ],
+            "margin": 6.875
+          },
+          "transformers": {
+            "ids": [
+              28725,
+              1200
+            ],
+            "logits": [
+              33.25,
+              26.125
+            ],
+            "margin": 7.125
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 7,
+          "relative_l2": 0.0055437530390918255,
+          "peak_fraction": 0.0055555556900799274,
+          "max_abs": 0.1875,
+          "rmse": 0.05449036508798599,
+          "fleet": {
+            "ids": [
+              28705,
+              28782
+            ],
+            "logits": [
+              33.75,
+              27.0
+            ],
+            "margin": 6.75
+          },
+          "transformers": {
+            "ids": [
+              28705,
+              28782
+            ],
+            "logits": [
+              33.75,
+              27.0
+            ],
+            "margin": 6.75
+          },
+          "logits_pass": true
+        },
+        {
+          "step": 8,
+          "relative_l2": 0.0320555754005909,
+          "peak_fraction": 0.03333333507180214,
+          "max_abs": 1.0,
+          "rmse": 0.16961626708507538,
+          "fleet": {
+            "ids": [
+              28782,
+              28781
+            ],
+            "logits": [
+              30.125,
+              22.875
+            ],
+            "margin": 7.25
+          },
+          "transformers": {
+            "ids": [
+              28782,
+              28781
+            ],
+            "logits": [
+              30.0,
+              22.625
+            ],
+            "margin": 7.375
+          },
+          "logits_pass": false
+        }
+      ],
+      "pass_all": false
+    }
+  ],
+  "between_w2": [
+    {
+      "prompt": 0,
+      "bitwise_equal": true,
+      "ordinary_sha256": "36c1107c1817cbdeb29f62cc3adf7dfbb01069ede5da4f4d2e04aa7ef3aebfe6",
+      "gang_sha256": "36c1107c1817cbdeb29f62cc3adf7dfbb01069ede5da4f4d2e04aa7ef3aebfe6",
+      "transformers_sha256": "d0b8b0b83c8026d2848a855215fe4ccc55ecbc8e11db66e94dda2e75aa81551b"
+    },
+    {
+      "prompt": 1,
+      "bitwise_equal": true,
+      "ordinary_sha256": "82b98a53c416cb85dcf79003cf78c5d21fe481f782cf466feab9fd5238f80d41",
+      "gang_sha256": "82b98a53c416cb85dcf79003cf78c5d21fe481f782cf466feab9fd5238f80d41",
+      "transformers_sha256": "04cb886596fa117aecc9b791fee08bb49623a433ad97bf0ccd6fb2e66d43019a"
+    }
+  ],
+  "pass_all": false
+}

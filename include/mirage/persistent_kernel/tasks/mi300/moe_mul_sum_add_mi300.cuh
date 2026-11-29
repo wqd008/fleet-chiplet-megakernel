@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include "bf16_intermediates.cuh"
 #include <hip/hip_runtime.h>
 #include <hip/hip_bf16.h>
 
@@ -56,6 +57,18 @@ __device__ __forceinline__ void
   for (int row_idx = 0; row_idx < BATCH_SIZE; ++row_idx) {
     for (int i = threadIdx.x; i < OUTPUT_SIZE; i += blockDim.x) {
       T res_val = d_residual[row_idx * OUTPUT_STRIDE + i];
+#ifdef MPK_ROUND_BF16_INTERMEDIATES
+      // Eager Mixtral multiplies and accumulates expert contributions in BF16,
+      // then adds the residual. For top-2 the sum is independent of slot order.
+      float sum_val = 0.0f;
+#pragma unroll
+      for (int slot = 0; slot < NUM_TOPK; ++slot) {
+        float val = static_cast<float>(d_input[(row_idx * NUM_TOPK + slot) * OUTPUT_STRIDE + i]);
+        float weight = bf16_intermediate(d_weight[row_idx * NUM_TOPK + slot]);
+        sum_val = bf16_intermediate(sum_val + bf16_intermediate(val * weight));
+      }
+      sum_val += static_cast<float>(res_val);
+#else
       float sum_val = static_cast<float>(res_val);
 #pragma unroll
       for (int topk_idx = 0; topk_idx < NUM_TOPK; ++topk_idx) {
@@ -64,6 +77,7 @@ __device__ __forceinline__ void
         float weight = d_weight[row_idx * NUM_TOPK + topk_idx];
         sum_val += static_cast<float>(val) * weight;
       }
+#endif
       d_output[row_idx * OUTPUT_STRIDE + i] = static_cast<T>(sum_val);
     }
   }

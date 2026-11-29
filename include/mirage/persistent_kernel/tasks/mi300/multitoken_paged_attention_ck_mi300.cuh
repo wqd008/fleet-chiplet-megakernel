@@ -14,6 +14,7 @@
  */
 
 #pragma once
+#include "bf16_intermediates.cuh"
 #include "tasks/common/common_header.cuh"
 #include "ck_tile/core.hpp"
 
@@ -227,8 +228,8 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
             float v1 = ck_tile::type_convert<float>(q_head[i + HEAD_DIM / 2]);
             float c = ck_tile::type_convert<float>(cos_data[i]);
             float s_val = ck_tile::type_convert<float>(sin_data[i]);
-            q_head[i] = ck_tile::type_convert<bf16>(v0 * c - v1 * s_val);
-            q_head[i + HEAD_DIM / 2] = ck_tile::type_convert<bf16>(v0 * s_val + v1 * c);
+            q_head[i] = ck_tile::type_convert<bf16>(bf16_intermediate(v0 * c) - bf16_intermediate(v1 * s_val));
+            q_head[i + HEAD_DIM / 2] = ck_tile::type_convert<bf16>(bf16_intermediate(v0 * s_val) + bf16_intermediate(v1 * c));
           }
           __syncthreads();
         }
@@ -247,8 +248,8 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
         float q1 = ck_tile::type_convert<float>(s_q[base + d + HEAD_DIM / 2]);
         float c = ck_tile::type_convert<float>(cos_data[d]);
         float sv = ck_tile::type_convert<float>(sin_data[d]);
-        s_q[base + d] = ck_tile::type_convert<bf16>(q0 * c - q1 * sv);
-        s_q[base + d + HEAD_DIM / 2] = ck_tile::type_convert<bf16>(q0 * sv + q1 * c);
+        s_q[base + d] = ck_tile::type_convert<bf16>(bf16_intermediate(q0 * c) - bf16_intermediate(q1 * sv));
+        s_q[base + d + HEAD_DIM / 2] = ck_tile::type_convert<bf16>(bf16_intermediate(q0 * sv) + bf16_intermediate(q1 * c));
       }
     }
     __syncthreads();
@@ -257,8 +258,16 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
   bf16 const *k_weight = reinterpret_cast<bf16 const *>(k_norm_weight_ptr);
   int const num_iters = (seq_len + KV_TILE_SIZE - 1) / KV_TILE_SIZE;
 
-  for (int iter = 0; iter < num_iters; iter++) {
-    int tile_start = iter * KV_TILE_SIZE;
+  // Eager BF16 attention rounds normalized probabilities before P*V. When
+  // more than one tile is needed, find the global denominator before P*V.
+#ifdef MPK_ROUND_BF16_INTERMEDIATES
+  int const passes = num_iters > 1 ? 2 : 1;
+#else
+  constexpr int passes = 1;
+#endif
+  for (int iter = 0; iter < passes * num_iters; iter++) {
+    bool second_pass = iter >= num_iters;
+    int tile_start = (second_pass ? iter - num_iters : iter) * KV_TILE_SIZE;
     int curr_iter_len = min(seq_len - tile_start, KV_TILE_SIZE);
 
     // Load KV tile with vectorized access
@@ -268,7 +277,7 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
       int vec_col = vec_idx % HEAD_DIM_VECS;
       int global_pos = tile_start + row;
 
-      if (global_pos < seq_len - num_tokens) {
+      if (second_pass || global_pos < seq_len - num_tokens) {
         // From KV cache
         int page_num = global_pos / PAGE_SIZE;
         int page_offset = global_pos % PAGE_SIZE;
@@ -301,7 +310,7 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
     int last_new_token = min(tile_start + curr_iter_len, seq_len);
     int num_new_tokens = max(0, last_new_token - first_new_token);
 
-    if (num_new_tokens > 0) {
+    if (!second_pass && num_new_tokens > 0) {
       int local_start = first_new_token - tile_start;
 
       if (qk_norm) {
@@ -353,8 +362,8 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
               float v1 = ck_tile::type_convert<float>(k_head[i + HEAD_DIM / 2]);
               float c = ck_tile::type_convert<float>(cos_data[i]);
               float s_val = ck_tile::type_convert<float>(sin_data[i]);
-              k_head[i] = ck_tile::type_convert<bf16>(v0 * c - v1 * s_val);
-              k_head[i + HEAD_DIM / 2] = ck_tile::type_convert<bf16>(v0 * s_val + v1 * c);
+              k_head[i] = ck_tile::type_convert<bf16>(bf16_intermediate(v0 * c) - bf16_intermediate(v1 * s_val));
+              k_head[i + HEAD_DIM / 2] = ck_tile::type_convert<bf16>(bf16_intermediate(v0 * s_val) + bf16_intermediate(v1 * c));
             }
             __syncthreads();
           }
@@ -370,8 +379,8 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
             float k1 = ck_tile::type_convert<float>(s_k[local_row * HEAD_DIM + d + HEAD_DIM / 2]);
             float c = ck_tile::type_convert<float>(cos_data[d]);
             float s = ck_tile::type_convert<float>(sin_data[d]);
-            s_k[local_row * HEAD_DIM + d] = ck_tile::type_convert<bf16>(k0 * c - k1 * s);
-            s_k[local_row * HEAD_DIM + d + HEAD_DIM / 2] = ck_tile::type_convert<bf16>(k0 * s + k1 * c);
+            s_k[local_row * HEAD_DIM + d] = ck_tile::type_convert<bf16>(bf16_intermediate(k0 * c) - bf16_intermediate(k1 * s));
+            s_k[local_row * HEAD_DIM + d + HEAD_DIM / 2] = ck_tile::type_convert<bf16>(bf16_intermediate(k0 * s) + bf16_intermediate(k1 * c));
           }
         }
         __syncthreads();
@@ -461,7 +470,12 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
               int token_idx = out_row / NUM_QO_PER_KV;
               int q_pos = seq_len - num_tokens + token_idx;
               int kv_pos = tile_start + out_col;
+#ifdef MPK_ROUND_BF16_INTERMEDIATES
+              float scaled = bf16_intermediate(acc[r]) / sqrtf(static_cast<float>(HEAD_DIM));
+              float score = bf16_intermediate(scaled) * log2e;
+#else
               float score = acc[r] * sm_scale;
+#endif
               if (kv_pos > q_pos) {
                 score = -INFINITY;
               }
@@ -473,6 +487,26 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
     }
     __syncthreads();
 
+#ifdef MPK_ROUND_BF16_INTERMEDIATES
+    for (int qr = threadIdx.x; qr < q_rows; qr += NUM_THREADS) {
+      float *row = s_scores + qr * KV_TILE_SIZE;
+      if (!second_pass) {
+        float row_max = s_m[qr];
+        for (int kc = 0; kc < curr_iter_len; ++kc) row_max = fmaxf(row_max, row[kc]);
+        float sum = s_d[qr] * ptx_exp2(s_m[qr] - row_max);
+        for (int kc = 0; kc < curr_iter_len; ++kc) sum += ptx_exp2(row[kc] - row_max);
+        s_m[qr] = row_max;
+        s_d[qr] = sum;
+      }
+      if (passes == 1 || second_pass) {
+        for (int kc = 0; kc < curr_iter_len; ++kc) {
+          row[kc] = ptx_exp2(row[kc] - s_m[qr]) / s_d[qr];
+        }
+      }
+    }
+    __syncthreads();
+    if (passes == 2 && !second_pass) continue;
+#else
     // Online softmax update (scalar per thread)
     for (int qr = threadIdx.x; qr < q_rows; qr += NUM_THREADS) {
       float m_local = -INFINITY;
@@ -502,6 +536,7 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
     }
     __syncthreads();
 
+#endif
     // =========================================================================
     // MFMA P * V computation
     // =========================================================================
@@ -575,7 +610,11 @@ __device__ __forceinline__ void multitoken_paged_attention_ck(
 
     // Load 8 float values, normalize, convert to bf16, and store
     bf16 out_buf[8];
+#ifdef MPK_ROUND_BF16_INTERMEDIATES
+    constexpr float inv_d = 1.0f; // P was normalized before it was converted to BF16.
+#else
     float inv_d = 1.0f / s_d[row];
+#endif
     #pragma unroll
     for (int i = 0; i < 8; i++) {
       float val = s_o[row * HEAD_DIM + vec_col * VEC_SIZE + i] * inv_d;

@@ -90,7 +90,7 @@ int TaskRegister::register_embedding_task(threadblock::Graph const &bgraph,
 
 int TaskRegister::register_rmsnorm_task(threadblock::Graph const &bgraph,
                                         std::vector<int> const &params) {
-  assert(params.size() == 0);
+  assert(params.size() <= 1);
   std::vector<tb::TBInputOp *> input_ops;
   std::vector<tb::TBInputOp *> output_ops;
   int num_inputs = 2;
@@ -119,7 +119,11 @@ int TaskRegister::register_rmsnorm_task(threadblock::Graph const &bgraph,
   code.e("    task_desc->input_ptrs[0],");
   code.e("    task_desc->input_ptrs[1],");
   code.e("    task_desc->output_ptrs[0],");
-  code.e("    1e-6f);");
+  if (params.empty()) {
+    code.e("    1e-6f);");
+  } else {
+    code.e("    __int_as_float($));", params[0]);
+  }
   return register_task_variant(TASK_RMS_NORM, code.to_string());
 }
 
@@ -235,7 +239,7 @@ int TaskRegister::register_paged_attention_task(
   assert(params.size() == 6);
   std::vector<tb::TBInputOp *> input_ops;
   std::vector<tb::TBInputOp *> output_ops;
-  int num_inputs = 7;
+  int num_inputs = 3 + 2 * params[2] + 2 * params[3];
   int num_outputs = 1;
 
   assert(bgraph.operators.size() == (size_t)num_inputs + num_outputs);
@@ -287,10 +291,16 @@ int TaskRegister::register_paged_attention_task(
   code.e("    task_desc->task_metadata.request_id,");
   code.e("    $,", params[2] > 0);
   code.e("    $,", params[3] > 0);
-  code.e("    task_desc->input_ptrs[3],");
-  code.e("    task_desc->input_ptrs[4],");
-  code.e("    task_desc->input_ptrs[5],");
-  code.e("    task_desc->input_ptrs[6],");
+  int ptr = 3;
+  for (bool enabled : {params[2] > 0, params[3] > 0}) {
+    for (int i = 0; i < 2; ++i) {
+      if (enabled) {
+        code.e("    task_desc->input_ptrs[$],", ptr++);
+      } else {
+        code.e("    nullptr,");
+      }
+    }
+  }
   code.e("    1e-6f,");
   code.e("    1e-6f);");
   return register_task_variant(TASK_PAGED_ATTENTION_1, code.to_string());
@@ -2141,7 +2151,7 @@ int TaskRegister::register_paged_attention_hopper_task(
 
 int TaskRegister::register_rmsnorm_hopper_task(threadblock::Graph const &bgraph,
                                                std::vector<int> const &params) {
-  assert(params.size() == 0);
+  assert(params.size() <= 1);
   std::vector<tb::TBInputOp *> input_ops;
   std::vector<tb::TBInputOp *> output_ops;
   int num_inputs = 2;
@@ -2172,7 +2182,11 @@ int TaskRegister::register_rmsnorm_hopper_task(threadblock::Graph const &bgraph,
   code.e("    task_desc->input_ptrs[0],");
   code.e("    task_desc->input_ptrs[1],");
   code.e("    task_desc->output_ptrs[0],");
-  code.e("    1e-6f);");
+  if (params.empty()) {
+    code.e("    1e-6f);");
+  } else {
+    code.e("    __int_as_float($));", params[0]);
+  }
   return register_task_variant(TASK_RMS_NORM_HOPPER, code.to_string());
 }
 

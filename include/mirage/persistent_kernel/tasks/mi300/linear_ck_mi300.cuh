@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include "bf16_intermediates.cuh"
 #include "ck_tile/core.hpp"
 #include "ck_tile/ops/gemm.hpp"
 #include "ck_tile/ops/gemm/warp/warp_gemm.hpp"
@@ -480,10 +481,10 @@ __device__ __forceinline__ void linear_kernel_ck(void const *input_ptr,
                                     const bf16* res = reinterpret_cast<const bf16*>(&res_packed);
                                     uint64_t out_packed;
                                     bf16* out = reinterpret_cast<bf16*>(&out_packed);
-                                    out[0] = type_convert<bf16>(c_buf[r_base]   + type_convert<float>(res[0]));
-                                    out[1] = type_convert<bf16>(c_buf[r_base+1] + type_convert<float>(res[1]));
-                                    out[2] = type_convert<bf16>(c_buf[r_base+2] + type_convert<float>(res[2]));
-                                    out[3] = type_convert<bf16>(c_buf[r_base+3] + type_convert<float>(res[3]));
+                                    out[0] = type_convert<bf16>(bf16_intermediate(c_buf[r_base]) + type_convert<float>(res[0]));
+                                    out[1] = type_convert<bf16>(bf16_intermediate(c_buf[r_base+1]) + type_convert<float>(res[1]));
+                                    out[2] = type_convert<bf16>(bf16_intermediate(c_buf[r_base+2]) + type_convert<float>(res[2]));
+                                    out[3] = type_convert<bf16>(bf16_intermediate(c_buf[r_base+3]) + type_convert<float>(res[3]));
                                     nt_store_u64(&d_output[out_base], out_packed);
                                 } else {
                                     uint64_t out_packed;
@@ -500,7 +501,7 @@ __device__ __forceinline__ void linear_kernel_ck(void const *input_ptr,
                                     if (global_n < output_size) {
                                         float val = c_buf[r_base + i];
                                         if (residual_add && d_residual != nullptr)
-                                            val += type_convert<float>(d_residual[base_m * o_stride + global_n]);
+                                            val = bf16_intermediate(val) + type_convert<float>(d_residual[base_m * o_stride + global_n]);
                                         nt_store_bf16(&d_output[base_m * o_stride + global_n], type_convert<bf16>(val));
                                     }
                                 }
@@ -539,10 +540,10 @@ __device__ __forceinline__ void linear_kernel_ck(void const *input_ptr,
                                 const bf16* res = reinterpret_cast<const bf16*>(&res_packed);
                                 uint64_t out_packed;
                                 bf16* out = reinterpret_cast<bf16*>(&out_packed);
-                                out[0] = type_convert<bf16>(c_buf[r_base] + type_convert<float>(res[0]));
-                                out[1] = type_convert<bf16>(c_buf[r_base+1] + type_convert<float>(res[1]));
-                                out[2] = type_convert<bf16>(c_buf[r_base+2] + type_convert<float>(res[2]));
-                                out[3] = type_convert<bf16>(c_buf[r_base+3] + type_convert<float>(res[3]));
+                                out[0] = type_convert<bf16>(bf16_intermediate(c_buf[r_base]) + type_convert<float>(res[0]));
+                                out[1] = type_convert<bf16>(bf16_intermediate(c_buf[r_base+1]) + type_convert<float>(res[1]));
+                                out[2] = type_convert<bf16>(bf16_intermediate(c_buf[r_base+2]) + type_convert<float>(res[2]));
+                                out[3] = type_convert<bf16>(bf16_intermediate(c_buf[r_base+3]) + type_convert<float>(res[3]));
                                 nt_store_u64(&d_output[out_base], out_packed);
                             } else {
                                 uint64_t out_packed;
@@ -559,7 +560,7 @@ __device__ __forceinline__ void linear_kernel_ck(void const *input_ptr,
                                 if (global_n < output_size) {
                                     float val = c_buf[r_base + i];
                                     if (residual_add && d_residual != nullptr) {
-                                        val += type_convert<float>(d_residual[global_m * o_stride + global_n]);
+                                        val = bf16_intermediate(val) + type_convert<float>(d_residual[global_m * o_stride + global_n]);
                                     }
                                     nt_store_bf16(&d_output[global_m * o_stride + global_n], type_convert<bf16>(val));
                                 }
@@ -586,10 +587,10 @@ __device__ __forceinline__ void linear_kernel_ck(void const *input_ptr,
                         const bf16* res = reinterpret_cast<const bf16*>(&res_packed);
                         uint64_t out_packed;
                         bf16* out = reinterpret_cast<bf16*>(&out_packed);
-                        out[0] = type_convert<bf16>(c_buf[0] + type_convert<float>(res[0]));
-                        out[1] = type_convert<bf16>(c_buf[1] + type_convert<float>(res[1]));
-                        out[2] = type_convert<bf16>(c_buf[2] + type_convert<float>(res[2]));
-                        out[3] = type_convert<bf16>(c_buf[3] + type_convert<float>(res[3]));
+                        out[0] = type_convert<bf16>(bf16_intermediate(c_buf[0]) + type_convert<float>(res[0]));
+                        out[1] = type_convert<bf16>(bf16_intermediate(c_buf[1]) + type_convert<float>(res[1]));
+                        out[2] = type_convert<bf16>(bf16_intermediate(c_buf[2]) + type_convert<float>(res[2]));
+                        out[3] = type_convert<bf16>(bf16_intermediate(c_buf[3]) + type_convert<float>(res[3]));
                         nt_store_u64(&d_output[out_base], out_packed);
                     } else {
                         uint64_t out_packed;
@@ -607,7 +608,7 @@ __device__ __forceinline__ void linear_kernel_ck(void const *input_ptr,
                         if (global_n < output_size) {
                             float val = c_buf[i];
                             if (residual_add && d_residual != nullptr) {
-                                val += type_convert<float>(d_residual[global_m * o_stride + global_n]);
+                                val = bf16_intermediate(val) + type_convert<float>(d_residual[global_m * o_stride + global_n]);
                             }
                             nt_store_bf16(&d_output[global_m * o_stride + global_n], type_convert<bf16>(val));
                         }
