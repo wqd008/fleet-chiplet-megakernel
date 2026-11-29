@@ -1,6 +1,6 @@
 # Fleet + MI300X 复现计划：Mixtral、DeepSeekMoE 和 DiT
 
-起点为 `fix/mi300x-moe-baseline` 分支的 `c893ed1`。Qwen3-30B-A3B 已在 gfx942 上验证。以下三项是待实现的移植，顺序为 **Mixtral-8x7B-v0.1 → DeepSeekMoE-16B-base → DiT-XL/2-256**。前两项共用 MoE 单层检查和 decoder 构图，DiT 另建去噪网络入口。[Qwen 正确性基线](../results/2026-11-28-MI300X-MoE-baseline.md) · [已有性能对照](../results/2026-11-28-MI300X-Qwen-MoE-gang-profiling/README.md)
+起点为 `fix/mi300x-moe-baseline` 分支的 `c893ed1`。Qwen3-30B-A3B 已在 gfx942 上验证。Mixtral-8x7B-v0.1 和 DeepSeekMoE-16B-base 已完成单层检查、完整 decoder 对照和 batch 1 性能测量。下一项是 DiT-XL/2-256 的去噪网络移植。[Qwen 正确性基线](../results/2026-11-28-MI300X-MoE-baseline.md) · [Qwen 性能报告](../results/2026-11-28-MI300X-Qwen-MoE-gang-profiling/README.md)
 
 2026-11-29 的后续验证已将 Mixtral 的 32 层 decoder 接入 Fleet。两条 prompt 的普通和 gang W2 生成 ID 均匹配，每种 W2 有 15/16 步通过预设全词表 logits 门限。[完整 decoder 实测与剩余差异](../results/2026-11-29-MI300X-Mixtral-decoder.md)
 
@@ -11,6 +11,17 @@ DeepSeekMoE-16B-base 已接入第 0 层稠密 FFN 和第 1 层共享/路由 MoE 
 DeepSeekMoE 完整 28 层 decoder 已在 MI300X 上执行两条 prompt 各 8 步的生成。普通和 gang W2 的固定前缀 logits 逐位一致，均通过 16/16 步全词表门限。质数提示 greedy 全匹配，法国首都提示第 6 步在参考并列的两个候选中分叉。[完整 decoder 实测与分叉诊断](../results/2026-11-29-MI300X-DeepSeekMoE-decoder/README.md)
 
 DeepSeekMoE 完整 decoder 的五组性能对照已完成。两条提示各生成 32 个新 token 时，五组完整 logits 逐位一致。单请求下未编入 gang 的全普通最快，prefill 13.42 ms、decode 12.65 ms/token、端到端 78.44 个新 token/s。已编入 gang 的四组中全开最快，decode 18.49 ms/token。报告给出共享和路由分支的物理 XCD 时间线、按 W2 分片事件计算的汇合等待，以及真正单行图的 top-6 分布。[性能报告、代码入口和原始数据](../results/2026-11-29-MI300X-DeepSeekMoE-gang-profiling/README.md)
+
+## 两个模型应选哪组 Fleet 性能基线
+
+下表给出同一 MI300X 上两条短提示各生成 32 个新 token 时的 decode 延迟，单位为 ms/token，取七轮中位数。表中的 W13 和 W2 均指路由专家投影。
+
+| 模型 | 全普通，未编入 gang | 编入 gang，两个都不开 | 只开 W13 | 只开 W2 | 全开 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mixtral-8x7B | 78.41 | 80.35 | **76.98** | 101.29 | 97.65 |
+| DeepSeekMoE-16B | **12.65** | 20.26 | 18.68 | 20.04 | 18.49 |
+
+在 W13 已开的条件下再打开 W2，Mixtral 的 decode 延迟增加 26.9%，DeepSeekMoE 降低 1.0%。DeepSeekMoE 全开的延迟比编入但不开启低 8.7%，比未编入 gang 的全普通高 46.2%。后续比较新框架在此负载上的端到端性能，可分别采用 Mixtral 的只开 W13 和 DeepSeekMoE 的全普通作为各自最快的 Fleet 对照；分析调度策略本身时，可用同一模型编入 gang 但不开启的结果作参照。[Mixtral 逐组数据](../results/2026-11-29-MI300X-Mixtral-gang-profiling/summary.json) · [DeepSeekMoE 逐组数据](../results/2026-11-29-MI300X-DeepSeekMoE-gang-profiling/summary.json)
 
 ## 第一个可交付结果：Mixtral 真实单层
 
