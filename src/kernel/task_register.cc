@@ -3781,6 +3781,56 @@ int TaskRegister::register_moe_linear_mi300_task(
   }
 }
 
+// The output tile selects the compute/storage specialization for this DiT task.
+int TaskRegister::register_dit_task(std::string const &name,
+                                    threadblock::Graph const &bg,
+                                    std::vector<int> const &params) {
+  // Each entry gives the input count and the number of integer template
+  // parameters.
+  static std::map<std::string, std::pair<int, int>> const signatures = {
+      {"dit_patch", {1, 0}},
+      {"dit_time", {1, 0}},
+      {"dit_condition", {3, 0}},
+      {"dit_linear", {3, 3}},
+      {"dit_gang_linear", {3, 3}},
+      {"dit_silu", {1, 0}},
+      {"dit_add_pos", {2, 0}},
+      {"dit_norm", {2, 1}},
+      {"dit_gate", {3, 1}},
+      {"dit_attn", {1, 0}},
+      {"dit_gelu", {1, 0}},
+      {"dit_unpatch", {1, 0}}};
+  auto sig = signatures.at(name);
+  bool patch_rounding = name == "dit_linear" && params.size() == 4 &&
+                        params[1] == 16 && (params[3] == 1 || params[3] == 2);
+  assert(bg.operators.size() == size_t(sig.first + 1) &&
+         (params.size() == size_t(sig.second) || patch_rounding));
+  auto output = static_cast<tb::TBInputOp *>(bg.operators.back());
+  auto dtype = output->dtensor.data_type;
+  assert(dtype == type::DT_FLOAT32 || dtype == type::DT_BFLOAT16);
+  std::string call = "kernel::" + name + "<" +
+                     (dtype == type::DT_BFLOAT16 ? "__bf16" : "float");
+  for (int param : params) {
+    call += "," + std::to_string(param);
+  }
+  call += ">(";
+  for (int i = 0; i < sig.first; ++i) {
+    call += "task_desc->input_ptrs[" + std::to_string(i) + "],";
+  }
+  call += "task_desc->output_ptrs[0]";
+  if (name == "dit_patch" || name == "dit_unpatch" || name == "dit_attn") {
+    call += ",task_desc->task_metadata.merge_task_offset";
+  }
+  if (name == "dit_attn") {
+    call += ",task_desc->task_metadata.kv_idx";
+  }
+  if (name == "dit_gang_linear") {
+    assert((params[0] == 16 || params[0] == 32) && params[2] % 64 == 0);
+    return register_task_variant(TASK_GANG_DIT_LINEAR_MI300, call + ",tile_idx);");
+  }
+  return register_task_variant(TASK_DIT_MI300, call + ");");
+}
+
 int TaskRegister::register_residual_add_mi300_task(threadblock::Graph const &bgraph) {
   assert(bgraph.operators.size() == 3);
   int width = 0;

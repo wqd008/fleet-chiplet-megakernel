@@ -1,0 +1,63 @@
+{
+  "batch": 1,
+  "blocks": 1,
+  "dtype": "float32",
+  "torch": "2.12.0+rocm7.14.0",
+  "gpu": "AMD Instinct MI300X VF",
+  "checkpoint_sha256": "9ec1876e4c03471bca126663a30e2d1b20610b6d2f87850a39a36f25cc685521",
+  "t": [
+    724
+  ],
+  "y": [
+    207
+  ],
+  "seed": 314,
+  "checks": {
+    "attention0": {
+      "relative_l2": 1.8718604906098335e-06,
+      "max_item_relative_l2": 1.8718604906098335e-06,
+      "max_abs": 1.5944242477416992e-06
+    },
+    "block0": {
+      "relative_l2": 4.2262593069608556e-07,
+      "max_item_relative_l2": 4.2262593069608556e-07,
+      "max_abs": 0.0004119873046875
+    }
+  },
+  "changed_last_patch": {
+    "attention0": {
+      "relative_l2": 1.8708574316406157e-06,
+      "max_item_relative_l2": 1.8708574316406157e-06,
+      "max_abs": 1.817941665649414e-06
+    },
+    "block0": {
+      "relative_l2": 3.9322668499153224e-07,
+      "max_item_relative_l2": 3.9322668499153224e-07,
+      "max_abs": 0.000274658203125
+    }
+  },
+  "first_query_delta": {
+    "relative_l2": 2.0490879251156002e-05,
+    "max_item_relative_l2": 2.0490879251156002e-05,
+    "max_abs": 1.1324882507324219e-06
+  },
+  "first_query_delta_norm": 0.13814732432365417,
+  "reference_delta_norm": 0.13814719021320343,
+  "tolerance": 0.0001,
+  "launch_ms": [
+    3.4658730030059814,
+    3.4973039627075195,
+    3.409424066543579,
+    3.507528066635132,
+    3.3565049171447754,
+    3.17529296875,
+    3.4595389366149902
+  ],
+  "median_ms": 3.4595389366149902,
+  "sampling_steps": 0,
+  "sampling_seed": 79,
+  "cfg": 4.0,
+  "sampler_wall_ms": null,
+  "sampling_trajectory": [],
+  "passed": true
+}

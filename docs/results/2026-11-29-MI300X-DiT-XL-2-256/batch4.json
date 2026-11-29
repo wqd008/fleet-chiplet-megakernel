@@ -1,0 +1,150 @@
+{
+  "batch": 4,
+  "blocks": 28,
+  "dtype": "float32",
+  "torch": "2.12.0+rocm7.14.0",
+  "gpu": "AMD Instinct MI300X VF",
+  "checkpoint_sha256": "9ec1876e4c03471bca126663a30e2d1b20610b6d2f87850a39a36f25cc685521",
+  "t": [
+    724,
+    415,
+    103,
+    999
+  ],
+  "y": [
+    207,
+    360,
+    1000,
+    1000
+  ],
+  "seed": 314,
+  "checks": {
+    "attention0": {
+      "relative_l2": 1.6567628335906193e-06,
+      "max_item_relative_l2": 1.966984655155102e-06,
+      "max_abs": 2.5033950805664062e-06
+    },
+    "block0": {
+      "relative_l2": 5.558774773817277e-07,
+      "max_item_relative_l2": 8.389142180931231e-07,
+      "max_abs": 0.000579833984375
+    },
+    "block13": {
+      "relative_l2": 5.875527904208866e-07,
+      "max_item_relative_l2": 7.421795089612715e-07,
+      "max_abs": 0.0015869140625
+    },
+    "block27": {
+      "relative_l2": 1.4951103821658762e-06,
+      "max_item_relative_l2": 1.967998969121254e-06,
+      "max_abs": 0.013916015625
+    },
+    "epsilon": {
+      "relative_l2": 8.965118922787951e-07,
+      "max_item_relative_l2": 1.170468522104784e-06,
+      "max_abs": 5.7220458984375e-06
+    },
+    "variance": {
+      "relative_l2": 1.4065961977394181e-06,
+      "max_item_relative_l2": 3.232298013244872e-06,
+      "max_abs": 2.5033950805664062e-06
+    }
+  },
+  "changed_last_patch": {
+    "attention0": {
+      "relative_l2": 1.6537612737010932e-06,
+      "max_item_relative_l2": 1.9685105598910013e-06,
+      "max_abs": 2.682209014892578e-06
+    },
+    "block0": {
+      "relative_l2": 5.035780077378149e-07,
+      "max_item_relative_l2": 7.476533028238919e-07,
+      "max_abs": 0.00042724609375
+    },
+    "block13": {
+      "relative_l2": 5.849610147379281e-07,
+      "max_item_relative_l2": 7.227132527987123e-07,
+      "max_abs": 0.0015869140625
+    },
+    "block27": {
+      "relative_l2": 1.4828466419203323e-06,
+      "max_item_relative_l2": 1.95452571460919e-06,
+      "max_abs": 0.013427734375
+    },
+    "epsilon": {
+      "relative_l2": 8.932948389883677e-07,
+      "max_item_relative_l2": 1.1691979580064071e-06,
+      "max_abs": 6.67572021484375e-06
+    },
+    "variance": {
+      "relative_l2": 1.4086596138440655e-06,
+      "max_item_relative_l2": 3.2241032386082225e-06,
+      "max_abs": 2.6226043701171875e-06
+    }
+  },
+  "first_query_delta": {
+    "relative_l2": 2.0456698621273972e-05,
+    "max_item_relative_l2": 2.6093010092154145e-05,
+    "max_abs": 1.1324882507324219e-06
+  },
+  "first_query_delta_norm": 0.24098630249500275,
+  "reference_delta_norm": 0.24098613858222961,
+  "tolerance": 0.0001,
+  "launch_ms": [
+    209.28555297851562,
+    204.1471710205078,
+    203.81573486328125,
+    207.52149963378906,
+    201.73402404785156,
+    209.99661254882812,
+    206.3568115234375
+  ],
+  "median_ms": 206.3568115234375,
+  "sampling_steps": 8,
+  "sampling_seed": 79,
+  "cfg": 4.0,
+  "sampler_wall_ms": 1643.3128870048677,
+  "sampling_trajectory": [
+    {
+      "relative_l2": 1.2141535989940166e-05,
+      "max_item_relative_l2": 1.2438095836841967e-05,
+      "max_abs": 6.908178329467773e-05
+    },
+    {
+      "relative_l2": 3.8133339330670424e-06,
+      "max_item_relative_l2": 1.077564502338646e-05,
+      "max_abs": 9.441375732421875e-05
+    },
+    {
+      "relative_l2": 1.8092069922204246e-06,
+      "max_item_relative_l2": 8.627917850390077e-06,
+      "max_abs": 0.0002465248107910156
+    },
+    {
+      "relative_l2": 1.5102331190064433e-06,
+      "max_item_relative_l2": 7.155942057579523e-06,
+      "max_abs": 0.0005140304565429688
+    },
+    {
+      "relative_l2": 1.5251129070747993e-06,
+      "max_item_relative_l2": 1.88344329217216e-05,
+      "max_abs": 0.0008630752563476562
+    },
+    {
+      "relative_l2": 1.6450533166789683e-06,
+      "max_item_relative_l2": 4.970705776941031e-05,
+      "max_abs": 0.0011758804321289062
+    },
+    {
+      "relative_l2": 1.8261890772919287e-06,
+      "max_item_relative_l2": 9.279171354137361e-05,
+      "max_abs": 0.0013170242309570312
+    },
+    {
+      "relative_l2": 1.8262899175169878e-06,
+      "max_item_relative_l2": 9.281686652684584e-05,
+      "max_abs": 0.0013170242309570312
+    }
+  ],
+  "passed": true
+}

@@ -1,6 +1,6 @@
 # Fleet + MI300X 复现计划：Mixtral、DeepSeekMoE 和 DiT
 
-起点为 `fix/mi300x-moe-baseline` 分支的 `c893ed1`。Qwen3-30B-A3B 已在 gfx942 上验证。Mixtral-8x7B-v0.1 和 DeepSeekMoE-16B-base 已完成单层检查、完整 decoder 对照和 batch 1 性能测量。下一项是 DiT-XL/2-256 的去噪网络移植。[Qwen 正确性基线](../results/2026-11-28-MI300X-MoE-baseline.md) · [Qwen 性能报告](../results/2026-11-28-MI300X-Qwen-MoE-gang-profiling/README.md)
+起点为 `fix/mi300x-moe-baseline` 分支的 `c893ed1`。Qwen3-30B-A3B 已在 gfx942 上验证。Mixtral-8x7B-v0.1 和 DeepSeekMoE-16B-base 已完成单层检查、完整 decoder 对照和 batch 1 性能测量。DiT-XL/2-256 也已接入完整去噪网络。[Qwen 正确性基线](../results/2026-11-28-MI300X-MoE-baseline.md) · [Qwen 性能报告](../results/2026-11-28-MI300X-Qwen-MoE-gang-profiling/README.md)
 
 2026-11-29 的后续验证已将 Mixtral 的 32 层 decoder 接入 Fleet。两条 prompt 的普通和 gang W2 生成 ID 均匹配，每种 W2 有 15/16 步通过预设全词表 logits 门限。[完整 decoder 实测与剩余差异](../results/2026-11-29-MI300X-Mixtral-decoder.md)
 
@@ -11,6 +11,12 @@ DeepSeekMoE-16B-base 已接入第 0 层稠密 FFN 和第 1 层共享/路由 MoE 
 DeepSeekMoE 完整 28 层 decoder 已在 MI300X 上执行两条 prompt 各 8 步的生成。普通和 gang W2 的固定前缀 logits 逐位一致，均通过 16/16 步全词表门限。质数提示 greedy 全匹配，法国首都提示第 6 步在参考并列的两个候选中分叉。[完整 decoder 实测与分叉诊断](../results/2026-11-29-MI300X-DeepSeekMoE-decoder/README.md)
 
 DeepSeekMoE 完整 decoder 的五组性能对照已完成。两条提示各生成 32 个新 token 时，五组完整 logits 逐位一致。单请求下未编入 gang 的全普通最快，prefill 13.42 ms、decode 12.65 ms/token、端到端 78.44 个新 token/s。已编入 gang 的四组中全开最快，decode 18.49 ms/token。报告给出共享和路由分支的物理 XCD 时间线、按 W2 分片事件计算的汇合等待，以及真正单行图的 top-6 分布。[性能报告、代码入口和原始数据](../results/2026-11-29-MI300X-DeepSeekMoE-gang-profiling/README.md)
+
+DiT-XL/2-256 的 28 层 FP32 去噪前向已在 batch 1、4 与官方 PyTorch 对齐，含非因果 attention 扰动测试、8 步带 CFG 的采样轨迹和八个物理 XCD 的时间线。[DiT 验证结果与复跑入口](../results/2026-11-29-MI300X-DiT-XL-2-256/README.md)
+
+DiT BF16 权重与激活、FP32 累加的 28 层版本也已在 MI300X 实测。batch 1、4 的固定输入前向均通过同精度对照，8 步自由采样仍有条件样本超过 5% 相对 L2 门限。报告附同机 FP32 计时、两种精度的逐步 latent 和逐算子回放。[BF16 性能与采样对照](../results/2026-11-29-MI300X-DiT-BF16/README.md)
+
+DiT-XL/2-256 的 BF16 chiplet 调度对照已覆盖完整 28 层：QKV 与两次 MLP 投影独立启用 gang。两种 batch 均以全开最快，完整去噪前向分别为 42.03 和 137.35 ms；测试输出与普通调度逐位一致。[五组计时与物理 XCD 时间线](../results/2026-11-30-MI300X-DiT-gang-profiling/README.md)
 
 ## 两个模型应选哪组 Fleet 性能基线
 

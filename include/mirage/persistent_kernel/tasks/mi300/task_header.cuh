@@ -46,6 +46,7 @@
 #include "tasks/mi300/moe_linear_mi300.cuh"
 #include "tasks/mi300/gang_moe_linear_mi300.cuh"
 #include "tasks/mi300/moe_topk_softmax_mi300.cuh"
+#include "tasks/mi300/dit_mi300.cuh"
 #include "tasks/mi300/moe_mul_sum_add_mi300.cuh"
 // Merge kernel is portable scalar code, reuse from ampere/
 #include "tasks/ampere/merge_splitkv.cuh"

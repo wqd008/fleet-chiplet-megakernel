@@ -1,0 +1,15 @@
+{
+  "gfx942_sha256": "5935adb0f6ae228b9a61e53ecadcca9412891f1fde8fdd6aa77facd3a33d8676",
+  "worker": {
+    "vgpr_count": 163,
+    "sgpr_count": 106,
+    "private_segment_fixed_size": 64,
+    "group_segment_fixed_size": 6112
+  },
+  "scheduler": {
+    "vgpr_count": 72,
+    "sgpr_count": 106,
+    "private_segment_fixed_size": 544,
+    "group_segment_fixed_size": 0
+  }
+}

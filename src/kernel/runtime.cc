@@ -405,7 +405,8 @@ void register_mugraph(
                 (int)((bid.y << 16) | (bid.x & 0xFFFF));
           }
           // Set gang task metadata: n_tile_count = tiles per XCD
-          if (task_type == TASK_GANG_LINEAR_MI300 ||
+          if (task_type == TASK_GANG_DIT_LINEAR_MI300 ||
+              task_type == TASK_GANG_LINEAR_MI300 ||
               task_type == TASK_GANG_LINEAR_N_TILING_MI300 ||
               task_type == TASK_GANG_LINEAR_RES_MI300 ||
               task_type == TASK_GANG_LINEAR_RES_N_TILING_MI300 ||
@@ -427,7 +428,8 @@ void register_mugraph(
             task.task_metadata.n_tile_count = (uint16_t)tiles_per_xcd;
             // M-split: store bid.x in _linear_reserved so kernel can derive
             // n_group and m_tile. n_tile_start stays 0 (used by scheduler).
-            if (task_type == TASK_GANG_LINEAR_MSPLIT_MI300 ||
+            if (task_type == TASK_GANG_DIT_LINEAR_MI300 ||
+                task_type == TASK_GANG_LINEAR_MSPLIT_MI300 ||
                 task_type == TASK_GANG_LINEAR_RES_MSPLIT_MI300) {
               task.task_metadata.n_tile_start = 0;
               task.task_metadata._linear_reserved = (int32_t)bid.x;
@@ -455,6 +457,10 @@ void register_mugraph(
               task_type == TASK_PAGED_ATTENTION_SPLIT_KV_MERGE_MI300) {
             task.task_metadata.kv_idx = bid.z;
             task.task_metadata.merge_task_offset = bid.y;
+          }
+          if (task_type == TASK_DIT_MI300) {
+            task.task_metadata.merge_task_offset = bid.y; // patch or query index
+            task.task_metadata.kv_idx = bid.z;           // attention head
           }
           // CK FMHA: grid_dim=(max_requests, num_kv_heads, num_kv_chunks)
           // bid.x = request_id (set above), bid.y = kv_head_idx, bid.z = kv_chunk_idx
@@ -700,6 +706,27 @@ TaskGraphResult print_task_graph(
   code.e("#include <vector>");
   code.e("#include <thread>");
   code.e("#include <unistd.h>");
+  // Each DiT projection has eight consecutive 32-token stripe descriptors.
+  // Publish their starts so pre-dispatch can assign stripe x to physical XCD x.
+  std::string dit_groups;
+  for (size_t i = 0; i < all_tasks.size(); ++i) {
+    if (all_tasks[i].task_type != TASK_GANG_DIT_LINEAR_MI300) {
+      continue;
+    }
+    assert(i + 8 <= all_tasks.size());
+    for (int x = 0; x < 8; ++x) {
+      assert(all_tasks[i + x].task_type == TASK_GANG_DIT_LINEAR_MI300 &&
+             all_tasks[i + x].task_metadata._linear_reserved == x);
+    }
+    if (!dit_groups.empty()) {
+      dit_groups += ",";
+    }
+    dit_groups += std::to_string(i);
+    i += 7;
+  }
+  if (!dit_groups.empty()) {
+    code.e("#define MPK_DIT_GROUP_STARTS $", dit_groups);
+  }
   // Conditionally define MPK_USE_CK_FMHA if CK FMHA tasks are registered
   {
     TaskRegister *tr = TaskRegister::get_instance();
@@ -1506,6 +1533,8 @@ TaskGraphResult print_task_graph(
       "TASK_MOE_TOPK_SOFTMAX_MI300";
   task_type_to_name[TASK_MOE_W13_LINEAR_MI300] = "TASK_MOE_W13_LINEAR_MI300";
   task_type_to_name[TASK_MOE_W2_LINEAR_MI300] = "TASK_MOE_W2_LINEAR_MI300";
+  task_type_to_name[TASK_GANG_DIT_LINEAR_MI300] = "TASK_GANG_DIT_LINEAR_MI300";
+  task_type_to_name[TASK_DIT_MI300] = "TASK_DIT_MI300";
   task_type_to_name[TASK_RESIDUAL_ADD_MI300] = "TASK_RESIDUAL_ADD_MI300";
   task_type_to_name[TASK_MOE_MUL_SUM_ADD_MI300] = "TASK_MOE_MUL_SUM_ADD_MI300";
   task_type_to_name[TASK_SPLITK_LINEAR_SWAPAB_HOPPER] =
@@ -1568,7 +1597,8 @@ TaskGraphResult print_task_graph(
   bool first_task = true;
   for (auto const &task : task_register->all_task_variants) {
     // Skip gang tasks — they use _execute_gang_task with tile_idx parameter
-    if (task.first == TASK_GANG_LINEAR_MI300 ||
+    if (task.first == TASK_GANG_DIT_LINEAR_MI300 ||
+        task.first == TASK_GANG_LINEAR_MI300 ||
         task.first == TASK_GANG_LINEAR_N_TILING_MI300 ||
         task.first == TASK_GANG_LINEAR_RES_MI300 ||
         task.first == TASK_GANG_LINEAR_RES_N_TILING_MI300 ||
@@ -1607,7 +1637,8 @@ TaskGraphResult print_task_graph(
   {
     bool first_gang = true;
     for (auto const &task : task_register->all_task_variants) {
-      if (task.first != TASK_GANG_LINEAR_MI300 &&
+      if (task.first != TASK_GANG_DIT_LINEAR_MI300 &&
+          task.first != TASK_GANG_LINEAR_MI300 &&
           task.first != TASK_GANG_LINEAR_N_TILING_MI300 &&
           task.first != TASK_GANG_LINEAR_RES_MI300 &&
           task.first != TASK_GANG_LINEAR_RES_N_TILING_MI300 &&

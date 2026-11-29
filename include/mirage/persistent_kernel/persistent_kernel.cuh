@@ -224,7 +224,7 @@ __device__ __forceinline__ void
 
 // Helper: check if a task type is a gang task
 __device__ __host__ __forceinline__ bool is_gang_task_type(TaskType t) {
-  return t == TASK_GANG_LINEAR_MI300 || t == TASK_GANG_LINEAR_N_TILING_MI300 ||
+  return t == TASK_GANG_DIT_LINEAR_MI300 || t == TASK_GANG_LINEAR_MI300 || t == TASK_GANG_LINEAR_N_TILING_MI300 ||
          t == TASK_GANG_LINEAR_RES_MI300 ||
          t == TASK_GANG_LINEAR_RES_N_TILING_MI300 ||
          t == TASK_GANG_LINEAR_SILU_MI300 || t == TASK_GANG_RMS_NORM_MI300 ||
@@ -1387,6 +1387,44 @@ __device__ __forceinline__ void execute_worker(RuntimeConfig config,
   }
 }
 
+#if defined(MPK_DIT_GROUP_STARTS) && !defined(MPK_ENABLE_GANG_TASKS)
+#error "DiT gang descriptors require the gang-enabled persistent kernel"
+#endif
+#ifdef MPK_DIT_GROUP_STARTS
+__device__ __constant__ int dit_gang_starts[] = {MPK_DIT_GROUP_STARTS};
+#endif
+// Visit descriptors in producer order. Ordinary work retains Fleet's worker-ID
+// striping. A DiT row stripe is broadcast only by its owning physical XCD.
+template <typename Visit>
+__device__ __forceinline__ void visit_prelaunch(EventDesc const &e, int num_workers,
+    int const *workers, int local_workers, int xcd, Visit visit) {
+  size_t first = e.first_task_id, cursor = first;
+#ifdef MPK_DIT_GROUP_STARTS
+  constexpr int groups = sizeof(dit_gang_starts) / sizeof(int);
+#else
+  constexpr int groups = 0;
+#endif
+  for (int g = 0; g <= groups; ++g) {
+    size_t end = e.last_task_id;
+#ifdef MPK_DIT_GROUP_STARTS
+    if (g < groups) end = dit_gang_starts[g];
+#endif
+    for (size_t base = first + (cursor - first) / num_workers * num_workers;
+         base < end; base += num_workers) {
+      for (int w = 0; w < local_workers; ++w) {
+        size_t pos = base + workers[w];
+        if (pos >= cursor && pos < end) visit(pos);
+      }
+    }
+#ifdef MPK_DIT_GROUP_STARTS
+    if (g < groups) {
+      visit(end + xcd);
+      cursor = end + 8;
+    }
+#endif
+  }
+}
+
 // Single-warp scheduler: lane 0 handles all dispatch for this XCD.
 __device__ __forceinline__ void execute_scheduler(RuntimeConfig config,
                                                   int offset,
@@ -1665,90 +1703,72 @@ __device__ __forceinline__ void execute_scheduler(RuntimeConfig config,
         // Only needed in first iteration (task graph is identical every iteration)
         if (iteration_num == 1 && config.xcd_event_num_tasks != nullptr) {
           int xcd_base = my_xcd * config.num_events;
-          size_t num_rounds =
-              (e.last_task_id - e.first_task_id + config.num_workers - 1) /
-              config.num_workers;
-          for (size_t ri = 0; ri < num_rounds; ri++) {
-            for (int widx = 0; widx < my_num_workers; widx++) {
-              size_t j = my_workers[widx];
-              size_t pos = e.first_task_id + ri * config.num_workers + j;
-              if (pos < e.last_task_id) {
-                EventId trigger_ev = config.all_tasks[pos].trigger_event;
-                int tev_idx = (int)get_event_position_index(trigger_ev);
+          visit_prelaunch(e, config.num_workers, my_workers, my_num_workers,
+                          my_xcd, [&](size_t pos) {
+            EventId trigger_ev = config.all_tasks[pos].trigger_event;
+            int tev_idx = (int)get_event_position_index(trigger_ev);
 #ifdef MPK_ENABLE_GANG_TASKS
-                // Gang tasks: each worker fires per tile processed
-                if (is_gang_task_type(config.all_tasks[pos].task_type)) {
-                  int gang_tiles = (int)config.all_tasks[pos].task_metadata.n_tile_count;
-                  config.xcd_event_num_tasks[xcd_base + tev_idx] += gang_tiles;
-                } else
+            // Gang tasks: each worker fires per tile processed
+            if (is_gang_task_type(config.all_tasks[pos].task_type)) {
+              int gang_tiles = (int)config.all_tasks[pos].task_metadata.n_tile_count;
+              config.xcd_event_num_tasks[xcd_base + tev_idx] += gang_tiles;
+            } else
 #endif
-                {
-                  config.xcd_event_num_tasks[xcd_base + tev_idx] += 1;
-                }
-              }
+            {
+              config.xcd_event_num_tasks[xcd_base + tev_idx] += 1;
             }
-          }
+          });
           fence_local(); // Ensure thresholds visible to workers on same XCD
         }
 #endif
 
         // Pass 2: Dispatch tasks to workers
         {
-          size_t num_rounds =
-              (e.last_task_id - e.first_task_id + config.num_workers - 1) /
-              config.num_workers;
-
-          for (size_t i = 0; i < num_rounds; i++) {
-            for (int widx = 0; widx < my_num_workers; widx++) {
-              size_t j = my_workers[widx];
-              size_t position_index =
-                  e.first_task_id + i * config.num_workers + j;
-              if (position_index < e.last_task_id) {
+          visit_prelaunch(e, config.num_workers, my_workers, my_num_workers,
+                          my_xcd, [&](size_t position_index) {
 #if defined(MPK_ENABLE_GANG_TASKS) && (defined(__HIP_PLATFORM_AMD__) || defined(MIRAGE_AMD_MI300))
-                // Gang task: broadcast to workers instead of 1-to-1
-                if (is_gang_task_type(config.all_tasks[position_index].task_type)) {
-                  int gang_tiles = (int)config.all_tasks[position_index].task_metadata.n_tile_count;
-                  int gang_dispatch = (gang_tiles < my_num_workers) ? gang_tiles : my_num_workers;
-                  for (int gw = 0; gw < gang_dispatch; gw++) {
-                    int gnw = my_workers[gw];
-                    size_t gslot = worker_queue_next_free_task_pos[gw]++;
-                    st_local_u64(
-                        &config.worker_queues[gnw][gslot % config.per_worker_queue_len],
-                        compute_task_id(iteration_num, position_index));
-                    fence_local();
-                    atom_add_local_u64(
-                        &config.worker_queue_last_ready_task_id[gnw], 1);
-                  }
-                } else
+            // Gang task: broadcast to workers instead of 1-to-1
+            if (is_gang_task_type(config.all_tasks[position_index].task_type)) {
+              int gang_tiles = (int)config.all_tasks[position_index].task_metadata.n_tile_count;
+              int gang_dispatch = (gang_tiles < my_num_workers) ? gang_tiles : my_num_workers;
+              for (int gw = 0; gw < gang_dispatch; gw++) {
+                int gnw = my_workers[gw];
+                size_t gslot = worker_queue_next_free_task_pos[gw]++;
+                st_local_u64(
+                    &config.worker_queues[gnw][gslot % config.per_worker_queue_len],
+                    compute_task_id(iteration_num, position_index));
+                fence_local();
+                atom_add_local_u64(
+                    &config.worker_queue_last_ready_task_id[gnw], 1);
+              }
+            } else
 #endif
-                {
-                  int nw = my_workers[next_worker_idx];
-                  size_t last_task_id =
-                      worker_queue_next_free_task_pos[next_worker_idx]++;
-                  st_local_u64(
-                      &config
-                           .worker_queues[nw][last_task_id %
-                                              config.per_worker_queue_len],
-                      compute_task_id(iteration_num, position_index));
-                  fence_local();
-                  atom_add_local_u64(
-                      &config.worker_queue_last_ready_task_id[nw], 1);
+            {
+              int nw = my_workers[next_worker_idx];
+              size_t last_task_id =
+                  worker_queue_next_free_task_pos[next_worker_idx]++;
+              st_local_u64(
+                  &config
+                       .worker_queues[nw][last_task_id %
+                                          config.per_worker_queue_len],
+                  compute_task_id(iteration_num, position_index));
+              fence_local();
+              atom_add_local_u64(
+                  &config.worker_queue_last_ready_task_id[nw], 1);
 #ifdef MPK_TRACE_MOE_DISPATCH
-                  // Trace MoE task placement (first iteration only)
-                  if (iteration_num == 1) {
-                    int tt = config.all_tasks[position_index].task_type;
-                    if (tt == TASK_MOE_W13_LINEAR_MI300) {
-                      int eo = config.all_tasks[position_index].task_metadata.expert_offset;
-                      printf("[MOE_DISPATCH] sched=%d xcd=%d worker=%d pos=%d type=W13 expert_offset=%d\n",
-                             sched_id, (int)my_xcd, (int)nw, (int)position_index, eo);
-                    }
-                  }
-#endif
-                  next_worker_idx = (next_worker_idx + 1) % my_num_workers;
+              // Trace MoE task placement (first iteration only)
+              if (iteration_num == 1) {
+                int tt = config.all_tasks[position_index].task_type;
+                if (tt == TASK_MOE_W13_LINEAR_MI300) {
+                  int eo = config.all_tasks[position_index].task_metadata.expert_offset;
+                  printf("[MOE_DISPATCH] sched=%d xcd=%d worker=%d pos=%d type=W13 expert_offset=%d\n",
+                         sched_id, (int)my_xcd, (int)nw, (int)position_index, eo);
                 }
               }
+#endif
+              next_worker_idx = (next_worker_idx + 1) % my_num_workers;
             }
-          }
+          });
         }
         } // end else (non-gang)
       } else {
@@ -2039,6 +2059,18 @@ extern "C" void init_persistent_kernel(std::vector<void *> meta_tensors,
   std::vector<EventDesc> all_events;
   std::vector<TaskId> first_tasks;
   _init_persistent_kernel(all_fulltasks, all_events, first_tasks, npes, mype);
+#if defined(__HIP_PLATFORM_AMD__) || defined(MIRAGE_AMD_MI300)
+  // Ordinary AMD dispatch pre-enqueues the entire graph round-robin. A worker
+  // may still be waiting on its first dependency when the final task is queued.
+  size_t pending = (all_fulltasks.size() + num_workers - 1) / num_workers + 2;
+#ifdef MPK_DIT_GROUP_STARTS
+  // At most one extra queue entry per worker per eight-descriptor broadcast.
+  static const int starts[] = {MPK_DIT_GROUP_STARTS};
+  pending += sizeof(starts) / sizeof(int);
+#endif
+  if (pending > global_runtime_config.per_worker_queue_len)
+    global_runtime_config.per_worker_queue_len = pending;
+#endif
   std::vector<TaskDesc> all_tasks;
   for (auto const &ft : all_fulltasks) {
     TaskDesc task_desc(ft);

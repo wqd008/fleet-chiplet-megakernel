@@ -1,0 +1,896 @@
+[
+  {
+    "attention": {
+      "torch_ops": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ],
+      "alternatives_vs_torch": {
+        "fp32_softmax": 0.001322372816503048,
+        "bf16_prob": 0.0016231387853622437,
+        "bf16_exp": 0.001319791772402823,
+        "online_bf16_exp_16": 0.000910537492018193,
+        "online_bf16_exp_32": 0.0006216448382474482,
+        "online_bf16_exp_64": 2.626443892950192e-05,
+        "online_bf16_exp_128": 0.001085042953491211
+      }
+    },
+    "t": 724,
+    "y": 207,
+    "operators": [
+      {
+        "operator": "time",
+        "input": "timestep",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "t_embedder_mlp_0_weight",
+        "reference": {
+          "relative_l2": 6.281264290919353e-07,
+          "unequal_fraction": 0.0034722222480922937
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0025752922520041466,
+            "unequal_fraction": 0.3055555522441864
+          },
+          "one_round": {
+            "relative_l2": 1.523421673255143e-07,
+            "unequal_fraction": 0.0017361111240461469
+          }
+        }
+      },
+      {
+        "operator": "silu",
+        "input": "linear_6",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "t_embedder_mlp_2_weight",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.00238247262313962,
+            "unequal_fraction": 0.0520833320915699
+          },
+          "one_round": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          }
+        }
+      },
+      {
+        "operator": "condition",
+        "input": "linear_10",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "patch",
+        "input": "latent",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "x_embedder_proj_weight",
+        "reference": {
+          "relative_l2": 0.0028763071168214083,
+          "unequal_fraction": 0.2691074013710022
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          },
+          "one_round": {
+            "relative_l2": 0.0028763071168214083,
+            "unequal_fraction": 0.2691006064414978
+          },
+          "official_conv": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          }
+        }
+      },
+      {
+        "operator": "add_pos",
+        "input": "linear_16",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_adaLN_modulation_1_weight",
+        "reference": {
+          "relative_l2": 1.0948770977847744e-05,
+          "unequal_fraction": 0.00028935185400769114
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.002202217699959874,
+            "unequal_fraction": 0.2365451455116272
+          },
+          "one_round": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          }
+        }
+      },
+      {
+        "operator": "norm",
+        "input": "add_pos_18",
+        "reference": {
+          "relative_l2": 1.7128240870079026e-05,
+          "unequal_fraction": 1.3563368156610522e-05
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_attn_qkv_weight",
+        "reference": {
+          "relative_l2": 1.7909571397467516e-05,
+          "unequal_fraction": 0.00022492585412692279
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.002686611842364073,
+            "unequal_fraction": 0.25763392448425293
+          },
+          "one_round": {
+            "relative_l2": 4.0298764361068606e-05,
+            "unequal_fraction": 0.00031421802123077214
+          }
+        }
+      },
+      {
+        "operator": "attn",
+        "input": "linear_25",
+        "reference": {
+          "relative_l2": 0.00132232834585011,
+          "unequal_fraction": 0.345001220703125
+        },
+        "alternatives": {
+          "fp32_softmax": {
+            "relative_l2": 2.765913995972369e-05,
+            "unequal_fraction": 0.0009935167618095875
+          },
+          "bf16_prob": {
+            "relative_l2": 0.0013917555334046483,
+            "unequal_fraction": 0.3606533408164978
+          },
+          "bf16_exp": {
+            "relative_l2": 0.0013626294676214457,
+            "unequal_fraction": 0.3495313823223114
+          },
+          "online_bf16_exp_16": {
+            "relative_l2": 0.0012975508579984307,
+            "unequal_fraction": 0.3412645161151886
+          },
+          "online_bf16_exp_32": {
+            "relative_l2": 0.0013236141530796885,
+            "unequal_fraction": 0.3443705141544342
+          },
+          "online_bf16_exp_64": {
+            "relative_l2": 0.0013224651338532567,
+            "unequal_fraction": 0.3450215756893158
+          },
+          "online_bf16_exp_128": {
+            "relative_l2": 0.0013390666572377086,
+            "unequal_fraction": 0.3458455502986908
+          }
+        }
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_attn_proj_weight",
+        "reference": {
+          "relative_l2": 9.758648047863971e-06,
+          "unequal_fraction": 0.00012885199976153672
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0018616179004311562,
+            "unequal_fraction": 0.2735697329044342
+          },
+          "one_round": {
+            "relative_l2": 9.09001573745627e-06,
+            "unequal_fraction": 0.0001695421087788418
+          }
+        }
+      },
+      {
+        "operator": "gate",
+        "input": "add_pos_18",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "norm",
+        "input": "gate_30",
+        "reference": {
+          "relative_l2": 9.236960977432318e-06,
+          "unequal_fraction": 1.3563368156610522e-05
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_mlp_fc1_weight",
+        "reference": {
+          "relative_l2": 3.1201914680423215e-05,
+          "unequal_fraction": 0.0003670586447697133
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.002776016481220722,
+            "unequal_fraction": 0.38734859228134155
+          },
+          "one_round": {
+            "relative_l2": 3.5030672734137625e-05,
+            "unequal_fraction": 0.00043318007374182343
+          }
+        }
+      },
+      {
+        "operator": "gelu",
+        "input": "linear_34",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_mlp_fc2_weight",
+        "reference": {
+          "relative_l2": 2.31126159633277e-05,
+          "unequal_fraction": 0.00037638345384038985
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0029051878955215216,
+            "unequal_fraction": 0.265374094247818
+          },
+          "one_round": {
+            "relative_l2": 2.5090550479944795e-05,
+            "unequal_fraction": 0.0005594889516942203
+          }
+        }
+      },
+      {
+        "operator": "gate",
+        "input": "gate_30",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      }
+    ]
+  },
+  {
+    "attention": {
+      "torch_ops": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ],
+      "alternatives_vs_torch": {
+        "fp32_softmax": 0.0010835163993760943,
+        "bf16_prob": 0.0013681416166946292,
+        "bf16_exp": 0.0010857010493054986,
+        "online_bf16_exp_16": 0.0008135105017572641,
+        "online_bf16_exp_32": 0.0006445567705668509,
+        "online_bf16_exp_64": 1.6762662198743783e-05,
+        "online_bf16_exp_128": 0.0009397130343131721
+      }
+    },
+    "t": 999,
+    "y": 207,
+    "operators": [
+      {
+        "operator": "time",
+        "input": "timestep",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "t_embedder_mlp_0_weight",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0034339369740337133,
+            "unequal_fraction": 0.2864583432674408
+          },
+          "one_round": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          }
+        }
+      },
+      {
+        "operator": "silu",
+        "input": "linear_6",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "t_embedder_mlp_2_weight",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0011878962395712733,
+            "unequal_fraction": 0.0894097238779068
+          },
+          "one_round": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          }
+        }
+      },
+      {
+        "operator": "condition",
+        "input": "linear_10",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "patch",
+        "input": "latent",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "x_embedder_proj_weight",
+        "reference": {
+          "relative_l2": 0.0028763071168214083,
+          "unequal_fraction": 0.2691074013710022
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          },
+          "one_round": {
+            "relative_l2": 0.0028763071168214083,
+            "unequal_fraction": 0.2691006064414978
+          },
+          "official_conv": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          }
+        }
+      },
+      {
+        "operator": "add_pos",
+        "input": "linear_16",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_adaLN_modulation_1_weight",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0023611593060195446,
+            "unequal_fraction": 0.24768519401550293
+          },
+          "one_round": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          }
+        }
+      },
+      {
+        "operator": "norm",
+        "input": "add_pos_18",
+        "reference": {
+          "relative_l2": 1.9046125089516863e-05,
+          "unequal_fraction": 1.695421087788418e-05
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_attn_qkv_weight",
+        "reference": {
+          "relative_l2": 3.231047230656259e-05,
+          "unequal_fraction": 0.0002317075413884595
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0025542399380356073,
+            "unequal_fraction": 0.25805777311325073
+          },
+          "one_round": {
+            "relative_l2": 6.023032983648591e-05,
+            "unequal_fraction": 0.00030517578125
+          }
+        }
+      },
+      {
+        "operator": "attn",
+        "input": "linear_25",
+        "reference": {
+          "relative_l2": 0.0010835357243195176,
+          "unequal_fraction": 0.2607761025428772
+        },
+        "alternatives": {
+          "fp32_softmax": {
+            "relative_l2": 1.3105206562613603e-05,
+            "unequal_fraction": 0.00044759115553461015
+          },
+          "bf16_prob": {
+            "relative_l2": 0.0011906297877430916,
+            "unequal_fraction": 0.2768079936504364
+          },
+          "bf16_exp": {
+            "relative_l2": 0.0011152009246870875,
+            "unequal_fraction": 0.2628818154335022
+          },
+          "online_bf16_exp_16": {
+            "relative_l2": 0.001085795694962144,
+            "unequal_fraction": 0.257781982421875
+          },
+          "online_bf16_exp_32": {
+            "relative_l2": 0.0010880704503506422,
+            "unequal_fraction": 0.2594706118106842
+          },
+          "online_bf16_exp_64": {
+            "relative_l2": 0.0010835352586582303,
+            "unequal_fraction": 0.2607523500919342
+          },
+          "online_bf16_exp_128": {
+            "relative_l2": 0.0011106302263215184,
+            "unequal_fraction": 0.2619188129901886
+          }
+        }
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_attn_proj_weight",
+        "reference": {
+          "relative_l2": 9.533093361824285e-06,
+          "unequal_fraction": 0.00022718642139807343
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0013779046712443233,
+            "unequal_fraction": 0.2822401225566864
+          },
+          "one_round": {
+            "relative_l2": 1.0617325642670039e-05,
+            "unequal_fraction": 0.00027126737404614687
+          }
+        }
+      },
+      {
+        "operator": "gate",
+        "input": "add_pos_18",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "norm",
+        "input": "gate_30",
+        "reference": {
+          "relative_l2": 1.9635003809526097e-06,
+          "unequal_fraction": 1.0172526344831567e-05
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_mlp_fc1_weight",
+        "reference": {
+          "relative_l2": 3.063210897380486e-05,
+          "unequal_fraction": 0.00035349527024663985
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.002849254058673978,
+            "unequal_fraction": 0.3790232241153717
+          },
+          "one_round": {
+            "relative_l2": 5.0329264922766015e-05,
+            "unequal_fraction": 0.0004119873046875
+          }
+        }
+      },
+      {
+        "operator": "gelu",
+        "input": "linear_34",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_mlp_fc2_weight",
+        "reference": {
+          "relative_l2": 4.5089927880326286e-05,
+          "unequal_fraction": 0.00044080946827307343
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0029364684596657753,
+            "unequal_fraction": 0.270134836435318
+          },
+          "one_round": {
+            "relative_l2": 5.3451036365004256e-05,
+            "unequal_fraction": 0.0006612141733057797
+          }
+        }
+      },
+      {
+        "operator": "gate",
+        "input": "gate_30",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      }
+    ]
+  },
+  {
+    "attention": {
+      "torch_ops": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ],
+      "alternatives_vs_torch": {
+        "fp32_softmax": 0.0010578290093690157,
+        "bf16_prob": 0.0013173690531402826,
+        "bf16_exp": 0.0010137298377230763,
+        "online_bf16_exp_16": 0.0007305848994292319,
+        "online_bf16_exp_32": 0.0006546557415276766,
+        "online_bf16_exp_64": 6.849868077551946e-05,
+        "online_bf16_exp_128": 0.0008727601380087435
+      }
+    },
+    "t": 999,
+    "y": 1000,
+    "operators": [
+      {
+        "operator": "time",
+        "input": "timestep",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "t_embedder_mlp_0_weight",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0034339369740337133,
+            "unequal_fraction": 0.2864583432674408
+          },
+          "one_round": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          }
+        }
+      },
+      {
+        "operator": "silu",
+        "input": "linear_6",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "t_embedder_mlp_2_weight",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0011878962395712733,
+            "unequal_fraction": 0.0894097238779068
+          },
+          "one_round": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          }
+        }
+      },
+      {
+        "operator": "condition",
+        "input": "linear_10",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "patch",
+        "input": "latent",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "x_embedder_proj_weight",
+        "reference": {
+          "relative_l2": 0.0028763071168214083,
+          "unequal_fraction": 0.2691074013710022
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          },
+          "one_round": {
+            "relative_l2": 0.0028763071168214083,
+            "unequal_fraction": 0.2691006064414978
+          },
+          "official_conv": {
+            "relative_l2": 0.0,
+            "unequal_fraction": 0.0
+          }
+        }
+      },
+      {
+        "operator": "add_pos",
+        "input": "linear_16",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_adaLN_modulation_1_weight",
+        "reference": {
+          "relative_l2": 1.6716649042791687e-07,
+          "unequal_fraction": 0.00014467592700384557
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.002244591945782304,
+            "unequal_fraction": 0.2513020932674408
+          },
+          "one_round": {
+            "relative_l2": 1.674926721761949e-07,
+            "unequal_fraction": 0.00028935185400769114
+          }
+        }
+      },
+      {
+        "operator": "norm",
+        "input": "add_pos_18",
+        "reference": {
+          "relative_l2": 1.044164218910737e-05,
+          "unequal_fraction": 2.0345052689663135e-05
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_attn_qkv_weight",
+        "reference": {
+          "relative_l2": 3.361683775437996e-05,
+          "unequal_fraction": 0.0002000596869038418
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.002559805056080222,
+            "unequal_fraction": 0.25737056136131287
+          },
+          "one_round": {
+            "relative_l2": 4.978934521204792e-05,
+            "unequal_fraction": 0.0002622251049615443
+          }
+        }
+      },
+      {
+        "operator": "attn",
+        "input": "linear_25",
+        "reference": {
+          "relative_l2": 0.0010546697303652763,
+          "unequal_fraction": 0.2582838237285614
+        },
+        "alternatives": {
+          "fp32_softmax": {
+            "relative_l2": 8.29072596388869e-05,
+            "unequal_fraction": 0.0003289116721134633
+          },
+          "bf16_prob": {
+            "relative_l2": 0.0011250284733250737,
+            "unequal_fraction": 0.2721591591835022
+          },
+          "bf16_exp": {
+            "relative_l2": 0.001077635446563363,
+            "unequal_fraction": 0.262481689453125
+          },
+          "online_bf16_exp_16": {
+            "relative_l2": 0.0010497476905584335,
+            "unequal_fraction": 0.256622314453125
+          },
+          "online_bf16_exp_32": {
+            "relative_l2": 0.0010668323375284672,
+            "unequal_fraction": 0.2579786479473114
+          },
+          "online_bf16_exp_64": {
+            "relative_l2": 0.001055888831615448,
+            "unequal_fraction": 0.2583075761795044
+          },
+          "online_bf16_exp_128": {
+            "relative_l2": 0.0010535535402595997,
+            "unequal_fraction": 0.259728342294693
+          }
+        }
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_attn_proj_weight",
+        "reference": {
+          "relative_l2": 3.1272404612536775e-06,
+          "unequal_fraction": 0.00018988715601153672
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.0016318224370479584,
+            "unequal_fraction": 0.280815988779068
+          },
+          "one_round": {
+            "relative_l2": 9.642784789321013e-06,
+            "unequal_fraction": 0.0002678765158634633
+          }
+        }
+      },
+      {
+        "operator": "gate",
+        "input": "add_pos_18",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "norm",
+        "input": "gate_30",
+        "reference": {
+          "relative_l2": 1.655368942010682e-05,
+          "unequal_fraction": 2.373589450144209e-05
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_mlp_fc1_weight",
+        "reference": {
+          "relative_l2": 3.1790037610335276e-05,
+          "unequal_fraction": 0.00037638345384038985
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.002861988265067339,
+            "unequal_fraction": 0.3959994912147522
+          },
+          "one_round": {
+            "relative_l2": 4.2028750613098964e-05,
+            "unequal_fraction": 0.0004730224609375
+          }
+        }
+      },
+      {
+        "operator": "gelu",
+        "input": "linear_34",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      },
+      {
+        "operator": "linear",
+        "input": "blocks_0_mlp_fc2_weight",
+        "reference": {
+          "relative_l2": 7.150666351662949e-05,
+          "unequal_fraction": 0.0004204644064884633
+        },
+        "alternatives": {
+          "bias_after_round": {
+            "relative_l2": 0.002945894608274102,
+            "unequal_fraction": 0.2717725932598114
+          },
+          "one_round": {
+            "relative_l2": 6.29471251158975e-05,
+            "unequal_fraction": 0.0006578233442269266
+          }
+        }
+      },
+      {
+        "operator": "gate",
+        "input": "gate_30",
+        "reference": {
+          "relative_l2": 0.0,
+          "unequal_fraction": 0.0
+        },
+        "alternatives": {}
+      }
+    ]
+  }
+]
