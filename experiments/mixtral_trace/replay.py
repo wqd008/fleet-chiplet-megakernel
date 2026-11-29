@@ -161,6 +161,106 @@ def read_layer(handle, prefix, previous):
     return inputs
 
 
+def linear_witnesses(actual, recomputed, weights, cfg):
+    """Independent dot products for every differing QKV / expert output at the target token."""
+    witnesses = []
+    width = cfg.hidden_size // cfg.num_attention_heads
+    q_per_kv = cfg.num_attention_heads // cfg.num_key_value_heads
+    for op in ("qkv", "up", "down"):
+        for coord in (actual[op] != recomputed[op]).nonzero().tolist():
+            row, col = coord[0], coord[-1]
+            if op == "qkv":
+                group, lane = divmod(col, (q_per_kv + 2) * width)
+                if lane < q_per_kv * width:
+                    projection, idx = "q", group * q_per_kv * width + lane
+                else:
+                    projection = "k" if lane < (q_per_kv + 1) * width else "v"
+                    idx = group * width + lane % width
+                w = weights[f"self_attn.{projection}_proj.weight"][idx]
+                x = actual["norm1"][row]
+            else:
+                slot = coord[1]
+                expert = int(actual["ids"][row, slot])
+                if op == "up":
+                    projection = "w1" if col < cfg.intermediate_size else "w3"
+                    idx = col % cfg.intermediate_size
+                    x = actual["norm2"][row]
+                else:
+                    projection, idx = "w2", col
+                    x = actual["act"][row, slot]
+                w = weights[f"block_sparse_moe.experts.{expert}.{projection}.weight"][
+                    idx
+                ]
+            index = tuple(coord)
+            a, b = actual[op][index], recomputed[op][index]
+            x64, w64 = x.double(), w.double()
+            witnesses.append(
+                {
+                    "op": op,
+                    "coord": coord,
+                    "fleet": a.item(),
+                    "torch": b.item(),
+                    "adjacent_bf16": bool(torch.nextafter(a, b) == b),
+                    "fp64": torch.dot(x64, w64).item(),
+                    "sum_abs_products": torch.dot(x64.abs(), w64.abs()).item(),
+                }
+            )
+    return witnesses
+
+
+def replay_head(traces, last_layer, norm_weight, lm_weight, eps):
+    """Use the native head's actual projected row, including last-row-only prefill."""
+    steps = []
+    for f, h in zip(traces["fleet"], traces["hf"]):
+        observed = {}
+        row = {}
+        for name, handle in (("hf", h), ("fleet", f)):
+            hidden = handle.get_tensor(f"L{last_layer:02d}.out").cuda()
+            normalized = handle.get_tensor("final_norm").cuda()
+            head_input = normalized[-1:]
+            if name == "hf":
+                native_input = handle.get_tensor("head_input").cuda()
+                if not torch.equal(native_input, normalized[-len(native_input) :]):
+                    raise ValueError("lm_head did not receive the final RMSNorm output")
+                head_input = native_input
+            logits = handle.get_tensor("last_logits").cuda().reshape(1, -1)
+            linear = F.linear(head_input, lm_weight)[-1:]
+            observed[name] = {
+                "hidden": hidden,
+                "final_norm": normalized,
+                "lm_head": logits,
+            }
+            row[name + "_same_input"] = {
+                "final_norm": metrics(normalized, norm(hidden, norm_weight, eps)),
+                "lm_head": metrics(logits, linear),
+            }
+            if name == "fleet":
+                # For the token's full-vocabulary prediction, examine each unequal
+                # BF16 output against its FP64 dot product on exactly the same input.
+                columns = (logits != linear).nonzero()[:, 1]
+                witness = []
+                for col in columns.tolist():
+                    a, b = logits[0, col].to(torch.bfloat16), linear[0, col]
+                    dot = torch.dot(
+                        head_input[-1].double(), lm_weight[col].double()
+                    ).item()
+                    witness.append(
+                        {
+                            "column": col,
+                            "fleet": a.item(),
+                            "torch": b.item(),
+                            "fp64": dot,
+                            "adjacent_bf16": bool(torch.nextafter(a, b) == b),
+                        }
+                    )
+                row["lm_head_differences"] = witness
+        row["propagated"] = {
+            k: metrics(t, observed["hf"][k]) for k, t in observed["fleet"].items()
+        }
+        steps.append(row)
+    return steps
+
+
 @torch.inference_mode()
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -173,7 +273,17 @@ def main():
         help="baseline ordinary/ and transformers/ runs",
     )
     p.add_argument("--last-layer", type=int, default=21)
+    p.add_argument(
+        "--linear-witness-from",
+        type=int,
+        help="check unequal QKV/W13/W2 dot products from this layer on the final decode step",
+    )
     args = p.parse_args()
+    if (
+        args.linear_witness_from is not None
+        and not 0 <= args.linear_witness_from <= args.last_layer
+    ):
+        p.error("linear witness start is outside the traced layers")
     cfg = MixtralConfig.from_pretrained(args.checkpoint)
     index = json.loads((args.checkpoint / "model.safetensors.index.json").read_text())[
         "weight_map"
@@ -220,7 +330,7 @@ def main():
             previous = "embedding" if i == 0 else f"L{i - 1:02d}.out"
             history = {"hf": [], "fleet": []}
             layer = []
-            for f, h in zip(traces["fleet"], traces["hf"]):
+            for step, (f, h) in enumerate(zip(traces["fleet"], traces["hf"]), start=1):
                 x = {
                     k: read_layer(v, prefix, previous)
                     for k, v in (("hf", h), ("fleet", f))
@@ -240,9 +350,28 @@ def main():
                         k: metrics(x[name][k], v) for k, v in ref.items() if k != "ids"
                     }
                     row[name + "_same_input_ids"] = ref["ids"].tolist()
+                    if (
+                        name == "fleet"
+                        and args.linear_witness_from is not None
+                        and i >= args.linear_witness_from
+                        and step == len(traces["fleet"])
+                    ):
+                        result.setdefault("last_step_linear_witnesses", {})[i] = (
+                            linear_witnesses(x[name], ref, w, cfg)
+                        )
                 layer.append(row)
             result["layers"].append(layer)
             print("replayed layer", i, flush=True)
+        if args.last_layer == cfg.num_hidden_layers - 1:
+            result["head"] = replay_head(
+                traces,
+                args.last_layer,
+                shards[index["model.norm.weight"]]
+                .get_tensor("model.norm.weight")
+                .cuda(),
+                shards[index["lm_head.weight"]].get_tensor("lm_head.weight").cuda(),
+                cfg.rms_norm_eps,
+            )
         (args.root / "operator_rows.json").write_text(
             json.dumps(result, separators=(",", ":"), allow_nan=False) + "\n"
         )

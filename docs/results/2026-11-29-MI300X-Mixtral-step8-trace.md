@@ -40,7 +40,75 @@
 | `The capital of France is` | `a city that is known for its beauty` | 8/8 | 8/8 | 0.9445% → 0.9247% |
 | `The first five prime numbers are` | `2, 3, 5` | 8/8 | 7/8 | 3.2056% → **3.1617%** |
 
-质数第 8 步仍有一个指标超限。该步最大绝对误差为 1.0625，占参考绝对峰值的 3.5417%，通过原定 6% 上限；greedy 首选均为 `5`，与第二名的分差分别为 Fleet 7.25、Transformers 7.375。研究基线应保留这一步的失败记录。现有实验支持“早期投影舍入经 attention 和离散路由放大”的解释。第 22–31 层仅有端到端覆盖，本次没有逐算子排除这些层的所有误差来源。[逐步判定和张量哈希](../../experiments/results/mi300x_mixtral_step8/results.json)
+质数第 8 步仍有一个指标超限。该步最大绝对误差为 1.0625，占参考绝对峰值的 3.5417%，通过原定 6% 上限；greedy 首选均为 `5`，与第二名的分差分别为 Fleet 7.25、Transformers 7.375。研究基线应保留这一步的失败记录。现有实验支持“早期投影舍入经 attention 和离散路由放大”的解释。后续补测将逐算子追踪延伸到第 31 层和输出头，结果见下节。[逐步判定和张量哈希](../../experiments/results/mi300x_mixtral_step8/results.json)
+
+## 第 22–31 层、最终 RMSNorm 和 lm_head
+
+在同一张 MI300X 上重新运行质数 prompt 的 Transformers、普通 W2 和 gang W2，采集全部 32 层及输出头。两种 W2 每步各记录 387 个张量，8 步合计对比 54,508,800 个元素，位模式全部一致。三个后端逐步生成的全词表 logits 分别与各自无探针的归档逐位相同。前 22 层重新计算的逐位置误差和专家 ID 与上次发布的数据完全一致。下面列出的同输入结果适用于两种 W2。[两种 W2 的逐步核验](../../experiments/results/mi300x_mixtral_step8/tail/w2_trace.json) · [32 层完整重放数据](../../experiments/results/mi300x_mixtral_step8/tail/operators-full.json.xz)
+
+### 第 8 步的误差怎样传到词表
+
+表中“层末 hidden”按各自执行路径比较归一化前的 decoder 输出。“同输入最大误差”取该层 11 个浮点算子边界的最大相对 L2，参考为 PyTorch 对 Fleet 实际输入的重算。参考会使用完整历史 Q/K/V 以及该层真实选中的专家。两列都是百分数。
+
+| 层号 | 层末 hidden | 同输入最大误差 | Transformers top-2 | Fleet top-2 |
+| ---: | ---: | ---: | --- | --- |
+| 21（起点） | 6.2197% | 见前节 | 1, 0 | 1, 4 |
+| 22 | 9.3018% | 0.004393% | 5, 2 | 5, 1 |
+| 23 | 10.7073% | 0.004182% | 7, 3 | 7, 4 |
+| 24 | 11.9741% | 0.004471% | 4, 0 | 4, 7 |
+| 25 | 11.6423% | 0.001450% | 5, 4 | 4, 5 |
+| 26 | 12.0737% | 0.004545% | 7, 2 | 7, 3 |
+| 27 | 11.9117% | 0.002823% | 7, 5 | 7, 5 |
+| 28 | 12.1951% | 0.006681% | 3, 0 | 3, 0 |
+| 29 | 11.3752% | 0.004535% | 1, 3 | 1, 3 |
+| 30 | 9.6809% | **0.011916%** | 5, 3 | 5, 3 |
+| 31 | 5.5512% | 0.001678% | 7, 2 | 7, 2 |
+
+第 22、23、24、26 层更换了第二专家，第 25 层的两名专家只交换顺序。在各自真实的 gate 输入上重算，这十层、14 个输入位置的 gate 分数和有序 top-2 均与 PyTorch 一致。单看第 8 步，这十层的两个 RMSNorm、attention、输出投影加残差、专家 SiLU×up 和专家加权合并也都在相同输入上精确复现。层末 hidden 的差异在第 28 层达到 12.1951%，随后降到第 31 层的 5.5512%。
+
+同输入最大局部差异来自第 30 层 QKV 的第 5399 列。6,144 列中只有该列不同，Fleet 为 3.203125，PyTorch 为 3.21875，中点是 3.2109375，FP64 点积为 3.210937408823。对十层 QKV、W13、W2 的全部 195 个不同坐标逐一用 FP64 重算，188 对是相邻 BF16 值，其余 7 对的点积绝对值均小于 0.000043，对应乘积绝对值之和为 31.05–41.33，正负项明显抵消。两种实现间最大的绝对差小于 0.00000048。归档中每个坐标均附 FP64 点积和乘积绝对值之和。[点积重算代码](../../experiments/mixtral_trace/replay.py) · [逐坐标结果](../../experiments/results/mi300x_mixtral_step8/tail/operators-full.json.xz)
+
+| 输出边界 | 第 8 步两条原生执行路径的相对 L2 | 同一 Fleet 输入交给 PyTorch 后的相对 L2 |
+| --- | ---: | ---: |
+| 最终 RMSNorm | 5.1847% | **0**，4,096 个元素完全一致 |
+| lm_head 全词表 | **3.1617%** | **0.004065%**，32,000 列中 4 列不同，最大绝对差 0.03125 |
+
+lm_head 的这 4 对输出均为相邻 BF16 值。完整前缀的 14 个位置上，最终 RMSNorm 的同输入差异也全部为零；原生 Transformers 做 prefill 时只将末位置送入 lm_head，因此词表比较覆盖全部 8 次真实生成决策。[原始逐步 logits 判定](../../experiments/results/mi300x_mixtral_step8/results.json)
+
+### 把第 21 层边界对齐，后十层还相差多少
+
+在原生 Transformers 中替换第 21 层输出，后十层连同 KV cache、路由、RMSNorm 和 lm_head 都由 Transformers 自行计算。三个条件使用相同的 token 前缀；控制组重现原生 `generate()` 的全部原始 logits。为使三组距离可直接比较，此表的分母统一用 **Fleet** 第 8 步 logits 范数；正式门限仍使用 Transformers 范数。
+
+| 交给 Transformers 第 22 层的输入 | 第 8 步后十层中，与 Fleet 专家集合不同的层数 | 最终 logits 到 Fleet 的相对距离 |
+| --- | ---: | ---: |
+| Transformers 自己的全部位置 | 4 | 3.1787% |
+| 只替换第 8 步当前位置，保留原历史 | 0 | 0.5135% |
+| 替换全部 14 个位置，由此重建后十层的 KV 历史 | 0 | **0.3766%** |
+
+仅对齐当前输入就足以消除四处后续专家集合分歧。对齐完整历史后仍有 0.3766% 的后缀累计差异，三个条件的未强制 argmax 均为 28782（`5`）。这给出了在同一第 21 层输出上运行两套后十层实现的实际距离，各层的局部误差不能线性相加。[干预代码](../../experiments/mixtral_trace/suffix.py) · [逐层路由和原始干预结果](../../experiments/results/mi300x_mixtral_step8/tail/suffix.json)
+
+### prefill 的两处 RMSNorm 差异
+
+把检查扩展到整个前缀，十层内最大的同输入误差是 **0.066227%**，发生在 prefill 第 2 行（从 0 编号）第 31 层 attention 前 RMSNorm，4,096 个输出中有 43 个不同。另一次是第 28 层 FFN 前 RMSNorm 的 prefill 第 3 行，有 24 个不同。按实际内核的 256 线程、每次每线程 8 个元素、64 lane 波前顺序重算平方和，两次都逐位复现 Fleet 的整行输出。两套归约得到的倒数平方根都只差 1 个 FP32 间距。用 FP64 复核，第 28 层的比例因子更接近 PyTorch，第 31 层的更接近 Fleet。这两处由 FP32 加法顺序和随后的 BF16 舍入即可解释。[归约验证代码](../../experiments/mixtral_trace/norm_witness.py) · [两组 FP32 和 FP64 数值](../../experiments/results/mi300x_mixtral_step8/tail/norm_witnesses.json)
+
+在这条 prompt 和 checkpoint 上，未发现需要修改的后十层或输出头实现。此次提交增加了观测和重放；正式记录仍保留质数第 8 步超过 3% 的判定。两条 prompt 的上一轮普通和 gang W2 验证继续保存在同一份端到端归档中。
+
+### 复跑完整后缀追踪
+
+沿用下节的容器环境、`ckpt`、`src` 和无探针的 `verified` 三个后端目录，用如下命令创建独立的完整捕获。归档中的 `operators-full.json.xz` 是 `operator_rows.json` 的无损压缩，`layers` 以层号索引，`head` 以生成步减 1 索引，`last_step_linear_witnesses` 以层号索引。
+
+```bash
+baseline="$run/verified"
+tail_run=$(mktemp -d /shared-docker/fleet-runs/mixtral-tail.XXXXXX)
+python "$src/reference.py" "$ckpt" "$tail_run/hf" --last-layer 31
+(cd "$tail_run" && python "$src/fleet.py" "$ckpt" "$tail_run/fleet" --last-layer 31)
+mkdir "$tail_run/gang-build"
+(cd "$tail_run/gang-build" && python "$src/fleet.py" "$ckpt" "$tail_run/gang" --last-layer 31 --gang-w2)
+python "$src/replay.py" "$ckpt" "$tail_run" --reference-runs "$baseline" --last-layer 31 --linear-witness-from 22
+python "$src/norm_witness.py" "$ckpt" "$tail_run"
+python "$src/suffix.py" "$ckpt" "$tail_run" --reference-runs "$baseline"
+python "$src/compare_w2.py" "$tail_run" --reference-runs "$baseline"
+```
 
 ## 复核和重跑
 

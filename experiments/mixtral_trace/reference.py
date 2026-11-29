@@ -112,6 +112,16 @@ def capture(checkpoint, output, last_layer):
     for idx in range(last_layer + 1):
         monitor(idx, model.model.layers[idx])
 
+    def final_norm(m, a, result):
+        snapshot["final_norm"] = result[0].detach().contiguous().cpu()
+
+    def head_input(m, a):
+        # generate() can project only the last prefill row.
+        snapshot["head_input"] = a[0][0].detach().contiguous().cpu()
+
+    model.model.norm.register_forward_hook(final_norm)
+    model.lm_head.register_forward_pre_hook(head_input)
+
     def finish_step(m, a, result):
         nonlocal step
         snapshot["last_logits"] = (

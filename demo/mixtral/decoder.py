@@ -125,7 +125,7 @@ class FleetMixtral:
                     mpk.moe_w2_linear_layer(*args, (8, hidden // 64, 1), block)
                 mpk.moe_mul_sum_add_layer(down, weights, residual, combined, (chunk_size, hidden // 256, 1), block)
                 x = combined
-            norm = shared[0]
+            norm = shared[0] if trace is None else trace.final_norm_buffer(mpk, shared[0])
             mpk.rmsnorm_layer(x, weight("model.norm.weight"), norm, (chunk_size, 1, 1), block, eps=cfg.rms_norm_eps)
             self.logits = empty(chunk_size, vocab)
             scores = attach(self.logits, "vocab_logits")

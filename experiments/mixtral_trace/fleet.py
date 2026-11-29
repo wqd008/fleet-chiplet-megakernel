@@ -45,6 +45,9 @@ class Trace:
     def embedding(self, mpk, source):
         return self.attach(mpk, "embedding", source, torch.bfloat16)
 
+    def final_norm_buffer(self, mpk, source):
+        return self.attach(mpk, "final_norm", source, torch.bfloat16)
+
     def layer_buffers(self, mpk, i, shared):
         if i > self.last_layer:
             return shared
@@ -78,6 +81,7 @@ def main():
     p.add_argument("checkpoint", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--last-layer", type=int, default=21)
+    p.add_argument("--gang-w2", action="store_true", help="capture the gang W2 graph")
     args = p.parse_args()
     ids = AutoTokenizer.from_pretrained(args.checkpoint, local_files_only=True).encode(
         PROMPT
@@ -85,7 +89,7 @@ def main():
     os.environ["USE_GANG"] = "1"
     trace = Trace(args.output, args.last_layer)
     model = FleetMixtral(
-        args.checkpoint, len(ids) + 8, 8, len(ids), gang_w2=False, trace=trace
+        args.checkpoint, len(ids) + 8, 8, len(ids), gang_w2=args.gang_w2, trace=trace
     )
     generated, _ = model.generate(ids, 8, 2)
     print("captured", trace.step, "steps", generated)
