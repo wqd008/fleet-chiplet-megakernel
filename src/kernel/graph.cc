@@ -837,6 +837,9 @@ void Graph::register_task(char const *task_type, std::vector<int> params) {
     task_config[op] =
         std::make_tuple(4, 1, TASK_GANG_MOE_W2_LINEAR_MI300, variant_id);
     gang_task_tiles_per_xcd[op] = params[2]; // total_tiles_per_xcd
+  } else if (name == "residual_add_mi300") {
+    int variant_id = task_register->register_residual_add_mi300_task(customized->bgraph);
+    task_config[op] = std::make_tuple(2, 1, TASK_RESIDUAL_ADD_MI300, variant_id);
   } else if (name == "moe_mul_sum_add_mi300") {
     int variant_id = task_register->register_moe_mul_sum_add_mi300_task(
         customized->bgraph, params);

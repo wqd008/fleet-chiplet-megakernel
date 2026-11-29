@@ -44,7 +44,9 @@ static constexpr int MI300_WARP_SIZE = 64; // AMD wavefront size
 template <typename T,
           int VPT,
           int NUM_EXPERTS,
-          int BYTES_PER_LDG>
+          int BYTES_PER_LDG,
+          bool BF16_SCORES = false,
+          int EXPERT_ORDER_K = 0>
 __device__ __forceinline__ void topk_softmax_mi300_task_impl(
     void *__restrict__ input_ptr,              // [num_rows, NUM_EXPERTS]
     void *__restrict__ output_ptr,             // [num_rows, k] (float weights)
@@ -166,6 +168,9 @@ __device__ __forceinline__ void topk_softmax_mi300_task_impl(
     float const inv_sum = 1.f / row_sum;
     for (int ii = 0; ii < VPT; ++ii) {
       row_chunk[ii] *= inv_sum;
+      if constexpr (BF16_SCORES) {
+        row_chunk[ii] = static_cast<float>(static_cast<T>(row_chunk[ii]));
+      }
     }
 
     // Fused Top-K selection
@@ -233,6 +238,22 @@ __device__ __forceinline__ void topk_softmax_mi300_task_impl(
       for (int k_idx = 0; k_idx < k; ++k_idx) {
         int const out_idx = k * thread_row + k_idx;
         output[out_idx] *= inv;
+      }
+    }
+    // Eager DeepSeek accumulates its BF16 products in increasing expert ID.
+    // One lane owns all slot and probability writes for each row.
+    if constexpr (EXPERT_ORDER_K > 0) {
+      if (thread_group_idx == 0) {
+        float ordered[EXPERT_ORDER_K];
+        int rank = 0;
+        for (int e = start_expert; e < end_expert; ++e) {
+          int &slot = routing_indices[(e - start_expert) * num_rows + thread_row];
+          if (slot) {
+            ordered[rank++] = output[k * thread_row + slot - 1];
+            slot = rank;
+          }
+        }
+        for (int j = 0; j < rank; ++j) output[k * thread_row + j] = ordered[j];
       }
     }
   }

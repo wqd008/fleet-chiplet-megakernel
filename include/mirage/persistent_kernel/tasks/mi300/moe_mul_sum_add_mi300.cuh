@@ -83,4 +83,16 @@ __device__ __forceinline__ void
   }
 }
 
+// Add the decoder skip connection after the merged FFN has been rounded to BF16.
+template <int WIDTH>
+__device__ __forceinline__ void residual_add_mi300_task_impl(
+    void const *input, void const *residual, void *output) {
+  auto const *x = static_cast<hip_bfloat16 const *>(input);
+  auto const *skip = static_cast<hip_bfloat16 const *>(residual);
+  auto *out = static_cast<hip_bfloat16 *>(output);
+  for (int i = threadIdx.x; i < WIDTH; i += blockDim.x) {
+    out[i] = static_cast<hip_bfloat16>(static_cast<float>(x[i]) + static_cast<float>(skip[i]));
+  }
+}
+
 } // namespace kernel

@@ -8,11 +8,7 @@ import torch.nn.functional as F
 import mirage as mi
 
 
-@torch.inference_mode()
-def run_fleet(x, w13, w2, residual, logits, k, *, gang_w13, gang_w2, gate_weight=None):
-    batch, hidden = x.shape
-    experts, _, intermediate = w2.shape
-    bf16 = x.dtype
+def single_step_kernel(batch, *, round_bf16_intermediates=False):
     workers, schedulers = mi.get_configurations_from_gpu(0)
 
     def ints(*shape):
@@ -25,13 +21,21 @@ def run_fleet(x, w13, w2, residual, logits, k, *, gang_w13, gang_w2, gate_weight
                 qo_indptr_buffer=torch.arange(batch + 1, dtype=torch.int32),
                 paged_kv_indptr_buffer=ints(batch + 1), paged_kv_indices_buffer=ints(batch),
                 paged_kv_last_page_len_buffer=ints(batch))
-    mpk = mi.PersistentKernel(mode="online_notoken", world_size=1, mpi_rank=0,
+    return mi.PersistentKernel(mode="online_notoken", world_size=1, mpi_rank=0,
                               num_workers=workers, num_local_schedulers=schedulers,
                               num_remote_schedulers=0, max_seq_length=1,
                               max_num_batched_requests=batch, max_num_batched_tokens=batch,
                               max_num_pages=batch, page_size=1, meta_tensors=meta,
                               profiler_tensor=None, trace_name="", spec_decode_config=None,
-                              use_cutlass_kernel=False)
+                              use_cutlass_kernel=False, round_bf16_intermediates=round_bf16_intermediates)
+
+
+@torch.inference_mode()
+def run_fleet(x, w13, w2, residual, logits, k, *, gang_w13, gang_w2, gate_weight=None):
+    batch, hidden = x.shape
+    experts, _, intermediate = w2.shape
+    bf16 = x.dtype
+    mpk = single_step_kernel(batch)
 
     weights = torch.full((batch, k), float("nan"))
     routing = torch.full((experts, batch), -1, dtype=torch.int32)

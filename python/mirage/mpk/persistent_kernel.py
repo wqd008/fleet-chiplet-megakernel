@@ -1212,7 +1212,14 @@ class PersistentKernel:
         output: tuple[DTensor, DTensor, DTensor],
         grid_dim: tuple,
         block_dim: tuple,
+        *,
+        renormalize: bool = True,
+        bf16_scores: bool = False,
+        expert_order: bool = False,
     ):
+        """Select experts; optionally use BF16 softmax scores and expert-ID slot order."""
+        if self.target_cc != 94 and (bf16_scores or expert_order):
+            raise ValueError("BF16 routing scores and expert-ID order require MI300")
         # Currently assume that input/output
         assert input.num_dims == 2  # (batch_size, num_experts)
         assert len(output) == 3
@@ -1228,9 +1235,10 @@ class PersistentKernel:
         self.kn_graph.customized([input, moe_topk_weight, moe_routing_indices, moe_masks], tb_graph)
 
         if self.target_cc == 94:
-            self.kn_graph.register_task(tb_graph, "moe_topk_softmax_mi300")
+            self.kn_graph.register_task(tb_graph, "moe_topk_softmax_mi300",
+                                        [int(renormalize), int(bf16_scores), int(expert_order)])
         else:
-            self.kn_graph.register_task(tb_graph, "moe_topk_softmax_sm100")
+            self.kn_graph.register_task(tb_graph, "moe_topk_softmax_sm100", [int(renormalize)])
         
     def moe_gate_linear_layer(self, input: DTensor, weight: DTensor, output: DTensor):
         """Project to the real expert columns before top-k routing."""
@@ -1421,6 +1429,19 @@ class PersistentKernel:
             tb_graph, "gang_moe_w2_linear_mi300",
             [tiles_per_expert, max_experts_per_xcd, total_tiles_per_xcd],
         )
+
+    def residual_add_layer(self, input: DTensor, residual: DTensor, output: DTensor):
+        """Add a BF16 residual to a materialized FFN output, one row per block."""
+        if self.target_cc != 94:
+            raise ValueError("residual_add_layer currently requires MI300")
+        tensors = [input, residual, output]
+        assert all(t.num_dims == 2 and t.dim(0) == input.dim(0)
+                   and t.dim(1) == input.dim(1) for t in tensors)
+        tb = TBGraph(CyTBGraph((input.dim(0), 1, 1), (256, 1, 1), 1, 64))
+        for t in tensors:
+            tb.new_input(t, (0, -1, -1), -1, True)
+        self.kn_graph.customized(tensors, tb)
+        self.kn_graph.register_task(tb, "residual_add_mi300")
 
     def moe_mul_sum_add_layer(
         self,

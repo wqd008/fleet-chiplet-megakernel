@@ -1,0 +1,166 @@
+{
+  "qwen_synthetic": {
+    "ordinary": {
+      "batch": 32,
+      "pass_line": "PASS batch=32 gang=False active_experts=116",
+      "max_abs": {
+        "W13": 0.0,
+        "SiLU": 0.0,
+        "W2": 0.00048828125,
+        "combine": 0.0078125
+      }
+    },
+    "gang": {
+      "batch": 32,
+      "pass_line": "PASS batch=32 gang=True active_experts=116",
+      "max_abs": {
+        "W13": 0.0,
+        "SiLU": 0.0,
+        "W2": 0.00048828125,
+        "combine": 0.0078125
+      }
+    }
+  },
+  "mixtral_real_layer0": {
+    "batch": 8,
+    "w13": "ordinary",
+    "w2": "gang",
+    "checkpoint": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+    "layer": 0,
+    "token_ids": [
+      1,
+      1794,
+      4376,
+      24035,
+      272,
+      3332,
+      1918,
+      4923
+    ],
+    "active_experts": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7
+    ],
+    "experts_used_in_both_slots": [
+      2,
+      3,
+      7
+    ],
+    "ordered_top2": [
+      [
+        1,
+        5
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        7,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "exact_routing": true,
+    "limits": {
+      "direct": {
+        "rel_l2": 0.005,
+        "row_peak": 0.01
+      },
+      "propagated": {
+        "rel_l2": 0.0125,
+        "row_peak": 0.025
+      }
+    },
+    "metrics": {
+      "gate": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0
+      },
+      "topk_weight": {
+        "max_abs": 5.960464477539063e-08,
+        "relative_l2": 4.625992033879811e-08,
+        "max_row_peak_fraction": 8.743187152049359e-08
+      },
+      "w13": {
+        "max_abs": 0.0078125,
+        "relative_l2": 0.00010804339399328455,
+        "max_row_peak_fraction": 0.005847953259944916
+      },
+      "activation": {
+        "max_abs": 0.0078125,
+        "relative_l2": 0.0004993993788957596,
+        "max_row_peak_fraction": 0.007633587811142206
+      },
+      "w2_same_input": {
+        "max_abs": 0.000244140625,
+        "relative_l2": 6.160322300274856e-06,
+        "max_row_peak_fraction": 0.0004770992381963879
+      },
+      "w2": {
+        "max_abs": 0.00390625,
+        "relative_l2": 0.000368833338143304,
+        "max_row_peak_fraction": 0.0019083969527855515
+      },
+      "weighted_moe": {
+        "max_abs": 0.013239383697509766,
+        "relative_l2": 0.002576058031991124,
+        "max_row_peak_fraction": 0.006814414635300636
+      },
+      "combine": {
+        "max_abs": 0.03125,
+        "relative_l2": 0.0034593953751027584,
+        "max_row_peak_fraction": 0.007194244768470526
+      },
+      "decoder_output": {
+        "max_abs": 0.03125,
+        "relative_l2": 0.0034593953751027584,
+        "max_row_peak_fraction": 0.007194244768470526
+      }
+    },
+    "allocated_bytes_through_packing": 6063734784,
+    "input_sha256": "3975385f2cee81c0b860aad349264afb3a8ea7906c52cd1b9955f1ce24a19709",
+    "hf_w2_sha256": "8db89441a88a0356232819e5687aa2bd72031ff96fff61327b820c8f4b782380",
+    "hf_decoder_sha256": "ca20503b5138c13a218312e46565c37084c175582e1e99b8edc27827ef8958f6",
+    "w2_sha256": "be8db578adda3879f6705174450b2dcf66d793f081c4e62e1eda6d5015c9ddfc",
+    "output_sha256": "29a43ee725cad109dae5b1b06361e8ef8d05e72be218698543480a72659b2684",
+    "device": "AMD Instinct MI300X VF",
+    "arch": "gfx942:sramecc+:xnack-",
+    "torch": "2.12.0+rocm7.14.0",
+    "hip": "7.14.60850",
+    "transformers": "4.57.1"
+  },
+  "verified_checkpoint_files": [
+    "model-00001-of-00007.safetensors: OK",
+    "config.json: OK",
+    "configuration_deepseek.py: OK",
+    "modeling_deepseek.py: OK",
+    "tokenizer.json: OK",
+    "model.safetensors.index.json: OK"
+  ]
+}

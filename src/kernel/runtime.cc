@@ -519,19 +519,18 @@ void register_mugraph(
       // Step 2.1: analyze dependencies between thread blocks of the two ops
       std::vector<int> producer_partition(mirage::config::MAX_TENSOR_DIMS, 1);
       std::vector<int> consumer_partition(mirage::config::MAX_TENSOR_DIMS, 1);
-      int num_shared_tensors = 0;
-      int3 input_map, output_map;
+      // Sibling branches can be adjacent in the instruction stream without
+      // sharing a tensor. With no partitioned edge, create one event spanning
+      // every producer and consumer block, preserving graph insertion order.
+      int3 input_map = {-1, -1, -1}, output_map = {-1, -1, -1};
       for (auto const &input : input_ops) {
         for (auto const &output : pre_output_ops) {
           if (input->dtensor.guid == output->dtensor.guid) {
             input_map = input->input_map;
             output_map = output->input_map;
-            num_shared_tensors++;
           }
         }
       }
-      // assert that their is at least a single tensor shared between ops
-      assert(num_shared_tensors >= 1);
       for (int d = 0; d < mirage::config::MAX_TENSOR_DIMS; d++) {
         if (d == input_map.x) {
           consumer_partition[d] = bgraph.grid_dim.x;
@@ -1507,6 +1506,7 @@ TaskGraphResult print_task_graph(
       "TASK_MOE_TOPK_SOFTMAX_MI300";
   task_type_to_name[TASK_MOE_W13_LINEAR_MI300] = "TASK_MOE_W13_LINEAR_MI300";
   task_type_to_name[TASK_MOE_W2_LINEAR_MI300] = "TASK_MOE_W2_LINEAR_MI300";
+  task_type_to_name[TASK_RESIDUAL_ADD_MI300] = "TASK_RESIDUAL_ADD_MI300";
   task_type_to_name[TASK_MOE_MUL_SUM_ADD_MI300] = "TASK_MOE_MUL_SUM_ADD_MI300";
   task_type_to_name[TASK_SPLITK_LINEAR_SWAPAB_HOPPER] =
       "TASK_SPLITK_LINEAR_SWAPAB_HOPPER";

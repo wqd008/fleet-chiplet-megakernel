@@ -1,0 +1,3119 @@
+{
+  "cases": [
+    {
+      "layer": 0,
+      "batch": 1,
+      "w2": "dense",
+      "revision": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+      "token_ids": [
+        3567
+      ],
+      "input_sha256": "9a9db79a54949e226c13fc65dc7542ffb5629d7916fcec19e9ef9484c6c4d729",
+      "residual_sha256": "bbf9b43d24dd7c2431fe64a3a1c0471b6550e93207fd054a20867ace760fb5c0",
+      "ffn_logical_width": 10944,
+      "ffn_packed_width": 11008,
+      "routes": null,
+      "limits": {
+        "direct": {
+          "rel_l2": 0.005,
+          "row_peak": 0.01
+        },
+        "propagated": {
+          "rel_l2": 0.0125,
+          "row_peak": 0.025
+        }
+      },
+      "metrics": {
+        "dense_gate": {
+          "max_abs": 0.0001220703125,
+          "relative_l2": 9.278538527723867e-06,
+          "max_row_peak_fraction": 9.245562250725925e-05
+        },
+        "dense_up": {
+          "max_abs": 0.0009765625,
+          "relative_l2": 8.833038009470329e-05,
+          "max_row_peak_fraction": 0.0012953367549926043
+        },
+        "dense_activation": {
+          "max_abs": 0.000244140625,
+          "relative_l2": 0.0001779131416697055,
+          "max_row_peak_fraction": 0.0003511235991027206
+        },
+        "dense": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 0.0002857922518160194,
+          "max_row_peak_fraction": 0.00011160714348079637
+        },
+        "decoder_output": {
+          "max_abs": 0.0009765625,
+          "relative_l2": 0.00030192642589099705,
+          "max_row_peak_fraction": 0.00016891892300918698
+        }
+      },
+      "hashes": {
+        "dense_gate": {
+          "fleet": "abeee26eb6566ee4c96f9e2749e62c908d4ceafce50ba726f2c1873cb06bbc9a",
+          "pytorch": "d7f71cb68521a931d0d5b5f0d69a9dc3f032594f315bc5c9a32a5856a3fc479b"
+        },
+        "dense_up": {
+          "fleet": "aa081fe2d7358db882f0d1c60b9c26c76b33d88f026ede70364a58d2fcf01a4a",
+          "pytorch": "e35cda1e153cc948f40c643b8fa99d03d8657d3dfbb1abce88bc7254e3afc7eb"
+        },
+        "dense_activation": {
+          "fleet": "907e6826ab4fc2d37fd6cf9606690145b456338958b4ce068107540ab95dca5b",
+          "pytorch": "738372e0104635946604830f24c1b24102d4894ca9f7fc3f4ed643f77a861181"
+        },
+        "dense": {
+          "fleet": "049a10b8bc4a033f8466dbbe63df7a9211a33582ef972c821458920b7cc921e7",
+          "pytorch": "b576eb1a0188fffd11220aae6bfaea967a3ad7977af723f5c0b9952761ef7693"
+        },
+        "decoder_output": {
+          "fleet": "73034c18dff37efb0af63a9cb1efdee0a4aad705ce2ce8263cccbb0e36f229f5",
+          "pytorch": "593e1faa6f8b610fc8a342881763649ca2476335ed7170913c6510c5e1112f92"
+        }
+      },
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "120": 376,
+        "118": 1,
+        "185": 1
+      },
+      "device": "AMD Instinct MI300X VF",
+      "arch": "gfx942:sramecc+:xnack-",
+      "torch": "2.12.0+rocm7.14.0",
+      "hip": "7.14.60850",
+      "transformers": "4.57.1"
+    },
+    {
+      "layer": 1,
+      "batch": 1,
+      "w2": "ordinary",
+      "revision": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+      "token_ids": [
+        3567
+      ],
+      "input_sha256": "e685123ac1b96621c6c7d9c239f4c6e54a9c026c836e23e8cc7db7bc230c234e",
+      "residual_sha256": "40c6b185a593eb92a7204d9cddd3af0243b6ff93f1e68dab37f12a7038d175bc",
+      "ffn_logical_width": 2816,
+      "ffn_packed_width": 2816,
+      "routes": {
+        "reference_cutoff_tie_rows": [],
+        "probabilities_by_row": [
+          [
+            0.027099609375,
+            0.037353515625,
+            0.038330078125,
+            0.259765625,
+            0.07080078125,
+            0.0498046875
+          ]
+        ],
+        "experts_by_row": [
+          [
+            8,
+            9,
+            10,
+            15,
+            20,
+            42
+          ]
+        ],
+        "active_experts": [
+          8,
+          9,
+          10,
+          15,
+          20,
+          42
+        ],
+        "top6_weight_sum_by_row": [
+          0.483154296875
+        ],
+        "ids_and_slots_exact": true,
+        "weights_exact_on_fleet_logits": true
+      },
+      "limits": {
+        "direct": {
+          "rel_l2": 0.005,
+          "row_peak": 0.01
+        },
+        "propagated": {
+          "rel_l2": 0.0125,
+          "row_peak": 0.025
+        }
+      },
+      "metrics": {
+        "shared_gate": {
+          "max_abs": 6.103515625e-05,
+          "relative_l2": 4.363203970569884e-06,
+          "max_row_peak_fraction": 2.3674241674598306e-05
+        },
+        "shared_up": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "shared_activation": {
+          "max_abs": 3.814697265625e-06,
+          "relative_l2": 7.584686727568624e-07,
+          "max_row_peak_fraction": 8.536385394108947e-07
+        },
+        "shared": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "gate_logits": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "top6_probability": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "expert_w13": {
+          "max_abs": 3.0517578125e-05,
+          "relative_l2": 5.200495820645301e-07,
+          "max_row_peak_fraction": 1.220703143189894e-05
+        },
+        "expert_activation": {
+          "max_abs": 7.62939453125e-06,
+          "relative_l2": 4.410059375459241e-07,
+          "max_row_peak_fraction": 1.8636688992046402e-06
+        },
+        "expert_w2_same_input": {
+          "max_abs": 6.103515625e-05,
+          "relative_l2": 1.8587326167107676e-06,
+          "max_row_peak_fraction": 0.00013241525448393077
+        },
+        "expert_w2": {
+          "max_abs": 6.103515625e-05,
+          "relative_l2": 2.0815732568735257e-06,
+          "max_row_peak_fraction": 0.00013241525448393077
+        },
+        "routed": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "merged": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "decoder_output": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        }
+      },
+      "hashes": {
+        "shared_gate": {
+          "fleet": "e1435b2472ba32fab2d0066d51dc7ae82e4c49e4dfe927f2e159fb3e02ff294d",
+          "pytorch": "72f5074dcf03db5b2a7c24b8390df545790dd728b6bdcb66d56f0c8f1aee2ec6"
+        },
+        "shared_up": {
+          "fleet": "2fb9c311608be0d2ac74bd671a2211be8718b767f20d4b927ec34d0917b14797",
+          "pytorch": "2fb9c311608be0d2ac74bd671a2211be8718b767f20d4b927ec34d0917b14797"
+        },
+        "shared_activation": {
+          "fleet": "11cf00e38f83c104d148bcf1c621aaa44ca3299747199ad89ad879fa5a305adf",
+          "pytorch": "346aa72d9ce7f7d2ab8397828a8f57604f9b151570d241ebb0f110d1189cf3ef"
+        },
+        "shared": {
+          "fleet": "ee3ed37a7ea002595b7716b6b582213131f44e8aa062d7f52d350b81b324e225",
+          "pytorch": "ee3ed37a7ea002595b7716b6b582213131f44e8aa062d7f52d350b81b324e225"
+        },
+        "gate_logits": {
+          "fleet": "71d6f5b9048fa77a46b5f88da9c24fbd3f6522df16a530c86fd3c2a3de71f1dc",
+          "pytorch": "71d6f5b9048fa77a46b5f88da9c24fbd3f6522df16a530c86fd3c2a3de71f1dc"
+        },
+        "top6_probability": {
+          "fleet": "19bcc467c3427582935bc7556989ee0c2cd44e85261c13634cb1838a5de757f0",
+          "pytorch": "19bcc467c3427582935bc7556989ee0c2cd44e85261c13634cb1838a5de757f0"
+        },
+        "expert_w13": {
+          "fleet": "d090d3288a77a557e548d900ba63517eca2036e22d15c7415fcf90d843ccc733",
+          "pytorch": "1529e9fbb439705439141a43f3d6499464430d249284258b942544a775e4ccce"
+        },
+        "expert_activation": {
+          "fleet": "538e859537c61298417280c5a1d9aade8cfe7ca0309dc57d3f1d3dd08b5a6314",
+          "pytorch": "3e83355eb89f9337e08c4e5aca4f08285190a175b9975377d3e090467b5283ea"
+        },
+        "expert_w2_same_input": {
+          "fleet": "5928b157db7aa6b4d76224fe2a830f90afb8be11bb3ebfc14e7013aa7881689c",
+          "pytorch": "ba6ca010cf8fb32be9906a2c166e72801b5039f1aeb285b68af2aa59f8fa3929"
+        },
+        "expert_w2": {
+          "fleet": "5928b157db7aa6b4d76224fe2a830f90afb8be11bb3ebfc14e7013aa7881689c",
+          "pytorch": "0207808bea2d56800172c9fe9c7b71419ad48ae52dee36cdc40fe34b83f7db86"
+        },
+        "routed": {
+          "fleet": "9f94e1ce3acc043f2016810255c229c8f813364d7958a6a500dfe8e2f1bc3017",
+          "pytorch": "9f94e1ce3acc043f2016810255c229c8f813364d7958a6a500dfe8e2f1bc3017"
+        },
+        "merged": {
+          "fleet": "04e657b8a84e6e5a8a5f8a318a8e05aacea3f5ca9964cfe4517cf63b92eef00e",
+          "pytorch": "04e657b8a84e6e5a8a5f8a318a8e05aacea3f5ca9964cfe4517cf63b92eef00e"
+        },
+        "decoder_output": {
+          "fleet": "dde3365dc305a6535c33e429fde92af62238f04d98fde9fdab22ed6ddae6e92c",
+          "pytorch": "dde3365dc305a6535c33e429fde92af62238f04d98fde9fdab22ed6ddae6e92c"
+        }
+      },
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "120": 121,
+        "118": 7,
+        "172": 1,
+        "170": 440,
+        "171": 256,
+        "173": 16,
+        "185": 1
+      },
+      "device": "AMD Instinct MI300X VF",
+      "arch": "gfx942:sramecc+:xnack-",
+      "torch": "2.12.0+rocm7.14.0",
+      "hip": "7.14.60850",
+      "transformers": "4.57.1"
+    },
+    {
+      "layer": 1,
+      "batch": 1,
+      "w2": "gang",
+      "revision": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+      "token_ids": [
+        3567
+      ],
+      "input_sha256": "e685123ac1b96621c6c7d9c239f4c6e54a9c026c836e23e8cc7db7bc230c234e",
+      "residual_sha256": "40c6b185a593eb92a7204d9cddd3af0243b6ff93f1e68dab37f12a7038d175bc",
+      "ffn_logical_width": 2816,
+      "ffn_packed_width": 2816,
+      "routes": {
+        "reference_cutoff_tie_rows": [],
+        "probabilities_by_row": [
+          [
+            0.027099609375,
+            0.037353515625,
+            0.038330078125,
+            0.259765625,
+            0.07080078125,
+            0.0498046875
+          ]
+        ],
+        "experts_by_row": [
+          [
+            8,
+            9,
+            10,
+            15,
+            20,
+            42
+          ]
+        ],
+        "active_experts": [
+          8,
+          9,
+          10,
+          15,
+          20,
+          42
+        ],
+        "top6_weight_sum_by_row": [
+          0.483154296875
+        ],
+        "ids_and_slots_exact": true,
+        "weights_exact_on_fleet_logits": true
+      },
+      "limits": {
+        "direct": {
+          "rel_l2": 0.005,
+          "row_peak": 0.01
+        },
+        "propagated": {
+          "rel_l2": 0.0125,
+          "row_peak": 0.025
+        }
+      },
+      "metrics": {
+        "shared_gate": {
+          "max_abs": 6.103515625e-05,
+          "relative_l2": 4.363203970569884e-06,
+          "max_row_peak_fraction": 2.3674241674598306e-05
+        },
+        "shared_up": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "shared_activation": {
+          "max_abs": 3.814697265625e-06,
+          "relative_l2": 7.584686727568624e-07,
+          "max_row_peak_fraction": 8.536385394108947e-07
+        },
+        "shared": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "gate_logits": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "top6_probability": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "expert_w13": {
+          "max_abs": 3.0517578125e-05,
+          "relative_l2": 5.200495820645301e-07,
+          "max_row_peak_fraction": 1.220703143189894e-05
+        },
+        "expert_activation": {
+          "max_abs": 7.62939453125e-06,
+          "relative_l2": 4.410059375459241e-07,
+          "max_row_peak_fraction": 1.8636688992046402e-06
+        },
+        "expert_w2_same_input": {
+          "max_abs": 6.103515625e-05,
+          "relative_l2": 1.8587326167107676e-06,
+          "max_row_peak_fraction": 0.00013241525448393077
+        },
+        "expert_w2": {
+          "max_abs": 6.103515625e-05,
+          "relative_l2": 2.0815732568735257e-06,
+          "max_row_peak_fraction": 0.00013241525448393077
+        },
+        "routed": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "merged": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "decoder_output": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        }
+      },
+      "hashes": {
+        "shared_gate": {
+          "fleet": "e1435b2472ba32fab2d0066d51dc7ae82e4c49e4dfe927f2e159fb3e02ff294d",
+          "pytorch": "72f5074dcf03db5b2a7c24b8390df545790dd728b6bdcb66d56f0c8f1aee2ec6"
+        },
+        "shared_up": {
+          "fleet": "2fb9c311608be0d2ac74bd671a2211be8718b767f20d4b927ec34d0917b14797",
+          "pytorch": "2fb9c311608be0d2ac74bd671a2211be8718b767f20d4b927ec34d0917b14797"
+        },
+        "shared_activation": {
+          "fleet": "11cf00e38f83c104d148bcf1c621aaa44ca3299747199ad89ad879fa5a305adf",
+          "pytorch": "346aa72d9ce7f7d2ab8397828a8f57604f9b151570d241ebb0f110d1189cf3ef"
+        },
+        "shared": {
+          "fleet": "ee3ed37a7ea002595b7716b6b582213131f44e8aa062d7f52d350b81b324e225",
+          "pytorch": "ee3ed37a7ea002595b7716b6b582213131f44e8aa062d7f52d350b81b324e225"
+        },
+        "gate_logits": {
+          "fleet": "71d6f5b9048fa77a46b5f88da9c24fbd3f6522df16a530c86fd3c2a3de71f1dc",
+          "pytorch": "71d6f5b9048fa77a46b5f88da9c24fbd3f6522df16a530c86fd3c2a3de71f1dc"
+        },
+        "top6_probability": {
+          "fleet": "19bcc467c3427582935bc7556989ee0c2cd44e85261c13634cb1838a5de757f0",
+          "pytorch": "19bcc467c3427582935bc7556989ee0c2cd44e85261c13634cb1838a5de757f0"
+        },
+        "expert_w13": {
+          "fleet": "d090d3288a77a557e548d900ba63517eca2036e22d15c7415fcf90d843ccc733",
+          "pytorch": "1529e9fbb439705439141a43f3d6499464430d249284258b942544a775e4ccce"
+        },
+        "expert_activation": {
+          "fleet": "538e859537c61298417280c5a1d9aade8cfe7ca0309dc57d3f1d3dd08b5a6314",
+          "pytorch": "3e83355eb89f9337e08c4e5aca4f08285190a175b9975377d3e090467b5283ea"
+        },
+        "expert_w2_same_input": {
+          "fleet": "5928b157db7aa6b4d76224fe2a830f90afb8be11bb3ebfc14e7013aa7881689c",
+          "pytorch": "ba6ca010cf8fb32be9906a2c166e72801b5039f1aeb285b68af2aa59f8fa3929"
+        },
+        "expert_w2": {
+          "fleet": "5928b157db7aa6b4d76224fe2a830f90afb8be11bb3ebfc14e7013aa7881689c",
+          "pytorch": "0207808bea2d56800172c9fe9c7b71419ad48ae52dee36cdc40fe34b83f7db86"
+        },
+        "routed": {
+          "fleet": "9f94e1ce3acc043f2016810255c229c8f813364d7958a6a500dfe8e2f1bc3017",
+          "pytorch": "9f94e1ce3acc043f2016810255c229c8f813364d7958a6a500dfe8e2f1bc3017"
+        },
+        "merged": {
+          "fleet": "04e657b8a84e6e5a8a5f8a318a8e05aacea3f5ca9964cfe4517cf63b92eef00e",
+          "pytorch": "04e657b8a84e6e5a8a5f8a318a8e05aacea3f5ca9964cfe4517cf63b92eef00e"
+        },
+        "decoder_output": {
+          "fleet": "dde3365dc305a6535c33e429fde92af62238f04d98fde9fdab22ed6ddae6e92c",
+          "pytorch": "dde3365dc305a6535c33e429fde92af62238f04d98fde9fdab22ed6ddae6e92c"
+        }
+      },
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "120": 121,
+        "118": 7,
+        "172": 1,
+        "170": 440,
+        "175": 8,
+        "173": 16,
+        "185": 1
+      },
+      "device": "AMD Instinct MI300X VF",
+      "arch": "gfx942:sramecc+:xnack-",
+      "torch": "2.12.0+rocm7.14.0",
+      "hip": "7.14.60850",
+      "transformers": "4.57.1"
+    },
+    {
+      "layer": 0,
+      "batch": 8,
+      "w2": "dense",
+      "revision": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+      "token_ids": [
+        3567,
+        48223,
+        254,
+        3977,
+        2557,
+        6899,
+        254,
+        3157
+      ],
+      "input_sha256": "5006d21f8af6479dd49222219a479b2cde439b96f0463c221dc64f4bd3a58589",
+      "residual_sha256": "a0c27b15c812505f534f951ac4b897a8baea15148dc45391b0ccaf190e68073f",
+      "ffn_logical_width": 10944,
+      "ffn_packed_width": 11008,
+      "routes": null,
+      "limits": {
+        "direct": {
+          "rel_l2": 0.005,
+          "row_peak": 0.01
+        },
+        "propagated": {
+          "rel_l2": 0.0125,
+          "row_peak": 0.025
+        }
+      },
+      "metrics": {
+        "dense_gate": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 1.504931424278766e-05,
+          "max_row_peak_fraction": 0.0005319148767739534
+        },
+        "dense_up": {
+          "max_abs": 0.0009765625,
+          "relative_l2": 4.3867061322089285e-05,
+          "max_row_peak_fraction": 0.0012953367549926043
+        },
+        "dense_activation": {
+          "max_abs": 0.000244140625,
+          "relative_l2": 0.00010619362001307309,
+          "max_row_peak_fraction": 0.0003511235991027206
+        },
+        "dense": {
+          "max_abs": 0.0009765625,
+          "relative_l2": 0.00020156231767032295,
+          "max_row_peak_fraction": 0.0005296610179357231
+        },
+        "decoder_output": {
+          "max_abs": 0.0009765625,
+          "relative_l2": 0.00017736628069542348,
+          "max_row_peak_fraction": 0.00029620854184031487
+        }
+      },
+      "hashes": {
+        "dense_gate": {
+          "fleet": "ca8315985b3a90e9057743f5d670279befc3971470c7de93b88ea94c98f152a7",
+          "pytorch": "19d1a128e3ed6077d919e1da4d4cdbafec4e6ac3c4362799ec4654ac8c307300"
+        },
+        "dense_up": {
+          "fleet": "022fc047a6cf88cce1024df58224c0360da7584411de7047f6219881aa2a63df",
+          "pytorch": "fc97f27644c845dcb96093e3046a20bf3ff8cf5386dd28281980f97d962f7ecf"
+        },
+        "dense_activation": {
+          "fleet": "605edb76ba670cd1a2ada6af1b3c432699b840d6279a7dbded40defd64931966",
+          "pytorch": "d89d65116a73c575f6a72b8f0c02037f567521a00a01e6f154f03f34a0842c09"
+        },
+        "dense": {
+          "fleet": "4c566812b551f1a8195b1b2656e1129991c2a2d1c1411d63597e8bac55b95df5",
+          "pytorch": "fbc40eb70f59d15aa62c32841f6980d53b1239d9a1f06ccd52f1d42569142300"
+        },
+        "decoder_output": {
+          "fleet": "668db42dd96e0b665303dd7449b327baa74ef827a4be05ccfb142b2c57e9d10f",
+          "pytorch": "d27853a3b8536a98914dd7da492bc324e0749e78e05695ac0a96d0f87aaeacc7"
+        }
+      },
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "120": 376,
+        "118": 1,
+        "185": 8
+      },
+      "device": "AMD Instinct MI300X VF",
+      "arch": "gfx942:sramecc+:xnack-",
+      "torch": "2.12.0+rocm7.14.0",
+      "hip": "7.14.60850",
+      "transformers": "4.57.1"
+    },
+    {
+      "layer": 1,
+      "batch": 8,
+      "w2": "ordinary",
+      "revision": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+      "token_ids": [
+        3567,
+        48223,
+        254,
+        3977,
+        2557,
+        6899,
+        254,
+        3157
+      ],
+      "input_sha256": "37245733d933d6fa7815b3ea045686dc44ee17b6bf501d99fadf01819783bf81",
+      "residual_sha256": "8d3dd4f31611d4faa36c8a06ce7c87790e6d95656a811bb3db0cce9b9b608df3",
+      "ffn_logical_width": 2816,
+      "ffn_packed_width": 2816,
+      "routes": {
+        "reference_cutoff_tie_rows": [],
+        "probabilities_by_row": [
+          [
+            0.027099609375,
+            0.037353515625,
+            0.038330078125,
+            0.259765625,
+            0.07080078125,
+            0.0498046875
+          ],
+          [
+            0.267578125,
+            0.0294189453125,
+            0.07763671875,
+            0.025146484375,
+            0.02587890625,
+            0.0247802734375
+          ],
+          [
+            0.1611328125,
+            0.158203125,
+            0.039794921875,
+            0.0303955078125,
+            0.0225830078125,
+            0.0223388671875
+          ],
+          [
+            0.050048828125,
+            0.0908203125,
+            0.07177734375,
+            0.04736328125,
+            0.10595703125,
+            0.10595703125
+          ],
+          [
+            0.0546875,
+            0.12353515625,
+            0.06689453125,
+            0.07861328125,
+            0.056396484375,
+            0.1376953125
+          ],
+          [
+            0.06201171875,
+            0.0255126953125,
+            0.04931640625,
+            0.0238037109375,
+            0.0595703125,
+            0.18359375
+          ],
+          [
+            0.1484375,
+            0.1689453125,
+            0.03759765625,
+            0.029052734375,
+            0.022705078125,
+            0.022705078125
+          ],
+          [
+            0.06787109375,
+            0.0272216796875,
+            0.06884765625,
+            0.038330078125,
+            0.1640625,
+            0.11669921875
+          ]
+        ],
+        "experts_by_row": [
+          [
+            8,
+            9,
+            10,
+            15,
+            20,
+            42
+          ],
+          [
+            10,
+            20,
+            26,
+            33,
+            37,
+            63
+          ],
+          [
+            12,
+            14,
+            40,
+            49,
+            53,
+            57
+          ],
+          [
+            1,
+            23,
+            35,
+            37,
+            59,
+            63
+          ],
+          [
+            3,
+            35,
+            58,
+            59,
+            60,
+            62
+          ],
+          [
+            4,
+            11,
+            29,
+            40,
+            41,
+            50
+          ],
+          [
+            12,
+            14,
+            40,
+            49,
+            53,
+            57
+          ],
+          [
+            23,
+            37,
+            50,
+            55,
+            59,
+            63
+          ]
+        ],
+        "active_experts": [
+          1,
+          3,
+          4,
+          8,
+          9,
+          10,
+          11,
+          12,
+          14,
+          15,
+          20,
+          23,
+          26,
+          29,
+          33,
+          35,
+          37,
+          40,
+          41,
+          42,
+          49,
+          50,
+          53,
+          55,
+          57,
+          58,
+          59,
+          60,
+          62,
+          63
+        ],
+        "top6_weight_sum_by_row": [
+          0.483154296875,
+          0.450439453125,
+          0.4344482421875,
+          0.471923828125,
+          0.517822265625,
+          0.40380859375,
+          0.429443359375,
+          0.4830322265625
+        ],
+        "ids_and_slots_exact": true,
+        "weights_exact_on_fleet_logits": true
+      },
+      "limits": {
+        "direct": {
+          "rel_l2": 0.005,
+          "row_peak": 0.01
+        },
+        "propagated": {
+          "rel_l2": 0.0125,
+          "row_peak": 0.025
+        }
+      },
+      "metrics": {
+        "shared_gate": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 1.910148057504557e-05,
+          "max_row_peak_fraction": 0.00019654087373055518
+        },
+        "shared_up": {
+          "max_abs": 1.52587890625e-05,
+          "relative_l2": 7.528067840212316e-07,
+          "max_row_peak_fraction": 1.2361550943751354e-05
+        },
+        "shared_activation": {
+          "max_abs": 6.103515625e-05,
+          "relative_l2": 9.815988050831947e-06,
+          "max_row_peak_fraction": 0.00010775862028822303
+        },
+        "shared": {
+          "max_abs": 0.0001220703125,
+          "relative_l2": 1.9174218323314562e-05,
+          "max_row_peak_fraction": 5.87406029808335e-05
+        },
+        "gate_logits": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "top6_probability": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "expert_w13": {
+          "max_abs": 0.0078125,
+          "relative_l2": 5.6808567023836076e-05,
+          "max_row_peak_fraction": 0.0036496350076049566
+        },
+        "expert_activation": {
+          "max_abs": 0.0078125,
+          "relative_l2": 0.0002192480314988643,
+          "max_row_peak_fraction": 0.0008278145687654614
+        },
+        "expert_w2_same_input": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 8.002936738193966e-06,
+          "max_row_peak_fraction": 0.0012755101779475808
+        },
+        "expert_w2": {
+          "max_abs": 0.001953125,
+          "relative_l2": 0.0001203641586471349,
+          "max_row_peak_fraction": 0.002415458904579282
+        },
+        "routed": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 0.00016100284119602293,
+          "max_row_peak_fraction": 0.001479289960116148
+        },
+        "merged": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 9.392027277499437e-05,
+          "max_row_peak_fraction": 0.00022007041843608022
+        },
+        "decoder_output": {
+          "max_abs": 0.0009765625,
+          "relative_l2": 9.433420200366527e-05,
+          "max_row_peak_fraction": 0.0002367424312978983
+        }
+      },
+      "hashes": {
+        "shared_gate": {
+          "fleet": "32c32534333e6293a744694c21b61dd28256d7c415d52a2d27a90addb64c4a33",
+          "pytorch": "6181353d8b398ce3614666156b520c7a09211fb2040c70e573182fc52743ae09"
+        },
+        "shared_up": {
+          "fleet": "1244c9f6d89bd272bbfc3adee9dac7cefdc9bd8f6c7dda00d702ec06625f6e44",
+          "pytorch": "b0db00bd8c763a95116973f0638dcb8732874447e70f1c46e954ec30ebf8fb7e"
+        },
+        "shared_activation": {
+          "fleet": "a32a79f9bbdaeea82ac4d91241057547f056fde122e3ab1179aaf54140a8a91c",
+          "pytorch": "ab9b4e1b493a5f0723fb69c44c32692595d63c7ca79f1b1d1fde0dd9478cfcef"
+        },
+        "shared": {
+          "fleet": "6dfec254e288252a3e731ea5fcc6dfce1b1c99f0f4df559d795fe5b346dce15a",
+          "pytorch": "eccd137cf078386baef662d0bc13ada825ced175a2a49a99ca4e2089466574d5"
+        },
+        "gate_logits": {
+          "fleet": "14e12196ce1692fdccb49fee0dac2b34c7e6274ac036784238f210fd9918717c",
+          "pytorch": "14e12196ce1692fdccb49fee0dac2b34c7e6274ac036784238f210fd9918717c"
+        },
+        "top6_probability": {
+          "fleet": "8899cceef2aca64a80a77462a0ed9efc6c942dd4ff5e422582a3f6c81e5f0a07",
+          "pytorch": "8899cceef2aca64a80a77462a0ed9efc6c942dd4ff5e422582a3f6c81e5f0a07"
+        },
+        "expert_w13": {
+          "fleet": "1e22dec7d506aaacdc6a7b49b7e04de0ee5826a5e64aa1bd782293ee5e00eb89",
+          "pytorch": "6e854b0f691151ac0d37db91b2bacb7ac07a50418386e4a2e5f5d55df60b1975"
+        },
+        "expert_activation": {
+          "fleet": "0a2355ca3d8efdb41b3d4543bb989c07e33ba7f2e3c2deac163f73cfdafdd462",
+          "pytorch": "da10a23c2b4031134b142ea769e5eeda78e97952001248885001c667d6250e6a"
+        },
+        "expert_w2_same_input": {
+          "fleet": "c5450863375f5120aca6f1b9ee1d7d24cca7b255d49c5b513e977a4bbb0078ac",
+          "pytorch": "89a302cc6e13d60f72c4cccff60527d2f7488cf25ca648807f8833a100278d56"
+        },
+        "expert_w2": {
+          "fleet": "c5450863375f5120aca6f1b9ee1d7d24cca7b255d49c5b513e977a4bbb0078ac",
+          "pytorch": "df499224328695ccd8bfa9f0361211b75dd06e6480d1736d33c55c8b586b7d2e"
+        },
+        "routed": {
+          "fleet": "d07f7d0296609a61304f693bc9f7d6bbce14e7c739c8ec2ec6d7d17a320a9943",
+          "pytorch": "8ebdca496b22e9d99e70a86c3a8bab27ef7ac65f32f9852a725227a699ff4a88"
+        },
+        "merged": {
+          "fleet": "8635050aa3977a8fc3aff3dc6f493ca47b672e5e2cdfa45196891a28cabe4c26",
+          "pytorch": "73998f5eee83c425b491f60ca1219f6e4261c0495fab704cd29f22803165af97"
+        },
+        "decoder_output": {
+          "fleet": "ec1f36892d535efe7fab80d2c810a27659f78cd30128170aa94ea0b01396b025",
+          "pytorch": "ca5eca55eabfc55ae64f68aa1c1d341fc47884fd34439be43d406cfd90698b66"
+        }
+      },
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "120": 121,
+        "118": 49,
+        "172": 1,
+        "170": 440,
+        "171": 256,
+        "173": 128,
+        "185": 8
+      },
+      "device": "AMD Instinct MI300X VF",
+      "arch": "gfx942:sramecc+:xnack-",
+      "torch": "2.12.0+rocm7.14.0",
+      "hip": "7.14.60850",
+      "transformers": "4.57.1"
+    },
+    {
+      "layer": 1,
+      "batch": 8,
+      "w2": "gang",
+      "revision": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+      "token_ids": [
+        3567,
+        48223,
+        254,
+        3977,
+        2557,
+        6899,
+        254,
+        3157
+      ],
+      "input_sha256": "37245733d933d6fa7815b3ea045686dc44ee17b6bf501d99fadf01819783bf81",
+      "residual_sha256": "8d3dd4f31611d4faa36c8a06ce7c87790e6d95656a811bb3db0cce9b9b608df3",
+      "ffn_logical_width": 2816,
+      "ffn_packed_width": 2816,
+      "routes": {
+        "reference_cutoff_tie_rows": [],
+        "probabilities_by_row": [
+          [
+            0.027099609375,
+            0.037353515625,
+            0.038330078125,
+            0.259765625,
+            0.07080078125,
+            0.0498046875
+          ],
+          [
+            0.267578125,
+            0.0294189453125,
+            0.07763671875,
+            0.025146484375,
+            0.02587890625,
+            0.0247802734375
+          ],
+          [
+            0.1611328125,
+            0.158203125,
+            0.039794921875,
+            0.0303955078125,
+            0.0225830078125,
+            0.0223388671875
+          ],
+          [
+            0.050048828125,
+            0.0908203125,
+            0.07177734375,
+            0.04736328125,
+            0.10595703125,
+            0.10595703125
+          ],
+          [
+            0.0546875,
+            0.12353515625,
+            0.06689453125,
+            0.07861328125,
+            0.056396484375,
+            0.1376953125
+          ],
+          [
+            0.06201171875,
+            0.0255126953125,
+            0.04931640625,
+            0.0238037109375,
+            0.0595703125,
+            0.18359375
+          ],
+          [
+            0.1484375,
+            0.1689453125,
+            0.03759765625,
+            0.029052734375,
+            0.022705078125,
+            0.022705078125
+          ],
+          [
+            0.06787109375,
+            0.0272216796875,
+            0.06884765625,
+            0.038330078125,
+            0.1640625,
+            0.11669921875
+          ]
+        ],
+        "experts_by_row": [
+          [
+            8,
+            9,
+            10,
+            15,
+            20,
+            42
+          ],
+          [
+            10,
+            20,
+            26,
+            33,
+            37,
+            63
+          ],
+          [
+            12,
+            14,
+            40,
+            49,
+            53,
+            57
+          ],
+          [
+            1,
+            23,
+            35,
+            37,
+            59,
+            63
+          ],
+          [
+            3,
+            35,
+            58,
+            59,
+            60,
+            62
+          ],
+          [
+            4,
+            11,
+            29,
+            40,
+            41,
+            50
+          ],
+          [
+            12,
+            14,
+            40,
+            49,
+            53,
+            57
+          ],
+          [
+            23,
+            37,
+            50,
+            55,
+            59,
+            63
+          ]
+        ],
+        "active_experts": [
+          1,
+          3,
+          4,
+          8,
+          9,
+          10,
+          11,
+          12,
+          14,
+          15,
+          20,
+          23,
+          26,
+          29,
+          33,
+          35,
+          37,
+          40,
+          41,
+          42,
+          49,
+          50,
+          53,
+          55,
+          57,
+          58,
+          59,
+          60,
+          62,
+          63
+        ],
+        "top6_weight_sum_by_row": [
+          0.483154296875,
+          0.450439453125,
+          0.4344482421875,
+          0.471923828125,
+          0.517822265625,
+          0.40380859375,
+          0.429443359375,
+          0.4830322265625
+        ],
+        "ids_and_slots_exact": true,
+        "weights_exact_on_fleet_logits": true
+      },
+      "limits": {
+        "direct": {
+          "rel_l2": 0.005,
+          "row_peak": 0.01
+        },
+        "propagated": {
+          "rel_l2": 0.0125,
+          "row_peak": 0.025
+        }
+      },
+      "metrics": {
+        "shared_gate": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 1.910148057504557e-05,
+          "max_row_peak_fraction": 0.00019654087373055518
+        },
+        "shared_up": {
+          "max_abs": 1.52587890625e-05,
+          "relative_l2": 7.528067840212316e-07,
+          "max_row_peak_fraction": 1.2361550943751354e-05
+        },
+        "shared_activation": {
+          "max_abs": 6.103515625e-05,
+          "relative_l2": 9.815988050831947e-06,
+          "max_row_peak_fraction": 0.00010775862028822303
+        },
+        "shared": {
+          "max_abs": 0.0001220703125,
+          "relative_l2": 1.9174218323314562e-05,
+          "max_row_peak_fraction": 5.87406029808335e-05
+        },
+        "gate_logits": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "top6_probability": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "expert_w13": {
+          "max_abs": 0.0078125,
+          "relative_l2": 5.6808567023836076e-05,
+          "max_row_peak_fraction": 0.0036496350076049566
+        },
+        "expert_activation": {
+          "max_abs": 0.0078125,
+          "relative_l2": 0.0002192480314988643,
+          "max_row_peak_fraction": 0.0008278145687654614
+        },
+        "expert_w2_same_input": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 8.002936738193966e-06,
+          "max_row_peak_fraction": 0.0012755101779475808
+        },
+        "expert_w2": {
+          "max_abs": 0.001953125,
+          "relative_l2": 0.0001203641586471349,
+          "max_row_peak_fraction": 0.002415458904579282
+        },
+        "routed": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 0.00016100284119602293,
+          "max_row_peak_fraction": 0.001479289960116148
+        },
+        "merged": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 9.392027277499437e-05,
+          "max_row_peak_fraction": 0.00022007041843608022
+        },
+        "decoder_output": {
+          "max_abs": 0.0009765625,
+          "relative_l2": 9.433420200366527e-05,
+          "max_row_peak_fraction": 0.0002367424312978983
+        }
+      },
+      "hashes": {
+        "shared_gate": {
+          "fleet": "32c32534333e6293a744694c21b61dd28256d7c415d52a2d27a90addb64c4a33",
+          "pytorch": "6181353d8b398ce3614666156b520c7a09211fb2040c70e573182fc52743ae09"
+        },
+        "shared_up": {
+          "fleet": "1244c9f6d89bd272bbfc3adee9dac7cefdc9bd8f6c7dda00d702ec06625f6e44",
+          "pytorch": "b0db00bd8c763a95116973f0638dcb8732874447e70f1c46e954ec30ebf8fb7e"
+        },
+        "shared_activation": {
+          "fleet": "a32a79f9bbdaeea82ac4d91241057547f056fde122e3ab1179aaf54140a8a91c",
+          "pytorch": "ab9b4e1b493a5f0723fb69c44c32692595d63c7ca79f1b1d1fde0dd9478cfcef"
+        },
+        "shared": {
+          "fleet": "6dfec254e288252a3e731ea5fcc6dfce1b1c99f0f4df559d795fe5b346dce15a",
+          "pytorch": "eccd137cf078386baef662d0bc13ada825ced175a2a49a99ca4e2089466574d5"
+        },
+        "gate_logits": {
+          "fleet": "14e12196ce1692fdccb49fee0dac2b34c7e6274ac036784238f210fd9918717c",
+          "pytorch": "14e12196ce1692fdccb49fee0dac2b34c7e6274ac036784238f210fd9918717c"
+        },
+        "top6_probability": {
+          "fleet": "8899cceef2aca64a80a77462a0ed9efc6c942dd4ff5e422582a3f6c81e5f0a07",
+          "pytorch": "8899cceef2aca64a80a77462a0ed9efc6c942dd4ff5e422582a3f6c81e5f0a07"
+        },
+        "expert_w13": {
+          "fleet": "1e22dec7d506aaacdc6a7b49b7e04de0ee5826a5e64aa1bd782293ee5e00eb89",
+          "pytorch": "6e854b0f691151ac0d37db91b2bacb7ac07a50418386e4a2e5f5d55df60b1975"
+        },
+        "expert_activation": {
+          "fleet": "0a2355ca3d8efdb41b3d4543bb989c07e33ba7f2e3c2deac163f73cfdafdd462",
+          "pytorch": "da10a23c2b4031134b142ea769e5eeda78e97952001248885001c667d6250e6a"
+        },
+        "expert_w2_same_input": {
+          "fleet": "c5450863375f5120aca6f1b9ee1d7d24cca7b255d49c5b513e977a4bbb0078ac",
+          "pytorch": "89a302cc6e13d60f72c4cccff60527d2f7488cf25ca648807f8833a100278d56"
+        },
+        "expert_w2": {
+          "fleet": "c5450863375f5120aca6f1b9ee1d7d24cca7b255d49c5b513e977a4bbb0078ac",
+          "pytorch": "df499224328695ccd8bfa9f0361211b75dd06e6480d1736d33c55c8b586b7d2e"
+        },
+        "routed": {
+          "fleet": "d07f7d0296609a61304f693bc9f7d6bbce14e7c739c8ec2ec6d7d17a320a9943",
+          "pytorch": "8ebdca496b22e9d99e70a86c3a8bab27ef7ac65f32f9852a725227a699ff4a88"
+        },
+        "merged": {
+          "fleet": "8635050aa3977a8fc3aff3dc6f493ca47b672e5e2cdfa45196891a28cabe4c26",
+          "pytorch": "73998f5eee83c425b491f60ca1219f6e4261c0495fab704cd29f22803165af97"
+        },
+        "decoder_output": {
+          "fleet": "ec1f36892d535efe7fab80d2c810a27659f78cd30128170aa94ea0b01396b025",
+          "pytorch": "ca5eca55eabfc55ae64f68aa1c1d341fc47884fd34439be43d406cfd90698b66"
+        }
+      },
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "120": 121,
+        "118": 49,
+        "172": 1,
+        "170": 440,
+        "175": 8,
+        "173": 128,
+        "185": 8
+      },
+      "device": "AMD Instinct MI300X VF",
+      "arch": "gfx942:sramecc+:xnack-",
+      "torch": "2.12.0+rocm7.14.0",
+      "hip": "7.14.60850",
+      "transformers": "4.57.1"
+    },
+    {
+      "layer": 0,
+      "batch": 32,
+      "w2": "dense",
+      "revision": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+      "token_ids": [
+        3567,
+        48223,
+        254,
+        3977,
+        2557,
+        6899,
+        254,
+        3157,
+        5775,
+        285,
+        10644,
+        254,
+        37879,
+        13,
+        1955,
+        7048,
+        1224,
+        254,
+        5944,
+        11,
+        53112,
+        254,
+        8603,
+        11,
+        285,
+        6208,
+        254,
+        5282,
+        280,
+        254,
+        14491,
+        7524
+      ],
+      "input_sha256": "5972e96f6e687e37c6485424658345e1a91450a9d883a406bb009b148ddc4c75",
+      "residual_sha256": "2f94ce73bc2df99e786d44b1d9abd411e68d818a7c7f88af5ca7b3d4b9b8d188",
+      "ffn_logical_width": 10944,
+      "ffn_packed_width": 11008,
+      "routes": null,
+      "limits": {
+        "direct": {
+          "rel_l2": 0.005,
+          "row_peak": 0.01
+        },
+        "propagated": {
+          "rel_l2": 0.0125,
+          "row_peak": 0.025
+        }
+      },
+      "metrics": {
+        "dense_gate": {
+          "max_abs": 0.001953125,
+          "relative_l2": 4.127269494347274e-05,
+          "max_row_peak_fraction": 0.0016778523568063974
+        },
+        "dense_up": {
+          "max_abs": 0.0009765625,
+          "relative_l2": 3.279913653386757e-05,
+          "max_row_peak_fraction": 0.0014285714132711291
+        },
+        "dense_activation": {
+          "max_abs": 0.000244140625,
+          "relative_l2": 7.825133070582524e-05,
+          "max_row_peak_fraction": 0.0005681818001903594
+        },
+        "dense": {
+          "max_abs": 0.0009765625,
+          "relative_l2": 0.00018846509919967502,
+          "max_row_peak_fraction": 0.0023923444095999002
+        },
+        "decoder_output": {
+          "max_abs": 0.0009765625,
+          "relative_l2": 0.00013186244177632034,
+          "max_row_peak_fraction": 0.00046296295477077365
+        }
+      },
+      "hashes": {
+        "dense_gate": {
+          "fleet": "af0aa37d09844766236059def74fada334ca57aeb3eb03cb6e000a88ab9c4319",
+          "pytorch": "f7e93067ae88b3857be2433bbd28a603ebfe64d1cbf422ba243058b6d3477259"
+        },
+        "dense_up": {
+          "fleet": "e27c516c6b728405e8c6b9771820532ef6db910be9bc60df10ec279ef166c337",
+          "pytorch": "130055c36b96cd02b4a19287d1b71b53714b3fd26785905613a55f39c093e1ea"
+        },
+        "dense_activation": {
+          "fleet": "e72576759d98ed6d2e9c2faeefcbdcb6883d78a695927ae20ce60ed7097942dc",
+          "pytorch": "d971b177f130fdac149ffce855c85d60f3d509a343c7563a7816ed872cb63b04"
+        },
+        "dense": {
+          "fleet": "85fb38051b8f43d1e0aa69bfaea8b44455d9d4c1d9859bcad657e63598727e7b",
+          "pytorch": "4c1cb62ab4d859e6bc33bd728c153090c284ba3ab2df965ec2b4bb3cc352941e"
+        },
+        "decoder_output": {
+          "fleet": "4f7fa23bb79bb3991a1bab36378572d393ee3acfc9c349b46327cffb29f68e38",
+          "pytorch": "ea56a77b3b9dbee2116661184e17b573b6441f2302cb93a90d0d428f308da0e4"
+        }
+      },
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "120": 376,
+        "118": 1,
+        "185": 32
+      },
+      "device": "AMD Instinct MI300X VF",
+      "arch": "gfx942:sramecc+:xnack-",
+      "torch": "2.12.0+rocm7.14.0",
+      "hip": "7.14.60850",
+      "transformers": "4.57.1"
+    },
+    {
+      "layer": 1,
+      "batch": 32,
+      "w2": "ordinary",
+      "revision": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+      "token_ids": [
+        3567,
+        48223,
+        254,
+        3977,
+        2557,
+        6899,
+        254,
+        3157,
+        5775,
+        285,
+        10644,
+        254,
+        37879,
+        13,
+        1955,
+        7048,
+        1224,
+        254,
+        5944,
+        11,
+        53112,
+        254,
+        8603,
+        11,
+        285,
+        6208,
+        254,
+        5282,
+        280,
+        254,
+        14491,
+        7524
+      ],
+      "input_sha256": "5d72c1ff7f82dbac9c39f4e4860d17188de72da40d54c53c6ad3e68c95b047ea",
+      "residual_sha256": "f9a40756800d79d19bb84000ef1c375bee97c1dfb3e9d1f6df59cc0453b8b2e8",
+      "ffn_logical_width": 2816,
+      "ffn_packed_width": 2816,
+      "routes": {
+        "reference_cutoff_tie_rows": [
+          26
+        ],
+        "probabilities_by_row": [
+          [
+            0.027099609375,
+            0.037353515625,
+            0.038330078125,
+            0.259765625,
+            0.07080078125,
+            0.0498046875
+          ],
+          [
+            0.267578125,
+            0.0294189453125,
+            0.07763671875,
+            0.025146484375,
+            0.02587890625,
+            0.0247802734375
+          ],
+          [
+            0.1611328125,
+            0.158203125,
+            0.039794921875,
+            0.0303955078125,
+            0.0225830078125,
+            0.0223388671875
+          ],
+          [
+            0.050048828125,
+            0.0908203125,
+            0.07177734375,
+            0.04736328125,
+            0.10595703125,
+            0.10595703125
+          ],
+          [
+            0.0546875,
+            0.12353515625,
+            0.06689453125,
+            0.07861328125,
+            0.056396484375,
+            0.1376953125
+          ],
+          [
+            0.06201171875,
+            0.0255126953125,
+            0.04931640625,
+            0.0238037109375,
+            0.0595703125,
+            0.18359375
+          ],
+          [
+            0.1484375,
+            0.1689453125,
+            0.03759765625,
+            0.029052734375,
+            0.022705078125,
+            0.022705078125
+          ],
+          [
+            0.06787109375,
+            0.0272216796875,
+            0.06884765625,
+            0.038330078125,
+            0.1640625,
+            0.11669921875
+          ],
+          [
+            0.0869140625,
+            0.028564453125,
+            0.1728515625,
+            0.034912109375,
+            0.0308837890625,
+            0.126953125
+          ],
+          [
+            0.034912109375,
+            0.026123046875,
+            0.140625,
+            0.0284423828125,
+            0.154296875,
+            0.023681640625
+          ],
+          [
+            0.030517578125,
+            0.05859375,
+            0.0274658203125,
+            0.033935546875,
+            0.08740234375,
+            0.1513671875
+          ],
+          [
+            0.0245361328125,
+            0.1484375,
+            0.0279541015625,
+            0.12890625,
+            0.0400390625,
+            0.026611328125
+          ],
+          [
+            0.043212890625,
+            0.049072265625,
+            0.037353515625,
+            0.044921875,
+            0.1318359375,
+            0.09521484375
+          ],
+          [
+            0.09375,
+            0.0615234375,
+            0.1787109375,
+            0.0400390625,
+            0.03857421875,
+            0.06103515625
+          ],
+          [
+            0.0264892578125,
+            0.07470703125,
+            0.0732421875,
+            0.138671875,
+            0.026123046875,
+            0.051513671875
+          ],
+          [
+            0.036865234375,
+            0.0234375,
+            0.08642578125,
+            0.037353515625,
+            0.042724609375,
+            0.1796875
+          ],
+          [
+            0.033447265625,
+            0.12158203125,
+            0.0294189453125,
+            0.0291748046875,
+            0.06689453125,
+            0.04052734375
+          ],
+          [
+            0.15234375,
+            0.1279296875,
+            0.028076171875,
+            0.033203125,
+            0.0245361328125,
+            0.024169921875
+          ],
+          [
+            0.11376953125,
+            0.0169677734375,
+            0.03466796875,
+            0.1611328125,
+            0.06591796875,
+            0.11767578125
+          ],
+          [
+            0.93359375,
+            0.005859375,
+            0.004730224609375,
+            0.002838134765625,
+            0.005706787109375,
+            0.0108642578125
+          ],
+          [
+            0.037353515625,
+            0.04736328125,
+            0.1083984375,
+            0.12255859375,
+            0.06787109375,
+            0.025146484375
+          ],
+          [
+            0.1484375,
+            0.027099609375,
+            0.045166015625,
+            0.03466796875,
+            0.0277099609375,
+            0.0264892578125
+          ],
+          [
+            0.045654296875,
+            0.05859375,
+            0.0537109375,
+            0.056396484375,
+            0.10791015625,
+            0.10107421875
+          ],
+          [
+            0.0299072265625,
+            0.11669921875,
+            0.1298828125,
+            0.0390625,
+            0.0537109375,
+            0.072265625
+          ],
+          [
+            0.022216796875,
+            0.07958984375,
+            0.032958984375,
+            0.1259765625,
+            0.11328125,
+            0.022705078125
+          ],
+          [
+            0.0272216796875,
+            0.04736328125,
+            0.08203125,
+            0.052734375,
+            0.05615234375,
+            0.1318359375
+          ],
+          [
+            0.040283203125,
+            0.18359375,
+            0.0262451171875,
+            0.033447265625,
+            0.0263671875,
+            0.0303955078125
+          ],
+          [
+            0.091796875,
+            0.0712890625,
+            0.07958984375,
+            0.06005859375,
+            0.0478515625,
+            0.05908203125
+          ],
+          [
+            0.0771484375,
+            0.08642578125,
+            0.0238037109375,
+            0.022216796875,
+            0.09619140625,
+            0.036865234375
+          ],
+          [
+            0.13671875,
+            0.0289306640625,
+            0.028564453125,
+            0.029541015625,
+            0.031494140625,
+            0.0308837890625
+          ],
+          [
+            0.09765625,
+            0.034912109375,
+            0.033203125,
+            0.021484375,
+            0.0634765625,
+            0.16796875
+          ],
+          [
+            0.0927734375,
+            0.050048828125,
+            0.052734375,
+            0.041748046875,
+            0.095703125,
+            0.042724609375
+          ]
+        ],
+        "experts_by_row": [
+          [
+            8,
+            9,
+            10,
+            15,
+            20,
+            42
+          ],
+          [
+            10,
+            20,
+            26,
+            33,
+            37,
+            63
+          ],
+          [
+            12,
+            14,
+            40,
+            49,
+            53,
+            57
+          ],
+          [
+            1,
+            23,
+            35,
+            37,
+            59,
+            63
+          ],
+          [
+            3,
+            35,
+            58,
+            59,
+            60,
+            62
+          ],
+          [
+            4,
+            11,
+            29,
+            40,
+            41,
+            50
+          ],
+          [
+            12,
+            14,
+            40,
+            49,
+            53,
+            57
+          ],
+          [
+            23,
+            37,
+            50,
+            55,
+            59,
+            63
+          ],
+          [
+            19,
+            23,
+            25,
+            32,
+            50,
+            55
+          ],
+          [
+            14,
+            16,
+            28,
+            32,
+            45,
+            46
+          ],
+          [
+            18,
+            29,
+            38,
+            39,
+            41,
+            50
+          ],
+          [
+            8,
+            12,
+            13,
+            14,
+            40,
+            49
+          ],
+          [
+            23,
+            26,
+            35,
+            55,
+            59,
+            63
+          ],
+          [
+            2,
+            6,
+            7,
+            46,
+            47,
+            49
+          ],
+          [
+            1,
+            8,
+            42,
+            48,
+            57,
+            61
+          ],
+          [
+            4,
+            18,
+            29,
+            36,
+            39,
+            50
+          ],
+          [
+            1,
+            15,
+            21,
+            39,
+            41,
+            50
+          ],
+          [
+            12,
+            14,
+            27,
+            40,
+            52,
+            57
+          ],
+          [
+            23,
+            35,
+            55,
+            59,
+            60,
+            63
+          ],
+          [
+            14,
+            16,
+            28,
+            46,
+            47,
+            51
+          ],
+          [
+            14,
+            19,
+            50,
+            51,
+            55,
+            60
+          ],
+          [
+            12,
+            13,
+            14,
+            40,
+            49,
+            57
+          ],
+          [
+            23,
+            27,
+            35,
+            55,
+            59,
+            63
+          ],
+          [
+            14,
+            16,
+            28,
+            46,
+            47,
+            51
+          ],
+          [
+            18,
+            28,
+            32,
+            45,
+            51,
+            53
+          ],
+          [
+            11,
+            15,
+            29,
+            38,
+            41,
+            50
+          ],
+          [
+            8,
+            12,
+            13,
+            40,
+            52,
+            54
+          ],
+          [
+            23,
+            27,
+            35,
+            55,
+            59,
+            63
+          ],
+          [
+            9,
+            21,
+            39,
+            53,
+            56,
+            63
+          ],
+          [
+            12,
+            13,
+            22,
+            40,
+            52,
+            54
+          ],
+          [
+            15,
+            19,
+            21,
+            32,
+            56,
+            63
+          ],
+          [
+            35,
+            38,
+            59,
+            60,
+            61,
+            63
+          ]
+        ],
+        "active_experts": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          25,
+          26,
+          27,
+          28,
+          29,
+          32,
+          33,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63
+        ],
+        "top6_weight_sum_by_row": [
+          0.483154296875,
+          0.450439453125,
+          0.4344482421875,
+          0.471923828125,
+          0.517822265625,
+          0.40380859375,
+          0.429443359375,
+          0.4830322265625,
+          0.4810791015625,
+          0.4080810546875,
+          0.3892822265625,
+          0.396484375,
+          0.401611328125,
+          0.4736328125,
+          0.3907470703125,
+          0.406494140625,
+          0.321044921875,
+          0.3902587890625,
+          0.5101318359375,
+          0.963592529296875,
+          0.40869140625,
+          0.3095703125,
+          0.42333984375,
+          0.4415283203125,
+          0.396728515625,
+          0.3973388671875,
+          0.34033203125,
+          0.40966796875,
+          0.3426513671875,
+          0.2861328125,
+          0.418701171875,
+          0.375732421875
+        ],
+        "ids_and_slots_exact": true,
+        "weights_exact_on_fleet_logits": true
+      },
+      "limits": {
+        "direct": {
+          "rel_l2": 0.005,
+          "row_peak": 0.01
+        },
+        "propagated": {
+          "rel_l2": 0.0125,
+          "row_peak": 0.025
+        }
+      },
+      "metrics": {
+        "shared_gate": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 1.8542625184636563e-05,
+          "max_row_peak_fraction": 0.000369822490029037
+        },
+        "shared_up": {
+          "max_abs": 0.000244140625,
+          "relative_l2": 1.0468072105140891e-05,
+          "max_row_peak_fraction": 0.0003955696302000433
+        },
+        "shared_activation": {
+          "max_abs": 6.103515625e-05,
+          "relative_l2": 1.0051196113636252e-05,
+          "max_row_peak_fraction": 0.00016983695968519896
+        },
+        "shared": {
+          "max_abs": 0.0001220703125,
+          "relative_l2": 2.2787327907280996e-05,
+          "max_row_peak_fraction": 0.001308900536969304
+        },
+        "gate_logits": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "top6_probability": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "expert_w13": {
+          "max_abs": 0.0078125,
+          "relative_l2": 4.2055231460835785e-05,
+          "max_row_peak_fraction": 0.0036496350076049566
+        },
+        "expert_activation": {
+          "max_abs": 0.0078125,
+          "relative_l2": 1.5546667782473378e-05,
+          "max_row_peak_fraction": 0.002673796843737364
+        },
+        "expert_w2_same_input": {
+          "max_abs": 0.001953125,
+          "relative_l2": 3.305420705146389e-06,
+          "max_row_peak_fraction": 0.0023923444095999002
+        },
+        "expert_w2": {
+          "max_abs": 0.00390625,
+          "relative_l2": 2.3651788069400936e-05,
+          "max_row_peak_fraction": 0.00561797758564353
+        },
+        "routed": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 3.7572851852019085e-06,
+          "max_row_peak_fraction": 0.002747252816334367
+        },
+        "merged": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 4.147792424191721e-06,
+          "max_row_peak_fraction": 0.002577319508418441
+        },
+        "decoder_output": {
+          "max_abs": 0.0009765625,
+          "relative_l2": 5.784540462627774e-06,
+          "max_row_peak_fraction": 0.0004734848625957966
+        }
+      },
+      "hashes": {
+        "shared_gate": {
+          "fleet": "06dd0c9d679f11f6b7ba3afac51090b91f31f22f88591f4ed536fc26ee3e5558",
+          "pytorch": "638cdd38ca740508002ee6264f7a7a693ea2ae98d44328d7b3e872a5f750318d"
+        },
+        "shared_up": {
+          "fleet": "db60261639dbe8f512d6b4d9769e36fe53b5d4a7bbbe05c39d7c2a198da2df17",
+          "pytorch": "9e68ade52a308a417ec9ab9e662e9e14ec2c9b72eb9b397c86ea8248df8ec1c1"
+        },
+        "shared_activation": {
+          "fleet": "992a5933064ce3cbfe59d24073445e9bc0a713e0ef430c04a5d00fce7fc281e0",
+          "pytorch": "194fd8118b3ce2b4881eb4ebc81c0ab39a48ea8b24b17f9b9a7a41497635d42d"
+        },
+        "shared": {
+          "fleet": "6b54121a2897e06a25f8aa6bd65c100b9c2c1b9bd8b17f64ce77292645ee7bb1",
+          "pytorch": "c05b8638fa95a97326adf468b4d48ec7ca3b052f465a737da68f9c5028fcfbbb"
+        },
+        "gate_logits": {
+          "fleet": "5da0f20a7ff87ef2154d51834bb8fedeecad8275a152938114b9756df655df2e",
+          "pytorch": "5da0f20a7ff87ef2154d51834bb8fedeecad8275a152938114b9756df655df2e"
+        },
+        "top6_probability": {
+          "fleet": "91ed58429e8e26d01dec17287c47c88eaf1374b5ff89b7c6e5cd20079312a5cd",
+          "pytorch": "91ed58429e8e26d01dec17287c47c88eaf1374b5ff89b7c6e5cd20079312a5cd"
+        },
+        "expert_w13": {
+          "fleet": "89456e233f74a9431259c02156b2298cb831e3b664f6fc603ccbd3fccfc65c55",
+          "pytorch": "14d62093c9c471e57397b10c18e6c3b40e434e9008f2ddf505f78c0b3a997c0c"
+        },
+        "expert_activation": {
+          "fleet": "1e073dc9d88ad5abb4deaf5f2c6b6ab459b309230b79c59619db205e26ca0a71",
+          "pytorch": "7175909f35e40874f1fa92bad7588eb4b4b7ae726a44256a112bd84e1e7cc4c4"
+        },
+        "expert_w2_same_input": {
+          "fleet": "99baff86952b3a71ca396b479dd100299a67d20525ab9f98ef8be722f88dc7d8",
+          "pytorch": "d6ec7376271ce94db5b881807567a392452ab230ba09312e7c2cd8f06621b98e"
+        },
+        "expert_w2": {
+          "fleet": "99baff86952b3a71ca396b479dd100299a67d20525ab9f98ef8be722f88dc7d8",
+          "pytorch": "43b1405250d13545ca9a7a5f06b195ae109be1d6887b45742c6fbb3b3bfbc0c8"
+        },
+        "routed": {
+          "fleet": "76a06cd81c9c85e1e85d4badc054ae09cace3f674ae36ef82c93d76f0e560636",
+          "pytorch": "3cc042f1e3d870a109944a6f252adfddefe53ce6c98a1784f3e0768ae79bbb7c"
+        },
+        "merged": {
+          "fleet": "f495b7dc8e8ae5d13bd9863b0bbdeb89ec4faaa5b48f8970a6318046e75dff5e",
+          "pytorch": "3415a501a9cb7d790836cf125e8a14ec729be1c518bc9dcc359dc744f9df7719"
+        },
+        "decoder_output": {
+          "fleet": "5e7389299ee3e7264f449b9eb79b0ba517b991751d8cfbae25be9c0199b93b79",
+          "pytorch": "004fce33d8914f6dfbb3f018494f0a9f85a6a83ab9f90b7864141cc1d37b7062"
+        }
+      },
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "120": 121,
+        "118": 193,
+        "172": 1,
+        "170": 440,
+        "171": 256,
+        "173": 512,
+        "185": 32
+      },
+      "device": "AMD Instinct MI300X VF",
+      "arch": "gfx942:sramecc+:xnack-",
+      "torch": "2.12.0+rocm7.14.0",
+      "hip": "7.14.60850",
+      "transformers": "4.57.1"
+    },
+    {
+      "layer": 1,
+      "batch": 32,
+      "w2": "gang",
+      "revision": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+      "token_ids": [
+        3567,
+        48223,
+        254,
+        3977,
+        2557,
+        6899,
+        254,
+        3157,
+        5775,
+        285,
+        10644,
+        254,
+        37879,
+        13,
+        1955,
+        7048,
+        1224,
+        254,
+        5944,
+        11,
+        53112,
+        254,
+        8603,
+        11,
+        285,
+        6208,
+        254,
+        5282,
+        280,
+        254,
+        14491,
+        7524
+      ],
+      "input_sha256": "5d72c1ff7f82dbac9c39f4e4860d17188de72da40d54c53c6ad3e68c95b047ea",
+      "residual_sha256": "f9a40756800d79d19bb84000ef1c375bee97c1dfb3e9d1f6df59cc0453b8b2e8",
+      "ffn_logical_width": 2816,
+      "ffn_packed_width": 2816,
+      "routes": {
+        "reference_cutoff_tie_rows": [
+          26
+        ],
+        "probabilities_by_row": [
+          [
+            0.027099609375,
+            0.037353515625,
+            0.038330078125,
+            0.259765625,
+            0.07080078125,
+            0.0498046875
+          ],
+          [
+            0.267578125,
+            0.0294189453125,
+            0.07763671875,
+            0.025146484375,
+            0.02587890625,
+            0.0247802734375
+          ],
+          [
+            0.1611328125,
+            0.158203125,
+            0.039794921875,
+            0.0303955078125,
+            0.0225830078125,
+            0.0223388671875
+          ],
+          [
+            0.050048828125,
+            0.0908203125,
+            0.07177734375,
+            0.04736328125,
+            0.10595703125,
+            0.10595703125
+          ],
+          [
+            0.0546875,
+            0.12353515625,
+            0.06689453125,
+            0.07861328125,
+            0.056396484375,
+            0.1376953125
+          ],
+          [
+            0.06201171875,
+            0.0255126953125,
+            0.04931640625,
+            0.0238037109375,
+            0.0595703125,
+            0.18359375
+          ],
+          [
+            0.1484375,
+            0.1689453125,
+            0.03759765625,
+            0.029052734375,
+            0.022705078125,
+            0.022705078125
+          ],
+          [
+            0.06787109375,
+            0.0272216796875,
+            0.06884765625,
+            0.038330078125,
+            0.1640625,
+            0.11669921875
+          ],
+          [
+            0.0869140625,
+            0.028564453125,
+            0.1728515625,
+            0.034912109375,
+            0.0308837890625,
+            0.126953125
+          ],
+          [
+            0.034912109375,
+            0.026123046875,
+            0.140625,
+            0.0284423828125,
+            0.154296875,
+            0.023681640625
+          ],
+          [
+            0.030517578125,
+            0.05859375,
+            0.0274658203125,
+            0.033935546875,
+            0.08740234375,
+            0.1513671875
+          ],
+          [
+            0.0245361328125,
+            0.1484375,
+            0.0279541015625,
+            0.12890625,
+            0.0400390625,
+            0.026611328125
+          ],
+          [
+            0.043212890625,
+            0.049072265625,
+            0.037353515625,
+            0.044921875,
+            0.1318359375,
+            0.09521484375
+          ],
+          [
+            0.09375,
+            0.0615234375,
+            0.1787109375,
+            0.0400390625,
+            0.03857421875,
+            0.06103515625
+          ],
+          [
+            0.0264892578125,
+            0.07470703125,
+            0.0732421875,
+            0.138671875,
+            0.026123046875,
+            0.051513671875
+          ],
+          [
+            0.036865234375,
+            0.0234375,
+            0.08642578125,
+            0.037353515625,
+            0.042724609375,
+            0.1796875
+          ],
+          [
+            0.033447265625,
+            0.12158203125,
+            0.0294189453125,
+            0.0291748046875,
+            0.06689453125,
+            0.04052734375
+          ],
+          [
+            0.15234375,
+            0.1279296875,
+            0.028076171875,
+            0.033203125,
+            0.0245361328125,
+            0.024169921875
+          ],
+          [
+            0.11376953125,
+            0.0169677734375,
+            0.03466796875,
+            0.1611328125,
+            0.06591796875,
+            0.11767578125
+          ],
+          [
+            0.93359375,
+            0.005859375,
+            0.004730224609375,
+            0.002838134765625,
+            0.005706787109375,
+            0.0108642578125
+          ],
+          [
+            0.037353515625,
+            0.04736328125,
+            0.1083984375,
+            0.12255859375,
+            0.06787109375,
+            0.025146484375
+          ],
+          [
+            0.1484375,
+            0.027099609375,
+            0.045166015625,
+            0.03466796875,
+            0.0277099609375,
+            0.0264892578125
+          ],
+          [
+            0.045654296875,
+            0.05859375,
+            0.0537109375,
+            0.056396484375,
+            0.10791015625,
+            0.10107421875
+          ],
+          [
+            0.0299072265625,
+            0.11669921875,
+            0.1298828125,
+            0.0390625,
+            0.0537109375,
+            0.072265625
+          ],
+          [
+            0.022216796875,
+            0.07958984375,
+            0.032958984375,
+            0.1259765625,
+            0.11328125,
+            0.022705078125
+          ],
+          [
+            0.0272216796875,
+            0.04736328125,
+            0.08203125,
+            0.052734375,
+            0.05615234375,
+            0.1318359375
+          ],
+          [
+            0.040283203125,
+            0.18359375,
+            0.0262451171875,
+            0.033447265625,
+            0.0263671875,
+            0.0303955078125
+          ],
+          [
+            0.091796875,
+            0.0712890625,
+            0.07958984375,
+            0.06005859375,
+            0.0478515625,
+            0.05908203125
+          ],
+          [
+            0.0771484375,
+            0.08642578125,
+            0.0238037109375,
+            0.022216796875,
+            0.09619140625,
+            0.036865234375
+          ],
+          [
+            0.13671875,
+            0.0289306640625,
+            0.028564453125,
+            0.029541015625,
+            0.031494140625,
+            0.0308837890625
+          ],
+          [
+            0.09765625,
+            0.034912109375,
+            0.033203125,
+            0.021484375,
+            0.0634765625,
+            0.16796875
+          ],
+          [
+            0.0927734375,
+            0.050048828125,
+            0.052734375,
+            0.041748046875,
+            0.095703125,
+            0.042724609375
+          ]
+        ],
+        "experts_by_row": [
+          [
+            8,
+            9,
+            10,
+            15,
+            20,
+            42
+          ],
+          [
+            10,
+            20,
+            26,
+            33,
+            37,
+            63
+          ],
+          [
+            12,
+            14,
+            40,
+            49,
+            53,
+            57
+          ],
+          [
+            1,
+            23,
+            35,
+            37,
+            59,
+            63
+          ],
+          [
+            3,
+            35,
+            58,
+            59,
+            60,
+            62
+          ],
+          [
+            4,
+            11,
+            29,
+            40,
+            41,
+            50
+          ],
+          [
+            12,
+            14,
+            40,
+            49,
+            53,
+            57
+          ],
+          [
+            23,
+            37,
+            50,
+            55,
+            59,
+            63
+          ],
+          [
+            19,
+            23,
+            25,
+            32,
+            50,
+            55
+          ],
+          [
+            14,
+            16,
+            28,
+            32,
+            45,
+            46
+          ],
+          [
+            18,
+            29,
+            38,
+            39,
+            41,
+            50
+          ],
+          [
+            8,
+            12,
+            13,
+            14,
+            40,
+            49
+          ],
+          [
+            23,
+            26,
+            35,
+            55,
+            59,
+            63
+          ],
+          [
+            2,
+            6,
+            7,
+            46,
+            47,
+            49
+          ],
+          [
+            1,
+            8,
+            42,
+            48,
+            57,
+            61
+          ],
+          [
+            4,
+            18,
+            29,
+            36,
+            39,
+            50
+          ],
+          [
+            1,
+            15,
+            21,
+            39,
+            41,
+            50
+          ],
+          [
+            12,
+            14,
+            27,
+            40,
+            52,
+            57
+          ],
+          [
+            23,
+            35,
+            55,
+            59,
+            60,
+            63
+          ],
+          [
+            14,
+            16,
+            28,
+            46,
+            47,
+            51
+          ],
+          [
+            14,
+            19,
+            50,
+            51,
+            55,
+            60
+          ],
+          [
+            12,
+            13,
+            14,
+            40,
+            49,
+            57
+          ],
+          [
+            23,
+            27,
+            35,
+            55,
+            59,
+            63
+          ],
+          [
+            14,
+            16,
+            28,
+            46,
+            47,
+            51
+          ],
+          [
+            18,
+            28,
+            32,
+            45,
+            51,
+            53
+          ],
+          [
+            11,
+            15,
+            29,
+            38,
+            41,
+            50
+          ],
+          [
+            8,
+            12,
+            13,
+            40,
+            52,
+            54
+          ],
+          [
+            23,
+            27,
+            35,
+            55,
+            59,
+            63
+          ],
+          [
+            9,
+            21,
+            39,
+            53,
+            56,
+            63
+          ],
+          [
+            12,
+            13,
+            22,
+            40,
+            52,
+            54
+          ],
+          [
+            15,
+            19,
+            21,
+            32,
+            56,
+            63
+          ],
+          [
+            35,
+            38,
+            59,
+            60,
+            61,
+            63
+          ]
+        ],
+        "active_experts": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          25,
+          26,
+          27,
+          28,
+          29,
+          32,
+          33,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63
+        ],
+        "top6_weight_sum_by_row": [
+          0.483154296875,
+          0.450439453125,
+          0.4344482421875,
+          0.471923828125,
+          0.517822265625,
+          0.40380859375,
+          0.429443359375,
+          0.4830322265625,
+          0.4810791015625,
+          0.4080810546875,
+          0.3892822265625,
+          0.396484375,
+          0.401611328125,
+          0.4736328125,
+          0.3907470703125,
+          0.406494140625,
+          0.321044921875,
+          0.3902587890625,
+          0.5101318359375,
+          0.963592529296875,
+          0.40869140625,
+          0.3095703125,
+          0.42333984375,
+          0.4415283203125,
+          0.396728515625,
+          0.3973388671875,
+          0.34033203125,
+          0.40966796875,
+          0.3426513671875,
+          0.2861328125,
+          0.418701171875,
+          0.375732421875
+        ],
+        "ids_and_slots_exact": true,
+        "weights_exact_on_fleet_logits": true
+      },
+      "limits": {
+        "direct": {
+          "rel_l2": 0.005,
+          "row_peak": 0.01
+        },
+        "propagated": {
+          "rel_l2": 0.0125,
+          "row_peak": 0.025
+        }
+      },
+      "metrics": {
+        "shared_gate": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 1.8542625184636563e-05,
+          "max_row_peak_fraction": 0.000369822490029037
+        },
+        "shared_up": {
+          "max_abs": 0.000244140625,
+          "relative_l2": 1.0468072105140891e-05,
+          "max_row_peak_fraction": 0.0003955696302000433
+        },
+        "shared_activation": {
+          "max_abs": 6.103515625e-05,
+          "relative_l2": 1.0051196113636252e-05,
+          "max_row_peak_fraction": 0.00016983695968519896
+        },
+        "shared": {
+          "max_abs": 0.0001220703125,
+          "relative_l2": 2.2787327907280996e-05,
+          "max_row_peak_fraction": 0.001308900536969304
+        },
+        "gate_logits": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "top6_probability": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "max_row_peak_fraction": 0.0
+        },
+        "expert_w13": {
+          "max_abs": 0.0078125,
+          "relative_l2": 4.2055231460835785e-05,
+          "max_row_peak_fraction": 0.0036496350076049566
+        },
+        "expert_activation": {
+          "max_abs": 0.0078125,
+          "relative_l2": 1.5546667782473378e-05,
+          "max_row_peak_fraction": 0.002673796843737364
+        },
+        "expert_w2_same_input": {
+          "max_abs": 0.001953125,
+          "relative_l2": 3.1820241019886453e-06,
+          "max_row_peak_fraction": 0.0023923444095999002
+        },
+        "expert_w2": {
+          "max_abs": 0.00390625,
+          "relative_l2": 2.360003963985946e-05,
+          "max_row_peak_fraction": 0.00561797758564353
+        },
+        "routed": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 3.757222430067486e-06,
+          "max_row_peak_fraction": 0.002747252816334367
+        },
+        "merged": {
+          "max_abs": 0.00048828125,
+          "relative_l2": 4.14773558077286e-06,
+          "max_row_peak_fraction": 0.002577319508418441
+        },
+        "decoder_output": {
+          "max_abs": 0.0009765625,
+          "relative_l2": 5.784540462627774e-06,
+          "max_row_peak_fraction": 0.0004734848625957966
+        }
+      },
+      "hashes": {
+        "shared_gate": {
+          "fleet": "06dd0c9d679f11f6b7ba3afac51090b91f31f22f88591f4ed536fc26ee3e5558",
+          "pytorch": "638cdd38ca740508002ee6264f7a7a693ea2ae98d44328d7b3e872a5f750318d"
+        },
+        "shared_up": {
+          "fleet": "db60261639dbe8f512d6b4d9769e36fe53b5d4a7bbbe05c39d7c2a198da2df17",
+          "pytorch": "9e68ade52a308a417ec9ab9e662e9e14ec2c9b72eb9b397c86ea8248df8ec1c1"
+        },
+        "shared_activation": {
+          "fleet": "992a5933064ce3cbfe59d24073445e9bc0a713e0ef430c04a5d00fce7fc281e0",
+          "pytorch": "194fd8118b3ce2b4881eb4ebc81c0ab39a48ea8b24b17f9b9a7a41497635d42d"
+        },
+        "shared": {
+          "fleet": "6b54121a2897e06a25f8aa6bd65c100b9c2c1b9bd8b17f64ce77292645ee7bb1",
+          "pytorch": "c05b8638fa95a97326adf468b4d48ec7ca3b052f465a737da68f9c5028fcfbbb"
+        },
+        "gate_logits": {
+          "fleet": "5da0f20a7ff87ef2154d51834bb8fedeecad8275a152938114b9756df655df2e",
+          "pytorch": "5da0f20a7ff87ef2154d51834bb8fedeecad8275a152938114b9756df655df2e"
+        },
+        "top6_probability": {
+          "fleet": "91ed58429e8e26d01dec17287c47c88eaf1374b5ff89b7c6e5cd20079312a5cd",
+          "pytorch": "91ed58429e8e26d01dec17287c47c88eaf1374b5ff89b7c6e5cd20079312a5cd"
+        },
+        "expert_w13": {
+          "fleet": "89456e233f74a9431259c02156b2298cb831e3b664f6fc603ccbd3fccfc65c55",
+          "pytorch": "14d62093c9c471e57397b10c18e6c3b40e434e9008f2ddf505f78c0b3a997c0c"
+        },
+        "expert_activation": {
+          "fleet": "1e073dc9d88ad5abb4deaf5f2c6b6ab459b309230b79c59619db205e26ca0a71",
+          "pytorch": "7175909f35e40874f1fa92bad7588eb4b4b7ae726a44256a112bd84e1e7cc4c4"
+        },
+        "expert_w2_same_input": {
+          "fleet": "16bf668bd450ad6f6eb663e7b1fe54d123badb0559d38e92426562dd36007bec",
+          "pytorch": "d6ec7376271ce94db5b881807567a392452ab230ba09312e7c2cd8f06621b98e"
+        },
+        "expert_w2": {
+          "fleet": "16bf668bd450ad6f6eb663e7b1fe54d123badb0559d38e92426562dd36007bec",
+          "pytorch": "43b1405250d13545ca9a7a5f06b195ae109be1d6887b45742c6fbb3b3bfbc0c8"
+        },
+        "routed": {
+          "fleet": "7cb72012a04bbd665dda1020bfca7b5826c261e4f98f79b54b4ad8e965d67e37",
+          "pytorch": "3cc042f1e3d870a109944a6f252adfddefe53ce6c98a1784f3e0768ae79bbb7c"
+        },
+        "merged": {
+          "fleet": "08016d0dbd181e246b3fe674bf85014d46961b4074edb5f5cbc67e3c0eeecdc2",
+          "pytorch": "3415a501a9cb7d790836cf125e8a14ec729be1c518bc9dcc359dc744f9df7719"
+        },
+        "decoder_output": {
+          "fleet": "5e7389299ee3e7264f449b9eb79b0ba517b991751d8cfbae25be9c0199b93b79",
+          "pytorch": "004fce33d8914f6dfbb3f018494f0a9f85a6a83ab9f90b7864141cc1d37b7062"
+        }
+      },
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "120": 121,
+        "118": 193,
+        "172": 1,
+        "170": 440,
+        "175": 8,
+        "173": 512,
+        "185": 32
+      },
+      "device": "AMD Instinct MI300X VF",
+      "arch": "gfx942:sramecc+:xnack-",
+      "torch": "2.12.0+rocm7.14.0",
+      "hip": "7.14.60850",
+      "transformers": "4.57.1"
+    }
+  ],
+  "w2_policy_comparison": {
+    "1": {
+      "shared": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0,
+        "bitwise_equal": true,
+        "different_elements": 0,
+        "elements": 2048
+      },
+      "expert_w2": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0,
+        "bitwise_equal": true,
+        "different_elements": 0,
+        "elements": 12288
+      },
+      "routed": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0,
+        "bitwise_equal": true,
+        "different_elements": 0,
+        "elements": 2048
+      },
+      "merged": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0,
+        "bitwise_equal": true,
+        "different_elements": 0,
+        "elements": 2048
+      },
+      "decoder_output": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0,
+        "bitwise_equal": true,
+        "different_elements": 0,
+        "elements": 2048
+      }
+    },
+    "8": {
+      "shared": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0,
+        "bitwise_equal": true,
+        "different_elements": 0,
+        "elements": 16384
+      },
+      "expert_w2": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0,
+        "bitwise_equal": true,
+        "different_elements": 0,
+        "elements": 98304
+      },
+      "routed": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0,
+        "bitwise_equal": true,
+        "different_elements": 0,
+        "elements": 16384
+      },
+      "merged": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0,
+        "bitwise_equal": true,
+        "different_elements": 0,
+        "elements": 16384
+      },
+      "decoder_output": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0,
+        "bitwise_equal": true,
+        "different_elements": 0,
+        "elements": 16384
+      }
+    },
+    "32": {
+      "shared": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0,
+        "bitwise_equal": true,
+        "different_elements": 0,
+        "elements": 65536
+      },
+      "expert_w2": {
+        "max_abs": 0.0009765625,
+        "relative_l2": 1.8505461412132718e-06,
+        "max_row_peak_fraction": 0.0017123287543654442,
+        "bitwise_equal": false,
+        "different_elements": 49,
+        "elements": 393216
+      },
+      "routed": {
+        "max_abs": 1.52587890625e-05,
+        "relative_l2": 2.1697712071500064e-08,
+        "max_row_peak_fraction": 8.585165051044896e-05,
+        "bitwise_equal": false,
+        "different_elements": 1,
+        "elements": 65536
+      },
+      "merged": {
+        "max_abs": 1.52587890625e-05,
+        "relative_l2": 2.1688491003146737e-08,
+        "max_row_peak_fraction": 8.054123463807628e-05,
+        "bitwise_equal": false,
+        "different_elements": 1,
+        "elements": 65536
+      },
+      "decoder_output": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0,
+        "max_row_peak_fraction": 0.0,
+        "bitwise_equal": true,
+        "different_elements": 0,
+        "elements": 65536
+      }
+    }
+  }
+}
