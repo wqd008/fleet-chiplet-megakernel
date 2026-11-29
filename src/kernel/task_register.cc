@@ -3781,6 +3781,49 @@ int TaskRegister::register_moe_linear_mi300_task(
   }
 }
 
+// DiT tasks use FP32 tensors and fixed-shape tiles supplied by the DiT graph builder.
+int TaskRegister::register_dit_task(std::string const &name,
+                                    threadblock::Graph const &bg,
+                                    std::vector<int> const &params) {
+  // Each entry gives the input count and the number of integer template
+  // parameters.
+  static std::map<std::string, std::pair<int, int>> const signatures = {
+      {"dit_patch", {1, 0}},
+      {"dit_time", {1, 0}},
+      {"dit_condition", {3, 0}},
+      {"dit_linear", {3, 3}},
+      {"dit_silu", {1, 0}},
+      {"dit_add_pos", {2, 0}},
+      {"dit_norm", {2, 1}},
+      {"dit_gate", {3, 1}},
+      {"dit_attn", {1, 0}},
+      {"dit_gelu", {1, 0}},
+      {"dit_unpatch", {1, 0}}};
+  auto sig = signatures.at(name);
+  assert(bg.operators.size() == size_t(sig.first + 1) &&
+         params.size() == size_t(sig.second));
+  std::string call = "kernel::" + name;
+  if (!params.empty()) {
+    call += "<";
+    for (size_t i = 0; i < params.size(); ++i) {
+      call += (i ? "," : "") + std::to_string(params[i]);
+    }
+    call += ">";
+  }
+  call += "(";
+  for (int i = 0; i < sig.first; ++i) {
+    call += "task_desc->input_ptrs[" + std::to_string(i) + "],";
+  }
+  call += "task_desc->output_ptrs[0]";
+  if (name == "dit_patch" || name == "dit_unpatch" || name == "dit_attn") {
+    call += ",task_desc->task_metadata.merge_task_offset";
+  }
+  if (name == "dit_attn") {
+    call += ",task_desc->task_metadata.kv_idx";
+  }
+  return register_task_variant(TASK_DIT_MI300, call + ");");
+}
+
 int TaskRegister::register_residual_add_mi300_task(threadblock::Graph const &bgraph) {
   assert(bgraph.operators.size() == 3);
   int width = 0;

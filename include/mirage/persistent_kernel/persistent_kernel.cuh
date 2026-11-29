@@ -2039,6 +2039,13 @@ extern "C" void init_persistent_kernel(std::vector<void *> meta_tensors,
   std::vector<EventDesc> all_events;
   std::vector<TaskId> first_tasks;
   _init_persistent_kernel(all_fulltasks, all_events, first_tasks, npes, mype);
+#if (defined(__HIP_PLATFORM_AMD__) || defined(MIRAGE_AMD_MI300)) && !defined(MPK_ENABLE_GANG_TASKS)
+  // Ordinary AMD dispatch pre-enqueues the entire graph round-robin. A worker
+  // may still be waiting on its first dependency when the final task is queued.
+  size_t pending = (all_fulltasks.size() + num_workers - 1) / num_workers + 2;
+  if (pending > global_runtime_config.per_worker_queue_len)
+    global_runtime_config.per_worker_queue_len = pending;
+#endif
   std::vector<TaskDesc> all_tasks;
   for (auto const &ft : all_fulltasks) {
     TaskDesc task_desc(ft);

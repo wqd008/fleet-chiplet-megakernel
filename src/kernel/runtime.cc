@@ -456,6 +456,10 @@ void register_mugraph(
             task.task_metadata.kv_idx = bid.z;
             task.task_metadata.merge_task_offset = bid.y;
           }
+          if (task_type == TASK_DIT_MI300) {
+            task.task_metadata.merge_task_offset = bid.y; // patch or query index
+            task.task_metadata.kv_idx = bid.z;           // attention head
+          }
           // CK FMHA: grid_dim=(max_requests, num_kv_heads, num_kv_chunks)
           // bid.x = request_id (set above), bid.y = kv_head_idx, bid.z = kv_chunk_idx
           if (task_type == TASK_PAGED_ATTENTION_CK_FMHA_SPLIT_KV_MI300) {
@@ -1506,6 +1510,7 @@ TaskGraphResult print_task_graph(
       "TASK_MOE_TOPK_SOFTMAX_MI300";
   task_type_to_name[TASK_MOE_W13_LINEAR_MI300] = "TASK_MOE_W13_LINEAR_MI300";
   task_type_to_name[TASK_MOE_W2_LINEAR_MI300] = "TASK_MOE_W2_LINEAR_MI300";
+  task_type_to_name[TASK_DIT_MI300] = "TASK_DIT_MI300";
   task_type_to_name[TASK_RESIDUAL_ADD_MI300] = "TASK_RESIDUAL_ADD_MI300";
   task_type_to_name[TASK_MOE_MUL_SUM_ADD_MI300] = "TASK_MOE_MUL_SUM_ADD_MI300";
   task_type_to_name[TASK_SPLITK_LINEAR_SWAPAB_HOPPER] =
