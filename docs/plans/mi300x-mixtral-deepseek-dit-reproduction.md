@@ -6,7 +6,9 @@
 
 Mixtral 完整 decoder 的 batch 1 性能基线也已完成。W13 和 W2 可独立选择 gang，五种配置在两条提示各 32 步的完整 logits 逐位一致。仅开 W13 最快，prefill 71.91 ms，decode 76.98 ms/token，端到端 13.00 个新 token/s。第 8 步用 7 行静态图时每层实际调度 3–8 名专家，专门化为 1 行后每层才恰好 2 名。报告保留了两种图的物理 XCD 时间线、与 Transformers 的偏差，以及完整重跑命令。[性能报告与原始测量](../results/2026-11-29-MI300X-Mixtral-gang-profiling/README.md)
 
-DeepSeekMoE-16B-base 已接入第 0 层稠密 FFN 和第 1 层共享/路由 MoE 的单层图。batch 1、8、32 均保留真实输入和官方 PyTorch 对照，路由专家核对了普通、gang 两种 W2。下一里程碑是将 attention、KV cache 和这些 FFN 接成完整 28 层 decoder，再用固定前缀 logits 与多步生成验收。[DeepSeek 前两层实测及复跑命令](../results/2026-11-29-MI300X-DeepSeekMoE-FFN/README.md)
+DeepSeekMoE-16B-base 已接入第 0 层稠密 FFN 和第 1 层共享/路由 MoE 的单层图。batch 1、8、32 均保留真实输入和官方 PyTorch 对照，路由专家核对了普通、gang 两种 W2。该单层结果为完整 decoder 的逐层验证提供了参照。[DeepSeek 前两层实测及复跑命令](../results/2026-11-29-MI300X-DeepSeekMoE-FFN/README.md)
+
+DeepSeekMoE 完整 28 层 decoder 已在 MI300X 上执行两条 prompt 各 8 步的生成。普通和 gang W2 的固定前缀 logits 逐位一致，均通过 16/16 步全词表门限。质数提示 greedy 全匹配，法国首都提示第 6 步在参考并列的两个候选中分叉。该模型尚待 prefill、decode 性能和分支 XCD 时间线对照。[完整 decoder 实测与分叉诊断](../results/2026-11-29-MI300X-DeepSeekMoE-decoder/README.md)
 
 ## 第一个可交付结果：Mixtral 真实单层
 

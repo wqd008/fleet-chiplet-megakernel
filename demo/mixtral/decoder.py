@@ -8,37 +8,19 @@ from transformers import MixtralConfig
 from transformers.models.mixtral.modeling_mixtral import MixtralRotaryEmbedding
 
 import mirage as mi
+from mirage.mpk.single_request import SingleRequestDecoder
 
 
-class FleetMixtral:
+class FleetMixtral(SingleRequestDecoder):
     def __init__(self, checkpoint, capacity, page_size, chunk_size, gang_w2, trace=None, *, gang_w13=False):
-        self.trace = trace
         self.config = cfg = MixtralConfig.from_pretrained(checkpoint, local_files_only=True)
         if cfg.model_type != "mixtral" or cfg.hidden_act != "silu":
             raise ValueError("expected a Mixtral checkpoint with SiLU experts")
         if capacity > cfg.max_position_embeddings or (cfg.sliding_window and capacity > cfg.sliding_window):
             raise ValueError("requested sequence exceeds the supported full-attention window")
-        self.capacity, self.page_size = capacity, page_size
-        pages = (capacity + page_size - 1) // page_size
-        self.chunk_size = chunk_size
+        super().__init__(capacity, page_size, chunk_size, trace)
+        pages, meta, mpk = self.num_pages, self.meta, self.mpk
         device = torch.device("cuda")
-        def ints(*shape):
-            return torch.zeros(shape, dtype=torch.int32, device=device)
-        def longs(*shape):
-            return torch.zeros(shape, dtype=torch.int64, device=device)
-        self.meta = meta = dict(step=ints(1), tokens=longs(1, capacity), input_tokens=longs(chunk_size, 1),
-                                output_tokens=longs(chunk_size, 1), num_new_tokens=ints(1), prompt_lengths=ints(1),
-                                qo_indptr_buffer=torch.tensor([0, 1], dtype=torch.int32, device=device),
-                                paged_kv_indptr_buffer=ints(2),
-                                paged_kv_indices_buffer=torch.arange(pages, dtype=torch.int32, device=device),
-                                paged_kv_last_page_len_buffer=ints(1))
-        workers, schedulers = mi.get_configurations_from_gpu(0)
-        self.mpk = mpk = mi.PersistentKernel(
-            mode="online_notoken", world_size=1, mpi_rank=0, num_workers=workers,
-            num_local_schedulers=schedulers, num_remote_schedulers=0, max_seq_length=capacity,
-            max_num_batched_requests=1, max_num_batched_tokens=chunk_size, max_num_pages=pages,
-            page_size=page_size, meta_tensors=meta, profiler_tensor=None, trace_name="",
-            spec_decode_config=None, use_cutlass_kernel=False, round_bf16_intermediates=True)
         # The compiled runtime holds raw pointers. Keep every attached tensor alive.
         self.storage = []
         def attach(tensor, name):
@@ -141,37 +123,3 @@ class FleetMixtral:
             mpk.argmax_reduce_layer((best, indices), attach(meta["output_tokens"], "next_id"), one, block)
         print(f"Compiling {cfg.num_hidden_layers} decoder layers", flush=True)
         mpk.compile()
-
-    def generate(self, prompt, steps, eos, *, collect_logits=True, observer=None):
-        if not prompt or steps < 1 or len(prompt) + steps > self.capacity:
-            raise ValueError("invalid prompt or generation length for this graph")
-        generated, trace = [], []
-        position = 0
-        prompt_ids = torch.tensor(prompt, dtype=torch.int64, device="cuda")
-        while len(generated) < steps:
-            if position < len(prompt):
-                count = min(self.chunk_size, len(prompt) - position)
-                self.meta["input_tokens"][:count, 0].copy_(prompt_ids[position:position + count])
-            else:
-                count = 1
-                self.meta["input_tokens"][0, 0] = generated[-1]
-            position += count
-            page, offset = divmod(position - 1, self.page_size)
-            self.meta["qo_indptr_buffer"][1] = count
-            self.meta["paged_kv_indptr_buffer"][1] = page + 1
-            self.meta["paged_kv_last_page_len_buffer"].fill_(offset + 1)
-            if observer is not None:
-                observer.before(position, count)
-            self.mpk()
-            if observer is not None:
-                observer.after(position, count)
-            if self.trace is not None:
-                self.trace.capture(count, self.logits)
-            if position >= len(prompt):
-                token = self.meta["output_tokens"][count - 1, 0].item()
-                generated.append(token)
-                if collect_logits:
-                    trace.append(self.logits[count - 1].cpu())
-                if token == eos:
-                    break
-        return generated, torch.stack(trace) if collect_logits else None

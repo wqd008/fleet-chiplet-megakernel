@@ -7,14 +7,18 @@ BLOCK = (256, 1, 1)
 
 
 def pack_dense(mlp):
+    return pack_dense_weights(
+        mlp.gate_proj.weight, mlp.up_proj.weight, mlp.down_proj.weight
+    )
+
+
+def pack_dense_weights(gate, up, down):
     # Dense layer 0 has K=10944. Complete the last CK reduction tile with zeros.
     # Pad each gate/up half separately so their corresponding channels still pair.
-    width = mlp.down_proj.weight.shape[1]
+    width = down.shape[1]
     pad = -width % 256
-    gu = torch.cat(
-        [F.pad(w.weight, (0, 0, 0, pad)) for w in (mlp.gate_proj, mlp.up_proj)]
-    )
-    return gu, F.pad(mlp.down_proj.weight, (0, pad))
+    gu = torch.cat([F.pad(w, (0, 0, 0, pad)) for w in (gate, up)])
+    return gu, F.pad(down, (0, pad))
 
 
 def pack_experts(experts):
