@@ -17,6 +17,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True, type=Path)
     parser.add_argument("--backend", choices=["ordinary", "gang", "transformers"], default="ordinary")
+    parser.add_argument("--gang-w13", action="store_true", help="use gang W13 independently of W2")
+    parser.add_argument("--no-gang-support", action="store_true", help="compile an ordinary-only worker")
     parser.add_argument("--prompt", action="append", help="Plain text, repeatable")
     parser.add_argument("--max-new-tokens", type=int, default=8)
     parser.add_argument("--prefill-chunk", type=int, default=8, help="maximum prompt tokens per Fleet launch")
@@ -25,6 +27,9 @@ def main():
     args = parser.parse_args()
     if args.max_new_tokens < 1 or args.page_size < 1 or args.prefill_chunk < 1:
         parser.error("generation length and page size must be positive")
+    if (args.no_gang_support and (args.gang_w13 or args.backend == "gang")) or (
+            args.backend == "transformers" and (args.no_gang_support or args.gang_w13)):
+        parser.error("incompatible Fleet gang options for the selected backend")
     prompt_texts = args.prompt or DEFAULT_PROMPTS
     tokenizer = AutoTokenizer.from_pretrained(args.checkpoint, local_files_only=True)
     prompts = [tokenizer.encode(text, add_special_tokens=True) for text in prompt_texts]
@@ -33,11 +38,11 @@ def main():
             args.checkpoint, dtype=torch.bfloat16, device_map={"": "cuda"},
             attn_implementation="eager", local_files_only=True).eval()
     else:
-        os.environ["USE_GANG"] = "1"
+        os.environ["USE_GANG"] = "0" if args.no_gang_support else "1"
         from decoder import FleetMixtral
         model = FleetMixtral(args.checkpoint, max(map(len, prompts)) + args.max_new_tokens,
                              args.page_size, min(args.prefill_chunk, max(map(len, prompts))),
-                             gang_w2=args.backend == "gang")
+                             gang_w2=args.backend == "gang", gang_w13=args.gang_w13)
 
     rows, traces = [], {}
     for idx, (text, ids) in enumerate(zip(prompt_texts, prompts)):
@@ -65,7 +70,7 @@ def main():
                   torch=str(torch.__version__), hip=torch.version.hip, transformers=transformers_version,
                   device=props.name, arch=props.gcnArchName)
     if args.backend != "transformers":
-        record.update(page_size=args.page_size, prefill_chunk=model.chunk_size, w13="ordinary", allocated_bytes=torch.cuda.max_memory_allocated())
+        record.update(page_size=args.page_size, prefill_chunk=model.chunk_size, w13="gang" if args.gang_w13 else "ordinary", gang_support=not args.no_gang_support, allocated_bytes=torch.cuda.max_memory_allocated())
     (args.output / "generation.json").write_text(json.dumps(record, indent=2) + "\n")
 
 

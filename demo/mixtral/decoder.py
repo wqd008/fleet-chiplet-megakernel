@@ -11,7 +11,7 @@ import mirage as mi
 
 
 class FleetMixtral:
-    def __init__(self, checkpoint, capacity, page_size, chunk_size, gang_w2, trace=None):
+    def __init__(self, checkpoint, capacity, page_size, chunk_size, gang_w2, trace=None, *, gang_w13=False):
         self.trace = trace
         self.config = cfg = MixtralConfig.from_pretrained(checkpoint, local_files_only=True)
         if cfg.model_type != "mixtral" or cfg.hidden_act != "silu":
@@ -115,8 +115,11 @@ class FleetMixtral:
                     w13[e, :intermediate].copy_(read(path + "w1.weight"))
                     w13[e, intermediate:].copy_(read(path + "w3.weight"))
                     w2[e].copy_(read(path + "w2.weight"))
-                mpk.moe_w13_linear_layer(ffn_norm, attach(w13, f"w13_{i}"), route, active, up,
-                                         (min(10, experts), 2 * intermediate // 64, 1), block)
+                w13_args = (ffn_norm, attach(w13, f"w13_{i}"), route, active, up)
+                if gang_w13:
+                    mpk.gang_moe_w13_linear_layer(*w13_args)
+                else:
+                    mpk.moe_w13_linear_layer(*w13_args, (min(10, experts), 2 * intermediate // 64, 1), block)
                 mpk.moe_silu_mul_layer(up, act, (chunk_size, k, 1), block)
                 args = (act, attach(w2, f"w2_{i}"), route, active, down)
                 if gang_w2:
@@ -139,7 +142,7 @@ class FleetMixtral:
         print(f"Compiling {cfg.num_hidden_layers} decoder layers", flush=True)
         mpk.compile()
 
-    def generate(self, prompt, steps, eos):
+    def generate(self, prompt, steps, eos, *, collect_logits=True, observer=None):
         if not prompt or steps < 1 or len(prompt) + steps > self.capacity:
             raise ValueError("invalid prompt or generation length for this graph")
         generated, trace = [], []
@@ -157,13 +160,18 @@ class FleetMixtral:
             self.meta["qo_indptr_buffer"][1] = count
             self.meta["paged_kv_indptr_buffer"][1] = page + 1
             self.meta["paged_kv_last_page_len_buffer"].fill_(offset + 1)
+            if observer is not None:
+                observer.before(position, count)
             self.mpk()
+            if observer is not None:
+                observer.after(position, count)
             if self.trace is not None:
                 self.trace.capture(count, self.logits)
             if position >= len(prompt):
                 token = self.meta["output_tokens"][count - 1, 0].item()
                 generated.append(token)
-                trace.append(self.logits[count - 1].cpu())
+                if collect_logits:
+                    trace.append(self.logits[count - 1].cpu())
                 if token == eos:
                     break
-        return generated, torch.stack(trace)
+        return generated, torch.stack(trace) if collect_logits else None

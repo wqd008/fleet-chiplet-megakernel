@@ -4,6 +4,8 @@
 
 2026-11-29 的后续验证已将 Mixtral 的 32 层 decoder 接入 Fleet。两条 prompt 的普通和 gang W2 生成 ID 均匹配，每种 W2 有 15/16 步通过预设全词表 logits 门限。[完整 decoder 实测与剩余差异](../results/2026-11-29-MI300X-Mixtral-decoder.md)
 
+Mixtral 完整 decoder 的 batch 1 性能基线也已完成。W13 和 W2 可独立选择 gang，五种配置在两条提示各 32 步的完整 logits 逐位一致。仅开 W13 最快，prefill 71.91 ms，decode 76.98 ms/token，端到端 13.00 个新 token/s。第 8 步用 7 行静态图时每层实际调度 3–8 名专家，专门化为 1 行后每层才恰好 2 名。报告保留了两种图的物理 XCD 时间线、与 Transformers 的偏差，以及完整重跑命令。[性能报告与原始测量](../results/2026-11-29-MI300X-Mixtral-gang-profiling/README.md)
+
 ## 第一个可交付结果：Mixtral 真实单层
 
 2026-11-29 已完成这个里程碑。第 0 层的普通和 gang W2 在 batch 1、8、32 均已通过真机对照。下列步骤保留为原始计划。[Mixtral 单层实测报告](../results/2026-11-29-MI300X-Mixtral-layer0.md)
