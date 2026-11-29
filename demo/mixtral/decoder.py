@@ -11,7 +11,8 @@ import mirage as mi
 
 
 class FleetMixtral:
-    def __init__(self, checkpoint, capacity, page_size, chunk_size, gang_w2):
+    def __init__(self, checkpoint, capacity, page_size, chunk_size, gang_w2, trace=None):
+        self.trace = trace
         self.config = cfg = MixtralConfig.from_pretrained(checkpoint, local_files_only=True)
         if cfg.model_type != "mixtral" or cfg.hidden_act != "silu":
             raise ValueError("expected a Mixtral checkpoint with SiLU experts")
@@ -74,6 +75,9 @@ class FleetMixtral:
         act = buf("activated", (chunk_size, k, intermediate))
         down = buf("down", (chunk_size, k, hidden))
         combined = buf("combined", (chunk_size, hidden))
+        shared = (norm, qkv, attn, residual, norm, gate, weights, route, up, act, down, combined)
+        if trace is not None:
+            x = trace.embedding(mpk, x)
         index = json.loads((checkpoint / "model.safetensors.index.json").read_text())["weight_map"]
         with ExitStack() as stack:
             shards = {name: stack.enter_context(safe_open(checkpoint / name, framework="pt", device="cpu"))
@@ -84,6 +88,8 @@ class FleetMixtral:
                 return attach(read(key).to(device=device, dtype=torch.bfloat16), key.replace(".", "_"))
             mpk.embed_layer(ids, weight("model.embed_tokens.weight"), x, one, (128, 1, 1), input_source=1)
             for i in range(cfg.num_hidden_layers):
+                buffers = shared if trace is None else trace.layer_buffers(mpk, i, shared)
+                norm, qkv, attn, residual, ffn_norm, gate, weights, route, up, act, down, combined = buffers
                 prefix = f"model.layers.{i}."
                 mpk.rmsnorm_layer(x, weight(prefix + "input_layernorm.weight"), norm, (chunk_size, 1, 1), block,
                                   eps=cfg.rms_norm_eps)
@@ -98,10 +104,10 @@ class FleetMixtral:
                                           cos, sin, attn, (1, kv, 1), block)
                 mpk.linear_with_residual_layer(attn, weight(prefix + "self_attn.o_proj.weight"), x,
                                                residual, (hidden // 64, 1, 1), block)
-                mpk.rmsnorm_layer(residual, weight(prefix + "post_attention_layernorm.weight"), norm,
+                mpk.rmsnorm_layer(residual, weight(prefix + "post_attention_layernorm.weight"), ffn_norm,
                                   (chunk_size, 1, 1), block, eps=cfg.rms_norm_eps)
                 moe = prefix + "block_sparse_moe."
-                mpk.moe_gate_linear_layer(norm, weight(moe + "gate.weight"), gate)
+                mpk.moe_gate_linear_layer(ffn_norm, weight(moe + "gate.weight"), gate)
                 mpk.moe_topk_softmax_routing_layer(gate, (weights, route, active), one, block)
                 w13, w2 = empty(experts, 2 * intermediate, hidden), empty(experts, hidden, intermediate)
                 for e in range(experts):
@@ -109,7 +115,7 @@ class FleetMixtral:
                     w13[e, :intermediate].copy_(read(path + "w1.weight"))
                     w13[e, intermediate:].copy_(read(path + "w3.weight"))
                     w2[e].copy_(read(path + "w2.weight"))
-                mpk.moe_w13_linear_layer(norm, attach(w13, f"w13_{i}"), route, active, up,
+                mpk.moe_w13_linear_layer(ffn_norm, attach(w13, f"w13_{i}"), route, active, up,
                                          (min(10, experts), 2 * intermediate // 64, 1), block)
                 mpk.moe_silu_mul_layer(up, act, (chunk_size, k, 1), block)
                 args = (act, attach(w2, f"w2_{i}"), route, active, down)
@@ -119,6 +125,7 @@ class FleetMixtral:
                     mpk.moe_w2_linear_layer(*args, (8, hidden // 64, 1), block)
                 mpk.moe_mul_sum_add_layer(down, weights, residual, combined, (chunk_size, hidden // 256, 1), block)
                 x = combined
+            norm = shared[0]
             mpk.rmsnorm_layer(x, weight("model.norm.weight"), norm, (chunk_size, 1, 1), block, eps=cfg.rms_norm_eps)
             self.logits = empty(chunk_size, vocab)
             scores = attach(self.logits, "vocab_logits")
@@ -151,6 +158,8 @@ class FleetMixtral:
             self.meta["paged_kv_indptr_buffer"][1] = page + 1
             self.meta["paged_kv_last_page_len_buffer"].fill_(offset + 1)
             self.mpk()
+            if self.trace is not None:
+                self.trace.capture(count, self.logits)
             if position >= len(prompt):
                 token = self.meta["output_tokens"][count - 1, 0].item()
                 generated.append(token)

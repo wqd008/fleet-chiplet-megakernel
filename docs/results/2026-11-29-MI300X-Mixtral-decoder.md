@@ -2,6 +2,8 @@
 
 32 层 Fleet decoder 已在 MI300X 上端到端生成。普通和 gang W2 的全词表 logits 逐位相同，两条 prompt 合计 16 个 greedy 决策均与 Transformers 一致。每种 W2 有 15/16 步通过预设 logits 门限。质数 prompt 第 8 步的相对 L2 为 3.206%，超过 3% 上限。[逐步结果](../../experiments/results/mi300x_mixtral_decoder/results.json)
 
+后续逐算子追踪定位了第 0 层 QKV、第 2 层 attention 和一处可修复的专家 SiLU 舍入偏差。修复后，同一步的相对 L2 为 3.1617%，两种 W2 的生成结果仍一致。[第 8 步溯源与复跑](2026-11-29-MI300X-Mixtral-step8-trace.md)
+
 ## 模型与执行范围
 
 单张 MI300X VF（gfx942，304 CU），296 个 worker、8 个 scheduler，ROCm 7.14.1，PyTorch 2.12.0+rocm7.14.0，Transformers 4.57.1。载入 `mistralai/Mixtral-8x7B-v0.1` 的快照 `fc7ac94680e38d7348cfa806e51218e6273104b0`。全部 19 个 safetensors 分片的 SHA-256 已逐一与官方 LFS 对象核对。[权重哈希](../../experiments/results/mi300x_mixtral_decoder/weights.json) · [官方固定快照](https://huggingface.co/mistralai/Mixtral-8x7B-v0.1/tree/fc7ac94680e38d7348cfa806e51218e6273104b0)
