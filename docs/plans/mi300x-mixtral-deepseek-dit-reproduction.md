@@ -14,6 +14,8 @@ DeepSeekMoE 完整 decoder 的五组性能对照已完成。两条提示各生�
 
 DiT-XL/2-256 的 28 层 FP32 去噪前向已在 batch 1、4 与官方 PyTorch 对齐，含非因果 attention 扰动测试、8 步带 CFG 的采样轨迹和八个物理 XCD 的时间线。[DiT 验证结果与复跑入口](../results/2026-11-29-MI300X-DiT-XL-2-256/README.md)
 
+DiT BF16 权重与激活、FP32 累加的 28 层版本也已在 MI300X 实测。batch 1、4 的固定输入前向均通过同精度对照，8 步自由采样仍有条件样本超过 5% 相对 L2 门限。报告附同机 FP32 计时、两种精度的逐步 latent 和逐算子回放。[BF16 性能与采样对照](../results/2026-11-29-MI300X-DiT-BF16/README.md)
+
 ## 两个模型应选哪组 Fleet 性能基线
 
 下表给出同一 MI300X 上两条短提示各生成 32 个新 token 时的 decode 延迟，单位为 ms/token，取七轮中位数。表中的 W13 和 W2 均指路由专家投影。

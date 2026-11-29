@@ -2,6 +2,8 @@
 
 Fleet 将一次完整的 `model(x_t, t, y)` 编成一张持久化任务图，包括输入嵌入、28 个 DiT block、最终调制与投影，以及 unpatchify。用官方 FP32 权重在一张 MI300X VF 上复现，batch 1 和 4 都通过了与官方 PyTorch 的数值对照。这个基线采用普通 worker 分发和 FP32 MFMA，供后续 chiplet 调度实验复用。[Fleet 构图](../../../demo/dit/denoiser.py) · [设备端算子](../../../include/mirage/persistent_kernel/tasks/mi300/dit_mi300.cuh) · [官方模型](https://github.com/facebookresearch/DiT/blob/ed81ce2229091fd4ecc9a223645f95cf379d582b/models.py)
 
+同一张 MI300X 上的 BF16 权重、BF16 激活与 FP32 累加版本另有完整对照，包括 batch 1、4 的前向耗时和 8 步采样误差。[BF16 性能与采样对照](../2026-11-29-MI300X-DiT-BF16/README.md)
+
 ## 实现与移植
 
 - 去噪器输入是 `[B,4,32,32]` 的 latent、逐图 timestep 和 ImageNet 类别 ID。2×2 patch 生成 256 个 token。任务图包含 timestep 正弦嵌入、两层条件 MLP、类别查表、学习到的 AdaLN 参数、LayerNorm（ε=10⁻⁶）、带 bias 的线性层、tanh 近似 GELU 和两条门控残差。位置嵌入和各层参数直接从原 checkpoint 加载。末端按官方顺序重排成 `[B,8,32,32]`，前四通道预测噪声，后四通道供采样器计算方差。

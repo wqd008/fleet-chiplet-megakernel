@@ -1,0 +1,10 @@
+{
+  "torch": "2.12.0+rocm7.14.0",
+  "hip": "7.14.60850",
+  "timm": "0.9.16",
+  "gpu": "AMD Instinct MI300X VF",
+  "cu": 304,
+  "workers": 296,
+  "schedulers": 8,
+  "gang": false
+}

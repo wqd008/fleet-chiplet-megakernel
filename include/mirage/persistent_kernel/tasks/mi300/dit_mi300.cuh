@@ -20,16 +20,27 @@ __device__ __forceinline__ float
   __syncthreads();
   return result;
 }
+// Preserve the BF16 tensor boundaries of eager PyTorch inside a fused task.
+// Use a bitcast through the stored 16-bit representation so clang cannot carry
+// excess precision from a BF16 expression into the next FP32 operation.
+template <typename T>
+__device__ __forceinline__ float stored(float value) {
+  if constexpr (sizeof(T) == 2) {
+    unsigned short bits = __builtin_bit_cast(unsigned short, (__bf16)value);
+    asm("" : "+v"(bits));
+    return __uint_as_float((unsigned)bits << 16);
+  }
+  return value;
+}
 } // namespace dit_detail
 
-// One wave computes a 16x16 output with a 16x16x4 FP32 MFMA. The last
+// One wave computes a 16x16 output with FP32 accumulation. The last
 // projection has 32 columns and uses two waves. Condition vectors use GEMV.
-template <int M, int K, int N>
+template <typename T, int M, int K, int N, int PatchRounding = 0>
 __device__ __forceinline__ void
     dit_linear(void const *ap, void const *bp, void const *biasp, void *op) {
-  auto a = (float const *)ap, w = (float const *)bp,
-       bias = (float const *)biasp;
-  auto out = (float *)op;
+  auto a = (T const *)ap, w = (T const *)bp, bias = (T const *)biasp;
+  auto out = (T *)op;
   constexpr int tile = N < 64 ? N : 64;
   int i = threadIdx.x;
   if constexpr (M == 1) {
@@ -56,63 +67,95 @@ __device__ __forceinline__ void
     for (int row = 0; row < M; row += 16) {
       Acc acc = {0, 0, 0, 0};
       int col = wave * 16 + lane % 16;
-      for (int k = 0; k < K; k += 4) {
-        float x = a[(row + lane % 16) * K + k + lane / 16],
-              y = w[col * K + k + lane / 16];
-        acc = __builtin_amdgcn_mfma_f32_16x16x4f32(x, y, acc, 0, 0, 0);
+      if constexpr (sizeof(T) == 2) {
+        static_assert(K % 16 == 0);
+        using Fragment = short __attribute__((ext_vector_type(4)));
+        for (int k = 0; k < K; k += 16) {
+          int offset = k + 4 * (lane / 16);
+          Fragment x, y;
+          __builtin_memcpy(&x, a + (row + lane % 16) * K + offset, sizeof(x));
+          __builtin_memcpy(&y, w + col * K + offset, sizeof(y));
+          acc = __builtin_amdgcn_mfma_f32_16x16x16bf16_1k(x, y, acc, 0, 0, 0);
+        }
+      } else {
+        for (int k = 0; k < K; k += 4) {
+          float x = a[(row + lane % 16) * K + k + lane / 16],
+                y = w[col * K + k + lane / 16];
+          acc = __builtin_amdgcn_mfma_f32_16x16x4f32(x, y, acc, 0, 0, 0);
+        }
       }
       for (int j = 0; j < 4; ++j) {
-        out[(row + 4 * (lane / 16) + j) * N + col] = acc[j] + bias[col];
+        float dot = acc[j];
+        // The 2x2, four-channel patch projection replaces Conv2d. MIOpen's
+        // BF16 convolution stores its output before PyTorch applies the bias.
+        if constexpr (PatchRounding != 0) {
+          static_assert(K == 16 && sizeof(T) == 2 &&
+                        (PatchRounding == 1 || PatchRounding == 2));
+          if constexpr (PatchRounding == 2) {
+            // The measured B4 MIOpen IGEMM stores the high 16 bits of the dot.
+            dot = __uint_as_float(__float_as_uint(dot) & 0xffff0000U);
+          } else {
+            dot = dit_detail::stored<T>(dot);
+          }
+        }
+        out[(row + 4 * (lane / 16) + j) * N + col] = dot + float(bias[col]);
       }
     }
   }
 }
 
+template <typename T>
 __device__ __forceinline__ void dit_patch(void const *ip, void *op, int p) {
   int i = threadIdx.x;
   if (i < 16) {
-    ((float *)op)[i] =
-        ((float const *)ip)[(i / 4) * 1024 + (p / 16 * 2 + (i % 4) / 2) * 32 +
-                            p % 16 * 2 + i % 2];
+    ((T *)op)[i] =
+        ((T const *)ip)[(i / 4) * 1024 + (p / 16 * 2 + (i % 4) / 2) * 32 +
+                        p % 16 * 2 + i % 2];
   }
 }
+template <typename T>
 __device__ __forceinline__ void dit_unpatch(void const *ip, void *op, int p) {
   int i = threadIdx.x;
   if (i < 32) {
-    ((float *)op)[(i % 8) * 1024 + (p / 16 * 2 + i / 16) * 32 + p % 16 * 2 +
-                  (i / 8) % 2] = ((float const *)ip)[i];
+    ((T *)op)[(i % 8) * 1024 + (p / 16 * 2 + i / 16) * 32 + p % 16 * 2 +
+              (i / 8) % 2] = ((T const *)ip)[i];
   }
 }
+template <typename T>
 __device__ __forceinline__ void dit_time(void const *tp, void *op) {
   int i = threadIdx.x;
   float arg = *(float const *)tp * expf(-logf(10000.f) * (i % 128) / 128.f);
-  ((float *)op)[i] = i < 128 ? cosf(arg) : sinf(arg);
+  ((T *)op)[i] = i < 128 ? cosf(arg) : sinf(arg);
 }
+template <typename T>
 __device__ __forceinline__ void dit_silu(void const *ip, void *op) {
   for (int i = threadIdx.x; i < 1152; i += 256) {
-    float x = ((float const *)ip)[i];
-    ((float *)op)[i] = x / (1 + expf(-x));
+    float x = ((T const *)ip)[i];
+    ((T *)op)[i] = x / (1 + expf(-x));
   }
 }
+template <typename T>
 __device__ __forceinline__ void
     dit_condition(void const *tp, void const *yp, void const *ep, void *op) {
   int label = *(int const *)yp;
   for (int i = threadIdx.x; i < 1152; i += 256) {
-    float c = ((float const *)tp)[i] + ((float const *)ep)[label * 1152 + i];
-    ((float *)op)[i] = c / (1 + expf(-c));
+    float c = dit_detail::stored<T>(float(((T const *)tp)[i]) +
+                                    float(((T const *)ep)[label * 1152 + i]));
+    ((T *)op)[i] = c / (1 + expf(-c));
   }
 }
+template <typename T>
 __device__ __forceinline__ void
     dit_add_pos(void const *ip, void const *pp, void *op) {
   for (int i = threadIdx.x; i < 1152; i += 256) {
-    ((float *)op)[i] = ((float const *)ip)[i] + ((float const *)pp)[i];
+    ((T *)op)[i] = ((T const *)ip)[i] + ((T const *)pp)[i];
   }
 }
-template <int Offset>
+template <typename T, int Offset>
 __device__ __forceinline__ void
     dit_norm(void const *ip, void const *mp, void *op) {
   __shared__ float tmp[256];
-  auto x = (float const *)ip, mod = (float const *)mp + Offset * 1152;
+  auto x = (T const *)ip, mod = (T const *)mp + Offset * 1152;
   float s = 0;
   for (int i = threadIdx.x; i < 1152; i += 256) {
     s += x[i];
@@ -124,30 +167,35 @@ __device__ __forceinline__ void
   }
   float inv = rsqrtf(dit_detail::reduce(s, tmp) / 1152 + 1.e-6f);
   for (int i = threadIdx.x; i < 1152; i += 256) {
-    ((float *)op)[i] = (x[i] - mean) * inv * (1 + mod[1152 + i]) + mod[i];
+    float normalized = dit_detail::stored<T>((float(x[i]) - mean) * inv);
+    float scale = dit_detail::stored<T>(1.0f + float(mod[1152 + i]));
+    ((T *)op)[i] = dit_detail::stored<T>(normalized * scale) + float(mod[i]);
   }
 }
-template <int Offset>
+template <typename T, int Offset>
 __device__ __forceinline__ void
     dit_gate(void const *xp, void const *branch, void const *mp, void *op) {
   for (int i = threadIdx.x; i < 1152; i += 256) {
-    ((float *)op)[i] =
-        ((float const *)xp)[i] +
-        ((float const *)branch)[i] * ((float const *)mp)[Offset * 1152 + i];
+    ((T *)op)[i] =
+        float(((T const *)xp)[i]) +
+        dit_detail::stored<T>(float(((T const *)branch)[i]) *
+                              float(((T const *)mp)[Offset * 1152 + i]));
   }
 }
+template <typename T>
 __device__ __forceinline__ void dit_gelu(void const *ip, void *op) {
   for (int i = threadIdx.x; i < 4608; i += 256) {
-    float x = ((float const *)ip)[i];
-    ((float *)op)[i] =
+    float x = ((T const *)ip)[i];
+    ((T *)op)[i] =
         0.5f * x * (1 + tanhf(0.7978845608f * (x + 0.044715f * x * x * x)));
   }
 }
+template <typename T>
 __device__ __forceinline__ void
     dit_attn(void const *ip, void *op, int group, int head) {
   // The input view contains one image, with full Q,K,V concatenated on each
   // row.
-  auto in = (float const *)ip + head * 72;
+  auto in = (T const *)ip + head * 72;
   __shared__ float tmp[256], prob[256];
   int k = threadIdx.x;
   for (int row = 0; row < 4; ++row) {
@@ -157,16 +205,64 @@ __device__ __forceinline__ void
       s = fmaf(in[q * 3456 + d], in[k * 3456 + 1152 + d], s);
     }
     s *= 0.117851130197758f;
-    float e = expf(s - dit_detail::reduce(s, tmp, true));
-    float total = dit_detail::reduce(e, tmp);
-    prob[k] = e / total;
-    __syncthreads();
-    if (k < 72) {
-      float v = 0;
-      for (int j = 0; j < 256; ++j) {
-        v = fmaf(prob[j], in[j * 3456 + 2304 + k], v);
+    if constexpr (sizeof(T) == 2) {
+      // One wave covers a 64-key FlashAttention tile. Keep its denominator
+      // in FP32, and round the unnormalized probabilities entering P @ V.
+      __shared__ float prefix_max[4], rescale[4];
+      int wave = k / 64, lane = k % 64;
+      float m = s;
+      for (int d = 32; d; d /= 2) {
+        m = fmaxf(m, __shfl_xor(m, d, 64));
       }
-      ((float *)op)[row * 1152 + k] = v;
+      if (lane == 0) {
+        tmp[wave] = m;
+      }
+      __syncthreads();
+      if (k == 0) {
+        float running = tmp[0];
+        for (int tile = 0; tile < 4; ++tile) {
+          float next = fmaxf(running, tmp[tile]);
+          rescale[tile] = expf(running - next);
+          prefix_max[tile] = next;
+          running = next;
+        }
+      }
+      __syncthreads();
+      float e = expf(s - prefix_max[wave]);
+      prob[k] = dit_detail::stored<T>(e);
+      for (int d = 32; d; d /= 2) {
+        e += __shfl_down(e, d, 64);
+      }
+      if (lane == 0) {
+        tmp[wave] = e;
+      }
+      __syncthreads();
+      if (k < 72) {
+        float v = 0, denominator = 0;
+        // Unrolling all 256 value loads exhausts VGPRs in the persistent worker.
+#pragma clang loop unroll(disable)
+        for (int tile = 0; tile < 4; ++tile) {
+          v *= rescale[tile];
+          denominator = fmaf(denominator, rescale[tile], tmp[tile]);
+#pragma clang loop unroll(disable)
+          for (int j = tile * 64; j < (tile + 1) * 64; ++j) {
+            v = fmaf(prob[j], in[j * 3456 + 2304 + k], v);
+          }
+        }
+        ((T *)op)[row * 1152 + k] = v / denominator;
+      }
+    } else {
+      float e = expf(s - dit_detail::reduce(s, tmp, true));
+      float total = dit_detail::reduce(e, tmp);
+      prob[k] = e / total;
+      __syncthreads();
+      if (k < 72) {
+        float v = 0;
+        for (int j = 0; j < 256; ++j) {
+          v = fmaf(prob[j], in[j * 3456 + 2304 + k], v);
+        }
+        ((T *)op)[row * 1152 + k] = v;
+      }
     }
     __syncthreads();
   }

@@ -1,0 +1,2 @@
+c0325168f5058eff714a5910742b3fc0365420dc927137616134df0b7d9a4d0f  test.cpython-38-x86_64-linux-gnu.so.0.hipv4-amdgcn-amd-amdhsa--gfx942
+    182 v_mfma_f32_16x16x16_bf16

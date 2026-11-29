@@ -3781,7 +3781,7 @@ int TaskRegister::register_moe_linear_mi300_task(
   }
 }
 
-// DiT tasks use FP32 tensors and fixed-shape tiles supplied by the DiT graph builder.
+// The output tile selects the compute/storage specialization for this DiT task.
 int TaskRegister::register_dit_task(std::string const &name,
                                     threadblock::Graph const &bg,
                                     std::vector<int> const &params) {
@@ -3800,17 +3800,19 @@ int TaskRegister::register_dit_task(std::string const &name,
       {"dit_gelu", {1, 0}},
       {"dit_unpatch", {1, 0}}};
   auto sig = signatures.at(name);
+  bool patch_rounding = name == "dit_linear" && params.size() == 4 &&
+                        params[1] == 16 && (params[3] == 1 || params[3] == 2);
   assert(bg.operators.size() == size_t(sig.first + 1) &&
-         params.size() == size_t(sig.second));
-  std::string call = "kernel::" + name;
-  if (!params.empty()) {
-    call += "<";
-    for (size_t i = 0; i < params.size(); ++i) {
-      call += (i ? "," : "") + std::to_string(params[i]);
-    }
-    call += ">";
+         (params.size() == size_t(sig.second) || patch_rounding));
+  auto output = static_cast<tb::TBInputOp *>(bg.operators.back());
+  auto dtype = output->dtensor.data_type;
+  assert(dtype == type::DT_FLOAT32 || dtype == type::DT_BFLOAT16);
+  std::string call = "kernel::" + name + "<" +
+                     (dtype == type::DT_BFLOAT16 ? "__bf16" : "float");
+  for (int param : params) {
+    call += "," + std::to_string(param);
   }
-  call += "(";
+  call += ">(";
   for (int i = 0; i < sig.first; ++i) {
     call += "task_desc->input_ptrs[" + std::to_string(i) + "],";
   }

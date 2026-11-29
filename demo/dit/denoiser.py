@@ -1,4 +1,4 @@
-"""Fleet FP32 DiT-XL/2-256 denoiser for gfx942, using the original DiT state dict."""
+"""Fleet FP32/BF16 DiT-XL/2-256 denoiser for gfx942, using the original DiT state dict."""
 
 import torch
 from mirage.core import CyTBGraph
@@ -19,9 +19,13 @@ class FleetDiT:
     With fewer than 28 blocks the output is the final selected block's hidden state.
     With all blocks it is the [batch, 8, 32, 32] denoiser output in NCHW order.
     """
-    def __init__(self, state, batch=1, layers=28, inspect=False):
+
+    def __init__(self, state, batch=1, layers=28, inspect=False, dtype=torch.float32):
         if not 1 <= batch <= 4 or not 1 <= layers <= 28:
             raise ValueError("expected batch 1–4 and 1–28 blocks")
+        if dtype not in (torch.float32, torch.bfloat16):
+            raise ValueError("DiT supports float32 and bfloat16")
+        self.dtype = dtype
         self.batch = batch
         self.runtime = SingleRequestDecoder(1, 1, 1)
         self.mpk = self.runtime.mpk
@@ -36,11 +40,11 @@ class FleetDiT:
             return self.mpk.attach_input(value, name.replace(".", "_"))
 
         def weight(key, reshape=None):
-            v = state[key].detach().to(device="cuda", dtype=torch.float32)
+            v = state[key].detach().to(device="cuda", dtype=dtype)
             return attach(key, v.reshape(reshape) if reshape else v)
 
-        def empty(shape, dtype=torch.float32):
-            return torch.empty(shape, dtype=dtype, device="cuda")
+        def empty(shape, storage_dtype=dtype):
+            return torch.empty(shape, dtype=storage_dtype, device="cuda")
 
         def task(op, grid, inputs, shape, outmap, params=(), observe=None):
             name = f"{op}_{len(self.storage)}"
@@ -61,6 +65,11 @@ class FleetDiT:
             m = 1 if rows == 1 else 16
             if batch * (rows // m) * (n // min(n, 64)) > 4096:
                 m = 32
+            params = (m, k, n)
+            if prefix == "x_embedder.proj" and dtype == torch.bfloat16:
+                # gfx942 MIOpen patch Conv2d stores before bias: round to
+                # nearest for B1, truncate for the measured B4 IGEMM kernel.
+                params += (2 if batch == 4 else 1,)
             return task(
                 "linear",
                 (batch, rows // m, n // min(n, 64)),
@@ -71,11 +80,11 @@ class FleetDiT:
                 ],
                 (batch, rows, n),
                 TILE,
-                (m, k, n),
+                params,
             )
 
         self.latent = empty((batch, 4, 32, 32))
-        self.times = empty((batch,))
+        self.times = empty((batch,), torch.float32)
         self.labels = empty((batch,), torch.int32)
         latent = attach("latent", self.latent)
         time = attach("timestep", self.times)
