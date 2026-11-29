@@ -1228,6 +1228,14 @@ class PersistentKernel:
         else:
             self.kn_graph.register_task(tb_graph, "moe_topk_softmax_sm100")
         
+    def moe_gate_linear_layer(self, input: DTensor, weight: DTensor, output: DTensor):
+        """Project to the real expert columns before top-k routing."""
+        experts = weight.dim(0)
+        assert experts > 0 and output.dim(1) == experts
+        # Linear partitions are equal-width. A narrow gate fits in one CK tile.
+        partitions = experts // 64 if experts % 64 == 0 else 1
+        self.linear_layer(input, weight, output, (partitions, 1, 1), (128, 1, 1))
+
     def moe_w13_linear_layer(
         self,
         input: DTensor,

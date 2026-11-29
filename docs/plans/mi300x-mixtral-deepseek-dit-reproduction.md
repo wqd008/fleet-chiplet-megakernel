@@ -4,6 +4,8 @@
 
 ## 第一个可交付结果：Mixtral 真实单层
 
+2026-11-29 已完成这个里程碑。第 0 层的普通和 gang W2 在 batch 1、8、32 均已通过真机对照。下列步骤保留为原始计划。[Mixtral 单层实测报告](../results/2026-11-29-MI300X-Mixtral-layer0.md)
+
 **先改两个入口。** 当前单层脚本写死了 Qwen 的尺寸，且从已生成的 logits 开始检查。当前 demo 的普通 gate 投影则用 `num_experts // 64` 计算任务数，代入 Mixtral 的 8 个专家会得到 0。首轮要把 gate 投影也纳入验证，否则即使单层脚本通过，完整模型仍可能在 router 之前失败。[单层检查](../../experiments/check_mi300x_moe.py) · [MoE 构图](../../demo/qwen3/demo_30B_A3B.py)
 
 1. 在原 MI300X 容器记录所用 checkout、模型快照和 ROCm/PyTorch 版本。先运行下方已有的 Qwen 回归命令，保留普通版和 gang 版的输出。

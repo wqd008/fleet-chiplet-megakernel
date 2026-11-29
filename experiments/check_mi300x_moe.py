@@ -9,11 +9,10 @@ import mirage as mi
 
 
 @torch.inference_mode()
-def check(batch, gang):
-    torch.manual_seed(17)
-    torch.set_default_device("cuda")
-    hidden, intermediate, experts, k = 2048, 768, 128, 8
-    bf16 = torch.bfloat16
+def run_fleet(x, w13, w2, residual, logits, k, *, gang_w13, gang_w2, gate_weight=None):
+    batch, hidden = x.shape
+    experts, _, intermediate = w2.shape
+    bf16 = x.dtype
     workers, schedulers = mi.get_configurations_from_gpu(0)
 
     def ints(*shape):
@@ -34,12 +33,6 @@ def check(batch, gang):
                               profiler_tensor=None, trace_name="", spec_decode_config=None,
                               use_cutlass_kernel=False)
 
-    # Distinct logits in each row give an unambiguous top-k and different routes across tokens.
-    logits = torch.stack([torch.randperm(experts) for _ in range(batch)]).to(bf16) / 16
-    x = torch.randint(-3, 4, (batch, hidden), dtype=bf16) / 4
-    w13 = torch.randint(-2, 3, (experts, 2 * intermediate, hidden), dtype=bf16) / 64
-    w2 = torch.randint(-2, 3, (experts, hidden, intermediate), dtype=bf16) / 64
-    residual = torch.randn_like(x)
     weights = torch.full((batch, k), float("nan"))
     routing = torch.full((experts, batch), -1, dtype=torch.int32)
     active = torch.full((experts + 1,), -1, dtype=torch.int32)
@@ -54,18 +47,22 @@ def check(batch, gang):
     tensors = dict(logits=logits, x=x, w13=w13, w2=w2, residual=residual,
                    weights=weights, routing=routing, active=active, gate_up=gate_up,
                    activated=activated, down=down, result=result)
+    if gate_weight is not None:
+        tensors["gate_weight"] = gate_weight
     t = {name: mpk.attach_input(torch_tensor=value, name=name) for name, value in tensors.items()}
     block = (256, 1, 1)
+    if gate_weight is not None:
+        mpk.moe_gate_linear_layer(t["x"], t["gate_weight"], t["logits"])
     mpk.moe_topk_softmax_routing_layer(t["logits"], (t["weights"], t["routing"], t["active"]),
                                        (1, 1, 1), block)
     args = (t["x"], t["w13"], t["routing"], t["active"], t["gate_up"])
-    if gang:
+    if gang_w13:
         mpk.gang_moe_w13_linear_layer(*args)
     else:
-        mpk.moe_w13_linear_layer(*args, (10, 2 * intermediate // 64, 1), block)
+        mpk.moe_w13_linear_layer(*args, (min(10, experts), 2 * intermediate // 64, 1), block)
     mpk.moe_silu_mul_layer(t["gate_up"], t["activated"], (batch, k, 1), block)
     args = (t["activated"], t["w2"], t["routing"], t["active"], t["down"])
-    if gang:
+    if gang_w2:
         mpk.gang_moe_w2_linear_layer(*args)
     else:
         mpk.moe_w2_linear_layer(*args, (8, hidden // 64, 1), block)
@@ -74,6 +71,25 @@ def check(batch, gang):
     mpk.compile()
     mpk()
     torch.cuda.synchronize()
+
+    return tensors
+
+
+@torch.inference_mode()
+def check(batch, gang):
+    torch.manual_seed(17)
+    torch.set_default_device("cuda")
+    hidden, intermediate, experts, k = 2048, 768, 128, 8
+    bf16 = torch.bfloat16
+    # Distinct logits in each row give an unambiguous top-k and different routes across tokens.
+    logits = torch.stack([torch.randperm(experts) for _ in range(batch)]).to(bf16) / 16
+    x = torch.randint(-3, 4, (batch, hidden), dtype=bf16) / 4
+    w13 = torch.randint(-2, 3, (experts, 2 * intermediate, hidden), dtype=bf16) / 64
+    w2 = torch.randint(-2, 3, (experts, hidden, intermediate), dtype=bf16) / 64
+    residual = torch.randn_like(x)
+    tensors = run_fleet(x, w13, w2, residual, logits, k, gang_w13=gang, gang_w2=gang)
+    weights, routing, active = (tensors[key] for key in ("weights", "routing", "active"))
+    gate_up, activated, down, result = (tensors[key] for key in ("gate_up", "activated", "down", "result"))
 
     scores, ids = logits.float().topk(k)
     probs = scores.softmax(dim=1)

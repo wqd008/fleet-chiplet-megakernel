@@ -722,14 +722,7 @@ if __name__ == "__main__":
                     block_dim=(256, 1, 1),
                 )
             else:
-                # Split the expert logits into 64-column linear tasks.
-                mpk.linear_layer(
-                    input=rmsnorm_out,
-                    weight=w_moe_gate,
-                    output=moe_gate_out,
-                    grid_dim=(num_experts // 64, 1, 1),
-                    block_dim=(128, 1, 1),
-                )
+                mpk.moe_gate_linear_layer(rmsnorm_out, w_moe_gate, moe_gate_out)
             # topk+softmax
             mpk.moe_topk_softmax_routing_layer(
                 input=moe_gate_out,

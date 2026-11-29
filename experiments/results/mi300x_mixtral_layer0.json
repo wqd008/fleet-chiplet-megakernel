@@ -1,0 +1,1082 @@
+{
+  "model": "mistralai/Mixtral-8x7B-v0.1",
+  "revision": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+  "weight_shard": "model-00001-of-00019.safetensors",
+  "shard_sha256": "b43400ce8695edf089a8c276245f670ef0f39e798688e7cf9256636c8f5da053",
+  "batches": [
+    {
+      "batch": 1,
+      "pair_matches": {
+        "token_ids": true,
+        "input_sha256": true,
+        "ordered_top2": true,
+        "hf_w2_sha256": true,
+        "hf_decoder_sha256": true,
+        "w2_sha256": true,
+        "output_sha256": true
+      },
+      "runs": [
+        {
+          "batch": 1,
+          "w13": "ordinary",
+          "w2": "ordinary",
+          "checkpoint": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+          "layer": 0,
+          "token_ids": [
+            1
+          ],
+          "active_experts": [
+            1,
+            5
+          ],
+          "experts_used_in_both_slots": [],
+          "ordered_top2": [
+            [
+              1,
+              5
+            ]
+          ],
+          "exact_routing": true,
+          "limits": {
+            "direct": {
+              "rel_l2": 0.005,
+              "row_peak": 0.01
+            },
+            "propagated": {
+              "rel_l2": 0.0125,
+              "row_peak": 0.025
+            }
+          },
+          "metrics": {
+            "gate": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "max_row_peak_fraction": 0.0
+            },
+            "topk_weight": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "max_row_peak_fraction": 0.0
+            },
+            "w13": {
+              "max_abs": 0.000244140625,
+              "relative_l2": 1.770676317391917e-05,
+              "max_row_peak_fraction": 0.00024224806111305952
+            },
+            "activation": {
+              "max_abs": 0.001953125,
+              "relative_l2": 0.00011922474368475378,
+              "max_row_peak_fraction": 0.003355704713612795
+            },
+            "w2_same_input": {
+              "max_abs": 0.0001220703125,
+              "relative_l2": 2.245682026114082e-06,
+              "max_row_peak_fraction": 0.0004770992381963879
+            },
+            "w2": {
+              "max_abs": 0.00390625,
+              "relative_l2": 0.00013176102947909385,
+              "max_row_peak_fraction": 0.0019083969527855515
+            },
+            "weighted_moe": {
+              "max_abs": 0.013239383697509766,
+              "relative_l2": 0.0025428584776818752,
+              "max_row_peak_fraction": 0.0027690213173627853
+            },
+            "combine": {
+              "max_abs": 0.03125,
+              "relative_l2": 0.0034646885469555855,
+              "max_row_peak_fraction": 0.007194244768470526
+            },
+            "decoder_output": {
+              "max_abs": 0.03125,
+              "relative_l2": 0.0034646885469555855,
+              "max_row_peak_fraction": 0.007194244768470526
+            }
+          },
+          "allocated_bytes_through_packing": 6063734784,
+          "input_sha256": "22120c6887942765484fbba6d0605992bb0947c7ba55a50822f585adefc355a2",
+          "hf_w2_sha256": "bbf6d392c68e90d4241b92a3c9655120130f7701f37fb851afd3e11c5c13ddac",
+          "hf_decoder_sha256": "a5f6842420fc4c678fcb16a73350771939e7170364e6079e025165ca7ab761be",
+          "w2_sha256": "5d4b7190d60459bb438f7f0133f83083036c400f2f775523d8e7cedb9c7187f4",
+          "output_sha256": "fb9aa548b80f695e845d14b44a8abf73ab498ee3e9bc52bdd24182a0aa4324a3",
+          "device": "AMD Instinct MI300X VF",
+          "arch": "gfx942:sramecc+:xnack-",
+          "torch": "2.12.0+rocm7.14.0",
+          "hip": "7.14.60850",
+          "transformers": "4.57.1",
+          "tasks_by_output_and_type": {
+            "activated (118)": 2,
+            "down (171)": 512,
+            "gate_up (170)": 3584,
+            "logits (120)": 1,
+            "result (173)": 16,
+            "weights (172)": 1
+          }
+        },
+        {
+          "batch": 1,
+          "w13": "ordinary",
+          "w2": "gang",
+          "checkpoint": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+          "layer": 0,
+          "token_ids": [
+            1
+          ],
+          "active_experts": [
+            1,
+            5
+          ],
+          "experts_used_in_both_slots": [],
+          "ordered_top2": [
+            [
+              1,
+              5
+            ]
+          ],
+          "exact_routing": true,
+          "limits": {
+            "direct": {
+              "rel_l2": 0.005,
+              "row_peak": 0.01
+            },
+            "propagated": {
+              "rel_l2": 0.0125,
+              "row_peak": 0.025
+            }
+          },
+          "metrics": {
+            "gate": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "max_row_peak_fraction": 0.0
+            },
+            "topk_weight": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "max_row_peak_fraction": 0.0
+            },
+            "w13": {
+              "max_abs": 0.000244140625,
+              "relative_l2": 1.770676317391917e-05,
+              "max_row_peak_fraction": 0.00024224806111305952
+            },
+            "activation": {
+              "max_abs": 0.001953125,
+              "relative_l2": 0.00011922474368475378,
+              "max_row_peak_fraction": 0.003355704713612795
+            },
+            "w2_same_input": {
+              "max_abs": 0.0001220703125,
+              "relative_l2": 2.245682026114082e-06,
+              "max_row_peak_fraction": 0.0004770992381963879
+            },
+            "w2": {
+              "max_abs": 0.00390625,
+              "relative_l2": 0.00013176102947909385,
+              "max_row_peak_fraction": 0.0019083969527855515
+            },
+            "weighted_moe": {
+              "max_abs": 0.013239383697509766,
+              "relative_l2": 0.0025428584776818752,
+              "max_row_peak_fraction": 0.0027690213173627853
+            },
+            "combine": {
+              "max_abs": 0.03125,
+              "relative_l2": 0.0034646885469555855,
+              "max_row_peak_fraction": 0.007194244768470526
+            },
+            "decoder_output": {
+              "max_abs": 0.03125,
+              "relative_l2": 0.0034646885469555855,
+              "max_row_peak_fraction": 0.007194244768470526
+            }
+          },
+          "allocated_bytes_through_packing": 6063734784,
+          "input_sha256": "22120c6887942765484fbba6d0605992bb0947c7ba55a50822f585adefc355a2",
+          "hf_w2_sha256": "bbf6d392c68e90d4241b92a3c9655120130f7701f37fb851afd3e11c5c13ddac",
+          "hf_decoder_sha256": "a5f6842420fc4c678fcb16a73350771939e7170364e6079e025165ca7ab761be",
+          "w2_sha256": "5d4b7190d60459bb438f7f0133f83083036c400f2f775523d8e7cedb9c7187f4",
+          "output_sha256": "fb9aa548b80f695e845d14b44a8abf73ab498ee3e9bc52bdd24182a0aa4324a3",
+          "device": "AMD Instinct MI300X VF",
+          "arch": "gfx942:sramecc+:xnack-",
+          "torch": "2.12.0+rocm7.14.0",
+          "hip": "7.14.60850",
+          "transformers": "4.57.1",
+          "tasks_by_output_and_type": {
+            "activated (118)": 2,
+            "down (175)": 8,
+            "gate_up (170)": 3584,
+            "logits (120)": 1,
+            "result (173)": 16,
+            "weights (172)": 1
+          }
+        }
+      ]
+    },
+    {
+      "batch": 8,
+      "pair_matches": {
+        "token_ids": true,
+        "input_sha256": true,
+        "ordered_top2": true,
+        "hf_w2_sha256": true,
+        "hf_decoder_sha256": true,
+        "w2_sha256": true,
+        "output_sha256": true
+      },
+      "runs": [
+        {
+          "batch": 8,
+          "w13": "ordinary",
+          "w2": "ordinary",
+          "checkpoint": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+          "layer": 0,
+          "token_ids": [
+            1,
+            1794,
+            4376,
+            24035,
+            272,
+            3332,
+            1918,
+            4923
+          ],
+          "active_experts": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7
+          ],
+          "experts_used_in_both_slots": [
+            2,
+            3,
+            7
+          ],
+          "ordered_top2": [
+            [
+              1,
+              5
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "exact_routing": true,
+          "limits": {
+            "direct": {
+              "rel_l2": 0.005,
+              "row_peak": 0.01
+            },
+            "propagated": {
+              "rel_l2": 0.0125,
+              "row_peak": 0.025
+            }
+          },
+          "metrics": {
+            "gate": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "max_row_peak_fraction": 0.0
+            },
+            "topk_weight": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 4.625992033879811e-08,
+              "max_row_peak_fraction": 8.743187152049359e-08
+            },
+            "w13": {
+              "max_abs": 0.0078125,
+              "relative_l2": 0.00010804339399328455,
+              "max_row_peak_fraction": 0.005847953259944916
+            },
+            "activation": {
+              "max_abs": 0.0078125,
+              "relative_l2": 0.0004993993788957596,
+              "max_row_peak_fraction": 0.007633587811142206
+            },
+            "w2_same_input": {
+              "max_abs": 0.000244140625,
+              "relative_l2": 6.160322300274856e-06,
+              "max_row_peak_fraction": 0.0004770992381963879
+            },
+            "w2": {
+              "max_abs": 0.00390625,
+              "relative_l2": 0.000368833338143304,
+              "max_row_peak_fraction": 0.0019083969527855515
+            },
+            "weighted_moe": {
+              "max_abs": 0.013239383697509766,
+              "relative_l2": 0.002576058031991124,
+              "max_row_peak_fraction": 0.006814414635300636
+            },
+            "combine": {
+              "max_abs": 0.03125,
+              "relative_l2": 0.0034593953751027584,
+              "max_row_peak_fraction": 0.007194244768470526
+            },
+            "decoder_output": {
+              "max_abs": 0.03125,
+              "relative_l2": 0.0034593953751027584,
+              "max_row_peak_fraction": 0.007194244768470526
+            }
+          },
+          "allocated_bytes_through_packing": 6063734784,
+          "input_sha256": "3975385f2cee81c0b860aad349264afb3a8ea7906c52cd1b9955f1ce24a19709",
+          "hf_w2_sha256": "8db89441a88a0356232819e5687aa2bd72031ff96fff61327b820c8f4b782380",
+          "hf_decoder_sha256": "ca20503b5138c13a218312e46565c37084c175582e1e99b8edc27827ef8958f6",
+          "w2_sha256": "be8db578adda3879f6705174450b2dcf66d793f081c4e62e1eda6d5015c9ddfc",
+          "output_sha256": "29a43ee725cad109dae5b1b06361e8ef8d05e72be218698543480a72659b2684",
+          "device": "AMD Instinct MI300X VF",
+          "arch": "gfx942:sramecc+:xnack-",
+          "torch": "2.12.0+rocm7.14.0",
+          "hip": "7.14.60850",
+          "transformers": "4.57.1",
+          "tasks_by_output_and_type": {
+            "activated (118)": 16,
+            "down (171)": 512,
+            "gate_up (170)": 3584,
+            "logits (120)": 1,
+            "result (173)": 128,
+            "weights (172)": 1
+          }
+        },
+        {
+          "batch": 8,
+          "w13": "ordinary",
+          "w2": "gang",
+          "checkpoint": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+          "layer": 0,
+          "token_ids": [
+            1,
+            1794,
+            4376,
+            24035,
+            272,
+            3332,
+            1918,
+            4923
+          ],
+          "active_experts": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7
+          ],
+          "experts_used_in_both_slots": [
+            2,
+            3,
+            7
+          ],
+          "ordered_top2": [
+            [
+              1,
+              5
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "exact_routing": true,
+          "limits": {
+            "direct": {
+              "rel_l2": 0.005,
+              "row_peak": 0.01
+            },
+            "propagated": {
+              "rel_l2": 0.0125,
+              "row_peak": 0.025
+            }
+          },
+          "metrics": {
+            "gate": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "max_row_peak_fraction": 0.0
+            },
+            "topk_weight": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 4.625992033879811e-08,
+              "max_row_peak_fraction": 8.743187152049359e-08
+            },
+            "w13": {
+              "max_abs": 0.0078125,
+              "relative_l2": 0.00010804339399328455,
+              "max_row_peak_fraction": 0.005847953259944916
+            },
+            "activation": {
+              "max_abs": 0.0078125,
+              "relative_l2": 0.0004993993788957596,
+              "max_row_peak_fraction": 0.007633587811142206
+            },
+            "w2_same_input": {
+              "max_abs": 0.000244140625,
+              "relative_l2": 6.160322300274856e-06,
+              "max_row_peak_fraction": 0.0004770992381963879
+            },
+            "w2": {
+              "max_abs": 0.00390625,
+              "relative_l2": 0.000368833338143304,
+              "max_row_peak_fraction": 0.0019083969527855515
+            },
+            "weighted_moe": {
+              "max_abs": 0.013239383697509766,
+              "relative_l2": 0.002576058031991124,
+              "max_row_peak_fraction": 0.006814414635300636
+            },
+            "combine": {
+              "max_abs": 0.03125,
+              "relative_l2": 0.0034593953751027584,
+              "max_row_peak_fraction": 0.007194244768470526
+            },
+            "decoder_output": {
+              "max_abs": 0.03125,
+              "relative_l2": 0.0034593953751027584,
+              "max_row_peak_fraction": 0.007194244768470526
+            }
+          },
+          "allocated_bytes_through_packing": 6063734784,
+          "input_sha256": "3975385f2cee81c0b860aad349264afb3a8ea7906c52cd1b9955f1ce24a19709",
+          "hf_w2_sha256": "8db89441a88a0356232819e5687aa2bd72031ff96fff61327b820c8f4b782380",
+          "hf_decoder_sha256": "ca20503b5138c13a218312e46565c37084c175582e1e99b8edc27827ef8958f6",
+          "w2_sha256": "be8db578adda3879f6705174450b2dcf66d793f081c4e62e1eda6d5015c9ddfc",
+          "output_sha256": "29a43ee725cad109dae5b1b06361e8ef8d05e72be218698543480a72659b2684",
+          "device": "AMD Instinct MI300X VF",
+          "arch": "gfx942:sramecc+:xnack-",
+          "torch": "2.12.0+rocm7.14.0",
+          "hip": "7.14.60850",
+          "transformers": "4.57.1",
+          "tasks_by_output_and_type": {
+            "activated (118)": 16,
+            "down (175)": 8,
+            "gate_up (170)": 3584,
+            "logits (120)": 1,
+            "result (173)": 128,
+            "weights (172)": 1
+          }
+        }
+      ]
+    },
+    {
+      "batch": 32,
+      "pair_matches": {
+        "token_ids": true,
+        "input_sha256": true,
+        "ordered_top2": true,
+        "hf_w2_sha256": true,
+        "hf_decoder_sha256": true,
+        "w2_sha256": true,
+        "output_sha256": true
+      },
+      "runs": [
+        {
+          "batch": 32,
+          "w13": "ordinary",
+          "w2": "ordinary",
+          "checkpoint": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+          "layer": 0,
+          "token_ids": [
+            1,
+            1794,
+            4376,
+            24035,
+            272,
+            3332,
+            1918,
+            4923,
+            272,
+            3977,
+            5377,
+            304,
+            9681,
+            272,
+            24499,
+            6865,
+            28723,
+            1306,
+            4677,
+            1060,
+            272,
+            7641,
+            28725,
+            2300,
+            2792,
+            601,
+            272,
+            7555,
+            28725,
+            304,
+            6731,
+            272
+          ],
+          "active_experts": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "experts_used_in_both_slots": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ordered_top2": [
+            [
+              1,
+              5
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              7
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              5,
+              7
+            ]
+          ],
+          "exact_routing": true,
+          "limits": {
+            "direct": {
+              "rel_l2": 0.005,
+              "row_peak": 0.01
+            },
+            "propagated": {
+              "rel_l2": 0.0125,
+              "row_peak": 0.025
+            }
+          },
+          "metrics": {
+            "gate": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "max_row_peak_fraction": 0.0
+            },
+            "topk_weight": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 5.127808933025335e-08,
+              "max_row_peak_fraction": 1.0825253582424921e-07
+            },
+            "w13": {
+              "max_abs": 0.0078125,
+              "relative_l2": 7.18652008799836e-05,
+              "max_row_peak_fraction": 0.005847953259944916
+            },
+            "activation": {
+              "max_abs": 0.0078125,
+              "relative_l2": 0.0006968711968511343,
+              "max_row_peak_fraction": 0.007633587811142206
+            },
+            "w2_same_input": {
+              "max_abs": 0.000244140625,
+              "relative_l2": 1.0551503692113329e-05,
+              "max_row_peak_fraction": 0.0004770992381963879
+            },
+            "w2": {
+              "max_abs": 0.00390625,
+              "relative_l2": 0.0005138827837072313,
+              "max_row_peak_fraction": 0.005291005130857229
+            },
+            "weighted_moe": {
+              "max_abs": 0.013239383697509766,
+              "relative_l2": 0.0026053006295114756,
+              "max_row_peak_fraction": 0.006814414635300636
+            },
+            "combine": {
+              "max_abs": 0.03125,
+              "relative_l2": 0.0034400499425828457,
+              "max_row_peak_fraction": 0.007194244768470526
+            },
+            "decoder_output": {
+              "max_abs": 0.03125,
+              "relative_l2": 0.0034400499425828457,
+              "max_row_peak_fraction": 0.007194244768470526
+            }
+          },
+          "allocated_bytes_through_packing": 6063734784,
+          "input_sha256": "15c5318a29d1ae8143deec43b377177207fad44008dc25ce4611ee6408d76067",
+          "hf_w2_sha256": "246cfd11092b92855ace7b040721f020eef35d648947b68f6269245c592bf49c",
+          "hf_decoder_sha256": "1b38b0c1afe317eff3ecd2e9479a04c20de0e83e01bc76f6ae02abc744a20f97",
+          "w2_sha256": "4dc452132e2cc36b5fcd7ce4387017939902cdeff4987687ae8756a8c9a0f34d",
+          "output_sha256": "3e8c43212cf2692d937166058a03e3143dcd8bf2c73a39fa28fba1959eb2aeb8",
+          "device": "AMD Instinct MI300X VF",
+          "arch": "gfx942:sramecc+:xnack-",
+          "torch": "2.12.0+rocm7.14.0",
+          "hip": "7.14.60850",
+          "transformers": "4.57.1",
+          "tasks_by_output_and_type": {
+            "activated (118)": 64,
+            "down (171)": 512,
+            "gate_up (170)": 3584,
+            "logits (120)": 1,
+            "result (173)": 512,
+            "weights (172)": 1
+          }
+        },
+        {
+          "batch": 32,
+          "w13": "ordinary",
+          "w2": "gang",
+          "checkpoint": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+          "layer": 0,
+          "token_ids": [
+            1,
+            1794,
+            4376,
+            24035,
+            272,
+            3332,
+            1918,
+            4923,
+            272,
+            3977,
+            5377,
+            304,
+            9681,
+            272,
+            24499,
+            6865,
+            28723,
+            1306,
+            4677,
+            1060,
+            272,
+            7641,
+            28725,
+            2300,
+            2792,
+            601,
+            272,
+            7555,
+            28725,
+            304,
+            6731,
+            272
+          ],
+          "active_experts": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "experts_used_in_both_slots": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ordered_top2": [
+            [
+              1,
+              5
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              7
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              5,
+              7
+            ]
+          ],
+          "exact_routing": true,
+          "limits": {
+            "direct": {
+              "rel_l2": 0.005,
+              "row_peak": 0.01
+            },
+            "propagated": {
+              "rel_l2": 0.0125,
+              "row_peak": 0.025
+            }
+          },
+          "metrics": {
+            "gate": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "max_row_peak_fraction": 0.0
+            },
+            "topk_weight": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 5.127808933025335e-08,
+              "max_row_peak_fraction": 1.0825253582424921e-07
+            },
+            "w13": {
+              "max_abs": 0.0078125,
+              "relative_l2": 7.18652008799836e-05,
+              "max_row_peak_fraction": 0.005847953259944916
+            },
+            "activation": {
+              "max_abs": 0.0078125,
+              "relative_l2": 0.0006968711968511343,
+              "max_row_peak_fraction": 0.007633587811142206
+            },
+            "w2_same_input": {
+              "max_abs": 0.000244140625,
+              "relative_l2": 1.0551503692113329e-05,
+              "max_row_peak_fraction": 0.0004770992381963879
+            },
+            "w2": {
+              "max_abs": 0.00390625,
+              "relative_l2": 0.0005138827837072313,
+              "max_row_peak_fraction": 0.005291005130857229
+            },
+            "weighted_moe": {
+              "max_abs": 0.013239383697509766,
+              "relative_l2": 0.0026053006295114756,
+              "max_row_peak_fraction": 0.006814414635300636
+            },
+            "combine": {
+              "max_abs": 0.03125,
+              "relative_l2": 0.0034400499425828457,
+              "max_row_peak_fraction": 0.007194244768470526
+            },
+            "decoder_output": {
+              "max_abs": 0.03125,
+              "relative_l2": 0.0034400499425828457,
+              "max_row_peak_fraction": 0.007194244768470526
+            }
+          },
+          "allocated_bytes_through_packing": 6063734784,
+          "input_sha256": "15c5318a29d1ae8143deec43b377177207fad44008dc25ce4611ee6408d76067",
+          "hf_w2_sha256": "246cfd11092b92855ace7b040721f020eef35d648947b68f6269245c592bf49c",
+          "hf_decoder_sha256": "1b38b0c1afe317eff3ecd2e9479a04c20de0e83e01bc76f6ae02abc744a20f97",
+          "w2_sha256": "4dc452132e2cc36b5fcd7ce4387017939902cdeff4987687ae8756a8c9a0f34d",
+          "output_sha256": "3e8c43212cf2692d937166058a03e3143dcd8bf2c73a39fa28fba1959eb2aeb8",
+          "device": "AMD Instinct MI300X VF",
+          "arch": "gfx942:sramecc+:xnack-",
+          "torch": "2.12.0+rocm7.14.0",
+          "hip": "7.14.60850",
+          "transformers": "4.57.1",
+          "tasks_by_output_and_type": {
+            "activated (118)": 64,
+            "down (175)": 8,
+            "gate_up (170)": 3584,
+            "logits (120)": 1,
+            "result (173)": 512,
+            "weights (172)": 1
+          }
+        }
+      ]
+    }
+  ],
+  "qwen_synthetic_regression": {
+    "ordinary": [
+      "W13: max_abs_error=0",
+      "SiLU: max_abs_error=0",
+      "W2: max_abs_error=0.00048828125",
+      "combine: max_abs_error=0.0078125",
+      "PASS batch=32 gang=False active_experts=116"
+    ],
+    "gang": [
+      "W13: max_abs_error=0",
+      "SiLU: max_abs_error=0",
+      "W2: max_abs_error=0.00048828125",
+      "combine: max_abs_error=0.0078125",
+      "PASS batch=32 gang=True active_experts=116"
+    ]
+  }
+}
