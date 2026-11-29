@@ -14,12 +14,47 @@ from check_mi300x_dit import FleetDiT, difference
 from mirage.mpk.persistent_kernel import PersistentKernel
 
 
+def cases(args):
+    if args.trajectory:
+        from diffusion import create_diffusion
+
+        data = load_file(args.trajectory, device="cuda:0")
+        labels = data["labels"]
+        batch = args.batch
+        if len(labels) != max(2, batch):
+            raise ValueError("archive does not match the selected network batch")
+        timesteps = list(reversed(create_diffusion("8").timestep_map))
+        for idx in (0, 1):
+            z = data["initial"] if idx == 0 else data["official"][idx - 1]
+            paired = torch.cat([z[: len(z) // 2]] * 2)
+            for x, y in zip(paired.split(batch), labels.split(batch), strict=True):
+                yield idx + 1, x, [timesteps[idx]] * batch, y.tolist()
+        return
+    data = load_file(args.inputs, device="cuda:0")
+    conditions = (
+        [([724], [207]), ([999], [207]), ([999], [1000])]
+        if args.batch == 1
+        else [
+            ([724, 415, 103, 999], [207, 360, 1000, 1000]),
+            ([999] * 4, [207, 360, 1000, 1000]),
+        ]
+    )
+    for t, y in conditions:
+        yield None, data["latent"][: args.batch], t, y
+
+
 @torch.inference_mode()
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--checkpoint", type=Path, required=True)
     p.add_argument("--official", type=Path, required=True)
-    p.add_argument("--inputs", type=Path, required=True)
+    src = p.add_mutually_exclusive_group(required=True)
+    src.add_argument("--inputs", type=Path)
+    src.add_argument(
+        "--trajectory",
+        type=Path,
+        help="replay official CFG inputs at steps one and two",
+    )
     p.add_argument("--batch", type=int, choices=(1, 4), default=1)
     p.add_argument("--layers", type=int, choices=(1, 28), default=1)
     args = p.parse_args()
@@ -42,7 +77,6 @@ def main():
             args.layers,
             dtype=torch.bfloat16,
         )
-    inputs = load_file(args.inputs, device="cuda:0")
     graph = json.loads(Path("permanent_output_dir/task_graph.json").read_bytes())
     tasks = {}
     for task in graph["all_tasks"]:
@@ -52,17 +86,9 @@ def main():
             ]
     del graph
     results = []
-    cases = (
-        [([724], [207]), ([999], [207]), ([999], [1000])]
-        if args.batch == 1
-        else [
-            ([724, 415, 103, 999], [207, 360, 1000, 1000]),
-            ([999] * 4, [207, 360, 1000, 1000]),
-        ]
-    )
-    for t, label in cases:
+    for step, latent, t, label in cases(args):
         model(
-            inputs["latent"][: args.batch],
+            latent,
             torch.tensor(t, device="cuda"),
             torch.tensor(label, device="cuda"),
         )
@@ -204,6 +230,7 @@ def main():
             )
         results.append(
             {
+                "sampling_step": step,
                 "attention": attention_info,
                 "patch_kernels": conv_kernels,
                 "t": t,
