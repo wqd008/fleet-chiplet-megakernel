@@ -1,0 +1,103 @@
+{
+  "page4_vs_page8": {
+    "fixed0": {
+      "bitwise_equal": true,
+      "max_abs": 0.0,
+      "elements": 819200,
+      "sha256": "e1dac690d9d9295c6989d4e379dfcd8127508549e4b90381814ad37337b3f0ed"
+    },
+    "fixed1": {
+      "bitwise_equal": true,
+      "max_abs": 0.0,
+      "elements": 819200,
+      "sha256": "fd1f7056f1e0e9de2dc1a9073567091ffa60ba1943858225322d6de4671ccb73"
+    },
+    "free0": {
+      "bitwise_equal": true,
+      "max_abs": 0.0,
+      "elements": 819200,
+      "sha256": "c219fc0456467bb8c738827794db91129cc0880fa7fd95963ddce046832e46fa"
+    },
+    "free1": {
+      "bitwise_equal": true,
+      "max_abs": 0.0,
+      "elements": 819200,
+      "sha256": "fd1f7056f1e0e9de2dc1a9073567091ffa60ba1943858225322d6de4671ccb73"
+    }
+  },
+  "page4_run": {
+    "backend": "ordinary",
+    "checkpoint": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+    "num_layers": 28,
+    "vocabulary": 102400,
+    "max_new_tokens": 8,
+    "prefill_chunk": 7,
+    "page_size": 4,
+    "prompts": [
+      {
+        "text": "The capital of France is",
+        "prompt_ids": [
+          100000,
+          549,
+          6077,
+          280,
+          7239,
+          317
+        ],
+        "generated_ids": [
+          245,
+          3787,
+          280,
+          2460,
+          11,
+          8814,
+          11,
+          285
+        ],
+        "completion": " a city of art, culture, and"
+      },
+      {
+        "text": "The first five prime numbers are",
+        "prompt_ids": [
+          100000,
+          549,
+          1022,
+          4047,
+          9966,
+          5750,
+          418
+        ],
+        "generated_ids": [
+          207,
+          17,
+          11,
+          207,
+          18,
+          11,
+          207,
+          20
+        ],
+        "completion": " 2, 3, 5"
+      }
+    ],
+    "device": "AMD Instinct MI300X VF",
+    "arch": "gfx942:sramecc+:xnack-",
+    "torch": "2.12.0+rocm7.14.0",
+    "hip": "7.14.60850",
+    "transformers": "4.57.1"
+  },
+  "mixtral_regression": {
+    "prompt0": {
+      "bitwise_equal": true,
+      "max_abs": 0.0,
+      "elements": 256000,
+      "sha256": "b4741ad5dc36a8f7dc6e8805b508f00271086d19c5c65887120a6d10ba3fe7f1"
+    },
+    "prompt1": {
+      "bitwise_equal": true,
+      "max_abs": 0.0,
+      "elements": 256000,
+      "sha256": "31a8aecdb659a05c839c60846bf30092b4dde4e6ad08392ebfa4ab3305455bc9"
+    }
+  }
+}

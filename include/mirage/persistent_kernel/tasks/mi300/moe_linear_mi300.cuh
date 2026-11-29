@@ -66,7 +66,7 @@ __device__ __forceinline__ void
   constexpr bool use_large_tile = (BATCH_SIZE > 16 && (OUTPUT_SIZE >= 128 || REDUCTION_SIZE % 256 != 0));
   constexpr index_t MPerBlock = use_large_tile ? 32 : 16;
   constexpr index_t NPerBlock = use_large_tile ? 128 : 64;
-  constexpr index_t KPerBlock = use_large_tile ? 128 : 256;
+  constexpr index_t KPerBlock = (use_large_tile || REDUCTION_SIZE % 256 != 0) ? 128 : 256;
 
   constexpr index_t LoopM = (BATCH_SIZE + MPerBlock - 1) / MPerBlock;
   constexpr index_t LoopN = (OUTPUT_SIZE + NPerBlock - 1) / NPerBlock;

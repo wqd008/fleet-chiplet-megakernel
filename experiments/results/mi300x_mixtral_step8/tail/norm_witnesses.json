@@ -1,0 +1,38 @@
+[
+  {
+    "layer": 28,
+    "op": "norm2",
+    "step": 1,
+    "row": 3,
+    "mean_square": {
+      "fleet_tree": 56.87273025512695,
+      "torch": 56.87272262573242,
+      "fp64": 56.872724730892514
+    },
+    "rsqrt": {
+      "fleet_tree": 0.13260133564472198,
+      "torch": 0.13260135054588318,
+      "fp64": 0.13260134953608843
+    },
+    "tree_output_mismatches": 0,
+    "torch_output_mismatches": 24
+  },
+  {
+    "layer": 31,
+    "op": "norm1",
+    "step": 1,
+    "row": 2,
+    "mean_square": {
+      "fleet_tree": 125.56938171386719,
+      "torch": 125.56939697265625,
+      "fp64": 125.5693823992624
+    },
+    "rsqrt": {
+      "fleet_tree": 0.089239701628685,
+      "torch": 0.0892396941781044,
+      "fp64": 0.08923970040342544
+    },
+    "tree_output_mismatches": 0,
+    "torch_output_mismatches": 43
+  }
+]

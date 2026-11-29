@@ -3,6 +3,7 @@ import os
 import tempfile
 import subprocess
 import shutil
+import struct
 import sys
 import sysconfig
 
@@ -313,6 +314,8 @@ def get_compile_command(
             "-o",
             py_so_path,
         ]
+        if mpk.round_bf16_intermediates:
+            flags.append("-DMPK_ROUND_BF16_INTERMEDIATES")
         if mpk.mode == "offline":
             flags = flags + ["-DMODE_OFFLINE"]
         elif mpk.mode == "online":
@@ -386,6 +389,7 @@ class PersistentKernel:
         spec_decode_config: SpecDecodeConfig,
         use_cutlass_kernel: bool,
         eos_token_id: int64 = -1,
+        round_bf16_intermediates: bool = False,
     ):
         self.__finalized__ = False
         self._is_compiled = False
@@ -403,6 +407,7 @@ class PersistentKernel:
         self.max_num_pages = max_num_pages
         self.page_size = page_size
         self.eos_token_id = eos_token_id
+        self.round_bf16_intermediates = round_bf16_intermediates
         self.kn_graph = KNGraph(CyKNGraph(disable_fingerprint=True))
         self.meta_tensors = meta_tensors
         self.profiler_tensor = profiler_tensor
@@ -429,6 +434,8 @@ class PersistentKernel:
             self.target_cc = 94
         else:
             self.target_cc = torch.cuda.get_device_properties(0).major * 10 + torch.cuda.get_device_properties(0).minor
+        if round_bf16_intermediates and self.target_cc != 94:
+            raise ValueError("BF16 intermediate rounding is implemented on the MI300 backend")
         # Check tensor shapes
         qo_indptr_buffer = self.meta_tensors["qo_indptr_buffer"]
         # Asserts "==" below is not guaranteed by vllm, because the shape is changed depending on real situation. But the mem space won't change.
@@ -550,6 +557,7 @@ class PersistentKernel:
         output: DTensor,
         grid_dim: tuple,
         block_dim: tuple,
+        eps: float = 1e-6,
     ):
         # Currently assume that the input/output are 2D tensors
         assert input.num_dims == 2
@@ -560,9 +568,16 @@ class PersistentKernel:
         tb_graph.new_input(output, (0, -1, -1), 1, True)
         self.kn_graph.customized([input, weight, output], tb_graph)
         # 94 (MI300): use base "rmsnorm"; 90/100 use hopper
+        if not 0 < eps < float("inf"):
+            raise ValueError("RMSNorm epsilon must be finite and positive")
+        # Task parameters are integers. Preserve the FP32 epsilon bit pattern.
+        params = []
+        if eps != 1e-6:
+            params.append(struct.unpack("=i", struct.pack("=f", eps))[0])
         self.kn_graph.register_task(
             tb_graph,
             "rmsnorm_hopper" if (self.target_cc == 90 or self.target_cc == 100) else "rmsnorm",
+            params,
         )
 
     def rmsnorm_linear_layer(
@@ -777,24 +792,13 @@ class PersistentKernel:
         tb_graph.new_input(input, (-1, 1, -1), -1, True)
         tb_graph.new_input(k_cache, (-1, 2, -1), 1, True)
         tb_graph.new_input(v_cache, (-1, 2, -1), 1, True)
-        tb_graph.new_input(q_norm, (-1, -1, -1), -1, True)
-        tb_graph.new_input(k_norm, (-1, -1, -1), -1, True)
-        tb_graph.new_input(cos_pos_embed, (-1, -1, -1), -1, True)
-        tb_graph.new_input(sin_pos_embed, (-1, -1, -1), -1, True)
+        optional_inputs = [q_norm, k_norm, cos_pos_embed, sin_pos_embed]
+        if self.target_cc in (80, 94):
+            optional_inputs = [tensor for tensor in optional_inputs if tensor is not None]
+        for tensor in optional_inputs:
+            tb_graph.new_input(tensor, (-1, -1, -1), -1, True)
         tb_graph.new_input(output, (-1, 1, -1), -1, True)
-        self.kn_graph.customized(
-            [
-                input,
-                k_cache,
-                v_cache,
-                q_norm,
-                k_norm,
-                cos_pos_embed,
-                sin_pos_embed,
-                output,
-            ],
-            tb_graph,
-        )
+        self.kn_graph.customized([input, k_cache, v_cache, *optional_inputs, output], tb_graph)
         if self.target_cc == 90:
             self.kn_graph.register_task(tb_graph, "paged_attention_hopper", params)
         elif self.target_cc == 100:
@@ -1208,7 +1212,14 @@ class PersistentKernel:
         output: tuple[DTensor, DTensor, DTensor],
         grid_dim: tuple,
         block_dim: tuple,
+        *,
+        renormalize: bool = True,
+        bf16_scores: bool = False,
+        expert_order: bool = False,
     ):
+        """Select experts; optionally use BF16 softmax scores and expert-ID slot order."""
+        if self.target_cc != 94 and (bf16_scores or expert_order):
+            raise ValueError("BF16 routing scores and expert-ID order require MI300")
         # Currently assume that input/output
         assert input.num_dims == 2  # (batch_size, num_experts)
         assert len(output) == 3
@@ -1224,10 +1235,19 @@ class PersistentKernel:
         self.kn_graph.customized([input, moe_topk_weight, moe_routing_indices, moe_masks], tb_graph)
 
         if self.target_cc == 94:
-            self.kn_graph.register_task(tb_graph, "moe_topk_softmax_mi300")
+            self.kn_graph.register_task(tb_graph, "moe_topk_softmax_mi300",
+                                        [int(renormalize), int(bf16_scores), int(expert_order)])
         else:
-            self.kn_graph.register_task(tb_graph, "moe_topk_softmax_sm100")
+            self.kn_graph.register_task(tb_graph, "moe_topk_softmax_sm100", [int(renormalize)])
         
+    def moe_gate_linear_layer(self, input: DTensor, weight: DTensor, output: DTensor):
+        """Project to the real expert columns before top-k routing."""
+        experts = weight.dim(0)
+        assert experts > 0 and output.dim(1) == experts
+        # Linear partitions are equal-width. A narrow gate fits in one CK tile.
+        partitions = experts // 64 if experts % 64 == 0 else 1
+        self.linear_layer(input, weight, output, (partitions, 1, 1), (128, 1, 1))
+
     def moe_w13_linear_layer(
         self,
         input: DTensor,
@@ -1409,6 +1429,19 @@ class PersistentKernel:
             tb_graph, "gang_moe_w2_linear_mi300",
             [tiles_per_expert, max_experts_per_xcd, total_tiles_per_xcd],
         )
+
+    def residual_add_layer(self, input: DTensor, residual: DTensor, output: DTensor):
+        """Add a BF16 residual to a materialized FFN output, one row per block."""
+        if self.target_cc != 94:
+            raise ValueError("residual_add_layer currently requires MI300")
+        tensors = [input, residual, output]
+        assert all(t.num_dims == 2 and t.dim(0) == input.dim(0)
+                   and t.dim(1) == input.dim(1) for t in tensors)
+        tb = TBGraph(CyTBGraph((input.dim(0), 1, 1), (256, 1, 1), 1, 64))
+        for t in tensors:
+            tb.new_input(t, (0, -1, -1), -1, True)
+        self.kn_graph.customized(tensors, tb)
+        self.kn_graph.register_task(tb, "residual_add_mi300")
 
     def moe_mul_sum_add_layer(
         self,

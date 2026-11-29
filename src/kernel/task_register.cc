@@ -90,7 +90,7 @@ int TaskRegister::register_embedding_task(threadblock::Graph const &bgraph,
 
 int TaskRegister::register_rmsnorm_task(threadblock::Graph const &bgraph,
                                         std::vector<int> const &params) {
-  assert(params.size() == 0);
+  assert(params.size() <= 1);
   std::vector<tb::TBInputOp *> input_ops;
   std::vector<tb::TBInputOp *> output_ops;
   int num_inputs = 2;
@@ -119,7 +119,11 @@ int TaskRegister::register_rmsnorm_task(threadblock::Graph const &bgraph,
   code.e("    task_desc->input_ptrs[0],");
   code.e("    task_desc->input_ptrs[1],");
   code.e("    task_desc->output_ptrs[0],");
-  code.e("    1e-6f);");
+  if (params.empty()) {
+    code.e("    1e-6f);");
+  } else {
+    code.e("    __int_as_float($));", params[0]);
+  }
   return register_task_variant(TASK_RMS_NORM, code.to_string());
 }
 
@@ -235,7 +239,7 @@ int TaskRegister::register_paged_attention_task(
   assert(params.size() == 6);
   std::vector<tb::TBInputOp *> input_ops;
   std::vector<tb::TBInputOp *> output_ops;
-  int num_inputs = 7;
+  int num_inputs = 3 + 2 * params[2] + 2 * params[3];
   int num_outputs = 1;
 
   assert(bgraph.operators.size() == (size_t)num_inputs + num_outputs);
@@ -287,10 +291,16 @@ int TaskRegister::register_paged_attention_task(
   code.e("    task_desc->task_metadata.request_id,");
   code.e("    $,", params[2] > 0);
   code.e("    $,", params[3] > 0);
-  code.e("    task_desc->input_ptrs[3],");
-  code.e("    task_desc->input_ptrs[4],");
-  code.e("    task_desc->input_ptrs[5],");
-  code.e("    task_desc->input_ptrs[6],");
+  int ptr = 3;
+  for (bool enabled : {params[2] > 0, params[3] > 0}) {
+    for (int i = 0; i < 2; ++i) {
+      if (enabled) {
+        code.e("    task_desc->input_ptrs[$],", ptr++);
+      } else {
+        code.e("    nullptr,");
+      }
+    }
+  }
   code.e("    1e-6f,");
   code.e("    1e-6f);");
   return register_task_variant(TASK_PAGED_ATTENTION_1, code.to_string());
@@ -2141,7 +2151,7 @@ int TaskRegister::register_paged_attention_hopper_task(
 
 int TaskRegister::register_rmsnorm_hopper_task(threadblock::Graph const &bgraph,
                                                std::vector<int> const &params) {
-  assert(params.size() == 0);
+  assert(params.size() <= 1);
   std::vector<tb::TBInputOp *> input_ops;
   std::vector<tb::TBInputOp *> output_ops;
   int num_inputs = 2;
@@ -2172,7 +2182,11 @@ int TaskRegister::register_rmsnorm_hopper_task(threadblock::Graph const &bgraph,
   code.e("    task_desc->input_ptrs[0],");
   code.e("    task_desc->input_ptrs[1],");
   code.e("    task_desc->output_ptrs[0],");
-  code.e("    1e-6f);");
+  if (params.empty()) {
+    code.e("    1e-6f);");
+  } else {
+    code.e("    __int_as_float($));", params[0]);
+  }
   return register_task_variant(TASK_RMS_NORM_HOPPER, code.to_string());
 }
 
@@ -3104,7 +3118,7 @@ int TaskRegister::register_tensor_init_task(threadblock::Graph const &bgraph,
 
 int TaskRegister::register_moe_topk_softmax_sm100_task(
     threadblock::Graph const &bgraph, std::vector<int> const &params) {
-  assert(params.size() == 0);
+  assert(params.empty() || params.size() == 1);
   int batch_size = 0, num_experts = 0, num_experts_per_tok = 0, input_stride,
       output_stride;
   std::vector<tb::TBInputOp *> input_ops;
@@ -3157,7 +3171,7 @@ int TaskRegister::register_moe_topk_softmax_sm100_task(
   code.e("    task_desc->output_ptrs[2],");
   code.e("    0,");
   code.e("    $,", num_experts);
-  code.e("    true);");
+  code.e("    $);", (params.empty() || params[0]) ? "true" : "false");
   return register_task_variant(TASK_MOE_TOPK_SOFTMAX_SM100, code.to_string());
 }
 
@@ -3645,7 +3659,7 @@ int TaskRegister::register_moe_linear_sm90_task(
 
 int TaskRegister::register_moe_topk_softmax_mi300_task(
     threadblock::Graph const &bgraph, std::vector<int> const &params) {
-  assert(params.size() == 0);
+  assert(params.empty() || params.size() == 3);
   int batch_size = 0, num_experts = 0, num_experts_per_tok = 0;
   std::vector<tb::TBInputOp *> input_ops;
   std::vector<tb::TBInputOp *> output_ops;
@@ -3673,10 +3687,12 @@ int TaskRegister::register_moe_topk_softmax_mi300_task(
   assert(input_ops[0]->output_tensors[0].dim[1] == num_experts);
   mirage::transpiler::CodeKeeper code;
   code.inc_indent();
-  code.e("kernel::topk_softmax_mi300_task_impl<hip_bfloat16, $, $, $>(",
+  code.e("kernel::topk_softmax_mi300_task_impl<hip_bfloat16, $, $, $, $, $>(",
          /*VPT=*/8,
          /*EXPERTS=*/num_experts,
-         /*BYTES_PER_LDG=*/16);
+         /*BYTES_PER_LDG=*/16,
+         (!params.empty() && params[1]) ? "true" : "false",
+         (!params.empty() && params[2]) ? num_experts_per_tok : 0);
   code.e("    task_desc->input_ptrs[0],");
   code.e("    task_desc->output_ptrs[0],");
   code.e("    $,", batch_size);
@@ -3685,7 +3701,7 @@ int TaskRegister::register_moe_topk_softmax_mi300_task(
   code.e("    task_desc->output_ptrs[2],");
   code.e("    0,");
   code.e("    $,", num_experts);
-  code.e("    true);");
+  code.e("    $);", (params.empty() || params[0]) ? "true" : "false");
   return register_task_variant(TASK_MOE_TOPK_SOFTMAX_MI300, code.to_string());
 }
 
@@ -3763,6 +3779,24 @@ int TaskRegister::register_moe_linear_mi300_task(
   } else {
     return register_task_variant(TASK_MOE_W2_LINEAR_MI300, code.to_string());
   }
+}
+
+int TaskRegister::register_residual_add_mi300_task(threadblock::Graph const &bgraph) {
+  assert(bgraph.operators.size() == 3);
+  int width = 0;
+  for (auto const &op : bgraph.operators) {
+    assert(op->op_type == type::TB_INPUT_OP);
+    auto *input = static_cast<tb::TBInputOp *>(op);
+    auto const &tile = input->output_tensors[0];
+    assert(tile.num_dims == 2 && tile.dim[0] == 1);
+    assert(tile.data_type == type::DT_BFLOAT16 && input->dtensor.layout == layout::DmemRowMajor);
+    assert(width == 0 || tile.dim[1] == width);
+    width = tile.dim[1];
+  }
+  mirage::transpiler::CodeKeeper code;
+  code.e("kernel::residual_add_mi300_task_impl<$>(task_desc->input_ptrs[0],", width);
+  code.e("    task_desc->input_ptrs[1], task_desc->output_ptrs[0]);");
+  return register_task_variant(TASK_RESIDUAL_ADD_MI300, code.to_string());
 }
 
 int TaskRegister::register_moe_mul_sum_add_mi300_task(

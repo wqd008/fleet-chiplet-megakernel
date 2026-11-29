@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 #pragma once
+#include "bf16_intermediates.cuh"
 #include "tasks/common/common_header.cuh"
 #include <hip/hip_bf16.h>
 
@@ -167,13 +168,13 @@ __device__ __forceinline__ void rms_norm_impl(void const *input_ptr,
       for (int i = 0; i < 4; i++) {
         float val = __bfloat162float(in_lo_arr[i]);
         float w = __bfloat162float(w_lo_arr[i]);
-        out_arr[i] = __float2bfloat16(val * rms_rcp * w);
+        out_arr[i] = __float2bfloat16(bf16_intermediate(val * rms_rcp) * w);
       }
       #pragma unroll
       for (int i = 0; i < 4; i++) {
         float val = __bfloat162float(in_hi_arr[i]);
         float w = __bfloat162float(w_hi_arr[i]);
-        out_arr[4 + i] = __float2bfloat16(val * rms_rcp * w);
+        out_arr[4 + i] = __float2bfloat16(bf16_intermediate(val * rms_rcp) * w);
       }
 
       // MI300X adaptation: plain stores instead of non-temporal (NT) stores.
@@ -200,7 +201,7 @@ __device__ __forceinline__ void rms_norm_impl(void const *input_ptr,
       for (int i = REMAINDER_START + threadIdx.x; i < HIDDEN_DIM; i += NUM_THREADS) {
         float val = __bfloat162float(d_input[i]);
         float w = __bfloat162float(d_weight[i]);
-        nt_store_bf16_hip(&d_output[i], __float2bfloat16(val * rms_rcp * w));
+        nt_store_bf16_hip(&d_output[i], __float2bfloat16(bf16_intermediate(val * rms_rcp) * w));
       }
     }
 

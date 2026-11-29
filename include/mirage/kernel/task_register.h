@@ -170,6 +170,7 @@ public:
   int register_moe_linear_mi300_task(threadblock::Graph const &bgraph,
                                      std::vector<int> const &params,
                                      bool w13_linear);
+  int register_residual_add_mi300_task(threadblock::Graph const &bgraph);
   int register_moe_mul_sum_add_mi300_task(threadblock::Graph const &bgraph,
                                           std::vector<int> const &params);
   // SM100 tasks

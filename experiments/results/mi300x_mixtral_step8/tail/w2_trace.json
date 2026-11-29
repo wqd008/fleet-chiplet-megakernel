@@ -1,0 +1,46 @@
+{
+  "matched_uninstrumented_logits": true,
+  "bitwise_equal": true,
+  "steps": [
+    {
+      "tensors": 387,
+      "elements": 27158400,
+      "differences": {}
+    },
+    {
+      "tensors": 387,
+      "elements": 3907200,
+      "differences": {}
+    },
+    {
+      "tensors": 387,
+      "elements": 3907200,
+      "differences": {}
+    },
+    {
+      "tensors": 387,
+      "elements": 3907200,
+      "differences": {}
+    },
+    {
+      "tensors": 387,
+      "elements": 3907200,
+      "differences": {}
+    },
+    {
+      "tensors": 387,
+      "elements": 3907200,
+      "differences": {}
+    },
+    {
+      "tensors": 387,
+      "elements": 3907200,
+      "differences": {}
+    },
+    {
+      "tensors": 387,
+      "elements": 3907200,
+      "differences": {}
+    }
+  ]
+}
