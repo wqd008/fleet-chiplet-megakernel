@@ -8,7 +8,9 @@ Mixtral 完整 decoder 的 batch 1 性能基线也已完成。W13 和 W2 可独�
 
 DeepSeekMoE-16B-base 已接入第 0 层稠密 FFN 和第 1 层共享/路由 MoE 的单层图。batch 1、8、32 均保留真实输入和官方 PyTorch 对照，路由专家核对了普通、gang 两种 W2。该单层结果为完整 decoder 的逐层验证提供了参照。[DeepSeek 前两层实测及复跑命令](../results/2026-11-29-MI300X-DeepSeekMoE-FFN/README.md)
 
-DeepSeekMoE 完整 28 层 decoder 已在 MI300X 上执行两条 prompt 各 8 步的生成。普通和 gang W2 的固定前缀 logits 逐位一致，均通过 16/16 步全词表门限。质数提示 greedy 全匹配，法国首都提示第 6 步在参考并列的两个候选中分叉。该模型尚待 prefill、decode 性能和分支 XCD 时间线对照。[完整 decoder 实测与分叉诊断](../results/2026-11-29-MI300X-DeepSeekMoE-decoder/README.md)
+DeepSeekMoE 完整 28 层 decoder 已在 MI300X 上执行两条 prompt 各 8 步的生成。普通和 gang W2 的固定前缀 logits 逐位一致，均通过 16/16 步全词表门限。质数提示 greedy 全匹配，法国首都提示第 6 步在参考并列的两个候选中分叉。[完整 decoder 实测与分叉诊断](../results/2026-11-29-MI300X-DeepSeekMoE-decoder/README.md)
+
+DeepSeekMoE 完整 decoder 的五组性能对照已完成。两条提示各生成 32 个新 token 时，五组完整 logits 逐位一致。单请求下未编入 gang 的全普通最快，prefill 13.42 ms、decode 12.65 ms/token、端到端 78.44 个新 token/s。已编入 gang 的四组中全开最快，decode 18.49 ms/token。报告给出共享和路由分支的物理 XCD 时间线、按 W2 分片事件计算的汇合等待，以及真正单行图的 top-6 分布。[性能报告、代码入口和原始数据](../results/2026-11-29-MI300X-DeepSeekMoE-gang-profiling/README.md)
 
 ## 第一个可交付结果：Mixtral 真实单层
 

@@ -10,7 +10,7 @@ import torch
 
 
 class BarrierCapture:
-    def __init__(self):
+    def __init__(self, model="mixtral"):
         self.lib = ctypes.CDLL(
             str(next(Path("permanent_output_dir").glob("*.so")).resolve())
         )
@@ -25,16 +25,24 @@ class BarrierCapture:
             171: "w2",
             175: "w2",
         }
-        layer = -1
+        first_moe, layers = (1, 28) if model == "deepseek" else (0, 32)
+        layer = first_moe - 1
         groups = {}
         for task in graph["all_tasks"]:
             stage = stages.get(task["task_type"])
+            if model == "deepseek" and stage == "silu":
+                if task["outputs"][0]["base_ptr"] != "expert_act":
+                    continue
             if not stage:
                 continue
             if stage == "router":
                 layer += 1
             groups.setdefault((layer, stage), set()).add(task["trigger_event"])
-        if len(groups) != 128:
+        if list(groups) != [
+            (i, s)
+            for i in range(first_moe, layers)
+            for s in ("router", "w13", "silu", "w2")
+        ]:
             raise ValueError("incomplete MoE stage sequence")
         if any(i >= len(graph["all_events"]) for ids in groups.values() for i in ids):
             raise ValueError("invalid event")
@@ -90,11 +98,11 @@ class BarrierCapture:
             raise ValueError("missing or unordered counter timestamps")
         ends = (self.ticks[self.ends] - self.ticks[0]) * self.ns_tick / 1000
         by_layer = []
-        for i in range(32):
+        for i, (layer, _) in enumerate(self.groups[::4]):
             router, w13, silu, w2 = ends[4 * i : 4 * i + 4]
             by_layer.append(
                 {
-                    "layer": i,
+                    "layer": layer,
                     "router_us": router,
                     "w13_us": w13,
                     "silu_us": silu,

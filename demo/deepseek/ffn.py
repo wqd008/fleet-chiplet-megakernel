@@ -35,7 +35,7 @@ def dense_ffn(mpk, x, w13, w2, gate_up, activation, output):
     mpk.linear_layer(activation, w2, output, (w2.dim(0) // 64, 1, 1), BLOCK)
 
 
-def moe_ffn(mpk, t, *, gang_w2, norm_topk_prob):
+def moe_ffn(mpk, t, *, gang_w2, norm_topk_prob, gang_w13=False):
     """Build both branches from x. Supply zero and routed separately to observe the routed sum."""
     dense_ffn(
         mpk,
@@ -58,15 +58,12 @@ def moe_ffn(mpk, t, *, gang_w2, norm_topk_prob):
     )
     batch, k = t["weights"].dim(0), t["weights"].dim(1)
     hidden = t["x"].dim(1)
-    mpk.moe_w13_linear_layer(
-        t["x"],
-        t["w13"],
-        t["slots"],
-        t["active"],
-        t["gate_up"],
-        (min(10, t["w13"].dim(0)), t["w13"].dim(1) // 64, 1),
-        BLOCK,
-    )
+    w13_args = (t["x"], t["w13"], t["slots"], t["active"], t["gate_up"])
+    if gang_w13:
+        mpk.gang_moe_w13_linear_layer(*w13_args)
+    else:
+        grid = (min(10, t["w13"].dim(0)), t["w13"].dim(1) // 64, 1)
+        mpk.moe_w13_linear_layer(*w13_args, grid, BLOCK)
     mpk.moe_silu_mul_layer(t["gate_up"], t["activation"], (batch, k, 1), BLOCK)
     args = (t["activation"], t["w2"], t["slots"], t["active"], t["down"])
     if gang_w2:

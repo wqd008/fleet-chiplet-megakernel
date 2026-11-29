@@ -142,8 +142,8 @@ def timings(r):
     return result
 
 
-def profile(folder):
-    meta = task_metadata(folder / "permanent_output_dir/task_graph.json")
+def profile(folder, *, metadata=task_metadata, stages=STAGES, layers=32, first_moe=0):
+    meta = metadata(folder / "permanent_output_dir/task_graph.json")
     profiles = []
     example = []
     for p in sorted(folder.glob("trace-*.npz")):
@@ -169,14 +169,14 @@ def profile(folder):
             masks = d["route_masks"][keep]
             routes = []
             for i in np.flatnonzero(masks):
-                layer = g[i] // len(STAGES) - 1
+                layer = g[i] // len(stages) - 1
                 routes.append([int(layer), int(masks[i]) & 255, int(masks[i]) >> 8])
-            if sorted(z[0] for z in routes) != list(range(32)):
+            if sorted(z[0] for z in routes) != list(range(first_moe, layers)):
                 raise ValueError("missing router records")
             # Per-layer, per-stage, per-physical-XCD intervals. Keep XCD span and
             # sum of worker execution time separately; dependency-queue waits are excluded.
             group = g * 8 + x
-            size = 34 * len(STAGES) * 8
+            size = (layers + 2) * len(stages) * 8
             lo = np.full(size, np.inf)
             hi = np.zeros(size)
             np.minimum.at(lo, group, a)
@@ -186,8 +186,8 @@ def profile(folder):
             idx = np.flatnonzero(n)
             rows = [
                 [
-                    int(j // 8 // len(STAGES) - 1),
-                    STAGES[j // 8 % len(STAGES)],
+                    int(j // 8 // len(stages) - 1),
+                    stages[j // 8 % len(stages)],
                     int(j % 8),
                     round(lo[j], 3),
                     round(hi[j], 3),
@@ -211,7 +211,7 @@ def profile(folder):
                 }
             )
             if trial == "0":
-                sel = np.flatnonzero(g // len(STAGES) - 1 == 21)
+                sel = np.flatnonzero(g // len(stages) - 1 == 21)
                 origin = a[sel].min()
                 example.append(
                     {
@@ -221,7 +221,7 @@ def profile(folder):
                             [
                                 int(w[i]),
                                 int(x[i]),
-                                STAGES[g[i] % len(STAGES)],
+                                stages[g[i] % len(stages)],
                                 int(ids[i]),
                                 round(a[i] - origin, 3),
                                 round(b[i] - origin, 3),

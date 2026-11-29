@@ -68,11 +68,14 @@ def main():
     p.add_argument("root", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--include-dispatch", action="store_true")
+    p.add_argument("--dispatch-only", nargs="+", choices=POLICIES)
     args = p.parse_args()
     result = {}
     cases = [("watch", policy) for policy in POLICIES]
     if args.include_dispatch:
         cases.extend([("dispatch", "compiled"), ("dispatch", "w13")])
+    if args.dispatch_only:
+        cases = [("dispatch", name) for name in args.dispatch_only]
     for capture, policy in cases:
         folder = args.root / capture / policy
         samples = json.loads((folder / "barriers.json").read_text())

@@ -117,6 +117,10 @@ def main():
         8,
         "xcd-one-row.png",
     )
+    write_perfetto(args.results / "layer21-decode-perfetto.json.gz", worker, LABELS)
+
+
+def write_perfetto(path, worker, labels):
     # One Perfetto process per mode and physical XCD, one thread track per worker.
     events = []
     for index, (mode, data) in enumerate(worker.items()):
@@ -128,7 +132,7 @@ def main():
                     "name": "process_name",
                     "pid": 8 * index + x,
                     "tid": 0,
-                    "args": {"name": f"{LABELS[mode]} / XCD {x}"},
+                    "args": {"name": f"{labels[mode]} / XCD {x}"},
                 }
             )
         for w, x, stage, task, a, b in rows:
@@ -143,9 +147,7 @@ def main():
                     "args": {"task": task},
                 }
             )
-    with gzip.open(
-        args.results / "layer21-decode-perfetto.json.gz", "wt", encoding="utf8"
-    ) as f:
+    with gzip.open(path, "wt", encoding="utf8") as f:
         json.dump(
             {"traceEvents": events, "displayTimeUnit": "ms"}, f, separators=(",", ":")
         )

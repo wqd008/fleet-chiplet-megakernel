@@ -81,6 +81,10 @@ def main():
     p.add_argument(
         "--backend", choices=("ordinary", "gang", "transformers"), required=True
     )
+    p.add_argument("--gang-w13", action="store_true", help="use gang routed W13")
+    p.add_argument(
+        "--no-gang-support", action="store_true", help="compile ordinary workers"
+    )
     p.add_argument("--prompt", action="append")
     p.add_argument("--max-new-tokens", type=int, default=8)
     p.add_argument("--prefill-chunk", type=int, default=8)
@@ -94,6 +98,10 @@ def main():
     args = p.parse_args()
     if min(args.max_new_tokens, args.prefill_chunk, args.page_size) < 1:
         p.error("lengths must be positive")
+    if args.no_gang_support and (args.backend == "gang" or args.gang_w13):
+        p.error("gang projections require gang support")
+    if args.backend == "transformers" and (args.gang_w13 or args.no_gang_support):
+        p.error("gang switches apply only to Fleet")
     ck = args.checkpoint.resolve()
     tokenizer = AutoTokenizer.from_pretrained(ck, local_files_only=True)
     texts = args.prompt or DEFAULT_PROMPTS
@@ -104,7 +112,7 @@ def main():
             model, ids, steps, eos, forced=forced
         )
     else:
-        os.environ["USE_GANG"] = "1"
+        os.environ["USE_GANG"] = str(int(not args.no_gang_support))
         from decoder import FleetDeepSeek
 
         model = FleetDeepSeek(
@@ -112,6 +120,7 @@ def main():
             max(map(len, prompts)) + args.max_new_tokens,
             args.page_size,
             min(args.prefill_chunk, max(map(len, prompts))),
+            gang_w13=args.gang_w13,
             gang_w2=args.backend == "gang",
         )
         generate = model.generate
@@ -156,6 +165,9 @@ def main():
     props = torch.cuda.get_device_properties(0)
     record = {
         "backend": args.backend,
+        "gang_w13": args.gang_w13,
+        "gang_w2": args.backend == "gang",
+        "gang_support": args.backend != "transformers" and not args.no_gang_support,
         "checkpoint": ck.name,
         "num_layers": model.config.num_hidden_layers,
         "vocabulary": model.config.vocab_size,

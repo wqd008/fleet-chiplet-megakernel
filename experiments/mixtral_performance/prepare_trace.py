@@ -19,6 +19,13 @@ def main():
         action="store_true",
         help="also time the scheduler's descriptor scan and queue dispatch",
     )
+    p.add_argument(
+        "--router-experts",
+        type=int,
+        choices=(8, 64),
+        default=8,
+        help="record two expert masks for 8 experts or two active counts for 64",
+    )
     args = p.parse_args()
     if args.dispatch and not args.scheduler_only:
         p.error("--dispatch requires --scheduler-only")
@@ -92,6 +99,27 @@ extern "C" int watch_dispatch(uint64_t *out) {
       probe_start=__builtin_amdgcn_s_memrealtime();
 """,
     )
+    router_probe = """        for (int e=0;e<8;e++)
+          for (int r=0;r<MPK_MAX_NUM_BATCHED_TOKENS;r++)
+            if (slots[e*MPK_MAX_NUM_BATCHED_TOKENS+r]) {
+              masks |= 1u << (8+e);
+              if (r<valid) masks |= 1u << e;
+            }"""
+    if args.router_experts == 64:
+        router_probe = """
+        unsigned active_valid=0, active_physical=0;
+        for (int e=0;e<64;e++) {
+          bool real=false, physical=false;
+          for (int r=0;r<MPK_MAX_NUM_BATCHED_TOKENS;r++) {
+            if (slots[e*MPK_MAX_NUM_BATCHED_TOKENS+r]) {
+              physical=true;
+              real |= r<valid;
+            }
+          }
+          active_valid += real;
+          active_physical += physical;
+        }
+        masks = active_valid | (active_physical<<8);"""
     before(
         "    // Trigger event\n",
         """
@@ -102,12 +130,7 @@ extern "C" int watch_dispatch(uint64_t *out) {
       if (task_desc->task_type==TASK_MOE_TOPK_SOFTMAX_MI300) {
         const int valid=config.qo_indptr_buffer[MPK_MAX_NUM_BATCHED_REQUESTS];
         const int *slots=(const int*)task_desc->output_ptrs[1];
-        for (int e=0;e<8;e++)
-          for (int r=0;r<MPK_MAX_NUM_BATCHED_TOKENS;r++)
-            if (slots[e*MPK_MAX_NUM_BATCHED_TOKENS+r]) {
-              masks |= 1u << (8+e);
-              if (r<valid) masks |= 1u << e;
-            }
+ROUTER_PROBE
       }
       if (ix<2048) mix_intervals[worker_id][ix]={probe_start,end,
         (uint32_t)get_task_position_index(task_ids[queue_pos]),
@@ -116,7 +139,7 @@ extern "C" int watch_dispatch(uint64_t *out) {
     }
 """,
     )
-    path.write_text(source)
+    path.write_text(source.replace("ROUTER_PROBE", router_probe))
 
 
 if __name__ == "__main__":

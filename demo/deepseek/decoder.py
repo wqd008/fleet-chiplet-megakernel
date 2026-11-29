@@ -20,6 +20,7 @@ class FleetDeepSeek(SingleRequestDecoder):
         chunk_size,
         *,
         gang_w2=False,
+        gang_w13=False,
         inspect_layers=False,
     ):
         cfg = SimpleNamespace(**json.loads((checkpoint / "config.json").read_text()))
@@ -211,7 +212,13 @@ class FleetDeepSeek(SingleRequestDecoder):
                         attach(gu, f"experts_w13_{i}"),
                         attach(w2, f"experts_w2_{i}"),
                     )
-                    moe_ffn(mpk, t, gang_w2=gang_w2, norm_topk_prob=cfg.norm_topk_prob)
+                    moe_ffn(
+                        mpk,
+                        t,
+                        gang_w2=gang_w2,
+                        gang_w13=gang_w13,
+                        norm_topk_prob=cfg.norm_topk_prob,
+                    )
                 mpk.residual_add_layer(merged, res, out)
                 x = out
             if inspect_layers:

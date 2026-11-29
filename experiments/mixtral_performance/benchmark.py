@@ -1,4 +1,4 @@
-"""Measure the full, single-request Mixtral decoder on one MI300X."""
+"""Measure the full, single-request MoE decoder on one MI300X."""
 
 import argparse
 import hashlib
@@ -15,9 +15,7 @@ from safetensors.torch import load, save_file
 from transformers import AutoTokenizer
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "demo/mixtral"))
-from decoder import FleetMixtral
-from generate import DEFAULT_PROMPTS
+
 
 # (compile gang support, W13 gang task, W2 gang task)
 POLICIES = {
@@ -63,6 +61,7 @@ def digest(t):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("checkpoint", type=Path)
+    p.add_argument("--model", choices=("mixtral", "deepseek"), default="mixtral")
     p.add_argument("policy", choices=POLICIES)
     p.add_argument("--repeats", type=int, default=7)
     p.add_argument("--warmup", type=int, default=2)
@@ -89,10 +88,28 @@ def main():
         p.error("need at least 8 predictions, one warmup and one repeat")
     support, w13, w2 = POLICIES[args.policy]
     os.environ["USE_GANG"] = str(int(support))
+    sys.path.insert(0, str(ROOT / "demo" / args.model))
+    from generate import DEFAULT_PROMPTS
+
+    if args.model == "deepseek":
+        from decoder import FleetDeepSeek as Decoder
+
+        archive = ROOT / "docs/results/2026-11-29-MI300X-DeepSeekMoE-decoder"
+        keys = json.loads((archive / "results.json").read_text())["tensor_keys"][
+            "ordinary"
+        ]
+        ref = load(lzma.decompress((archive / "logits.safetensors.xz").read_bytes()))
+        archived = [ref[keys[f"free{i}"]] for i in range(len(DEFAULT_PROMPTS))]
+    else:
+        from decoder import FleetMixtral as Decoder
+
+        archive = ROOT / "experiments/results/mi300x_mixtral_step8/fleet.safetensors.xz"
+        ref = load(lzma.decompress(archive.read_bytes()))
+        archived = [ref[f"prompt{i}"] for i in range(len(DEFAULT_PROMPTS))]
     tokenizer = AutoTokenizer.from_pretrained(args.checkpoint, local_files_only=True)
     ids = [tokenizer.encode(t) for t in DEFAULT_PROMPTS]
     chunk = 1 if args.single_row_trace else max(map(len, ids))
-    model = FleetMixtral(
+    model = Decoder(
         args.checkpoint,
         max(map(len, ids)) + args.steps,
         8,
@@ -100,8 +117,6 @@ def main():
         gang_w2=w2,
         gang_w13=w13,
     )
-    saved = ROOT / "experiments/results/mi300x_mixtral_step8/fleet.safetensors.xz"
-    ref = load(lzma.decompress(saved.read_bytes()))
     records = []
     full = {}
     for i, prompt in enumerate(ids):
@@ -109,7 +124,7 @@ def main():
         assert scores.isfinite().all() and scores.argmax(-1).tolist() == gen
         name = f"prompt{i}"
         full[name] = scores
-        old = ref[name]
+        old = archived[i]
         records.append(
             {
                 "text": DEFAULT_PROMPTS[i],
@@ -126,7 +141,7 @@ def main():
         if args.barriers:
             from barriers import BarrierCapture
 
-            capture = BarrierCapture()
+            capture = BarrierCapture(args.model)
         else:
             capture = Capture(
                 model.mpk.num_workers,
@@ -160,6 +175,7 @@ def main():
     task_types = Counter(t["task_type"] for t in graph["all_tasks"])
     props = torch.cuda.get_device_properties(0)
     result = {
+        "model": args.model,
         "policy": args.policy,
         "gang_support": support,
         "gang_w13": w13,
