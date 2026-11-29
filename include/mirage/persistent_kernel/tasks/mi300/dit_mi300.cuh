@@ -104,6 +104,20 @@ __device__ __forceinline__ void
   }
 }
 
+// Shard pointers start at token 32*x of image zero. Preserve the original
+// image stride and invoke precisely the ordinary M x 64 tile (including bias).
+template <typename T, int M, int K, int N>
+__device__ __forceinline__ void dit_gang_linear(
+    void const *ap, void const *wp, void const *bp, void *op, int tile) {
+  int col = (tile % (N / 64)) * 64;
+  int row_tile = tile / (N / 64);
+  int row = (row_tile / (32 / M)) * 256 + (row_tile % (32 / M)) * M;
+  dit_linear<T, M, K, N>((T const *)ap + row * K,
+                         (T const *)wp + col * K,
+                         (T const *)bp + col,
+                         (T *)op + row * N + col);
+}
+
 template <typename T>
 __device__ __forceinline__ void dit_patch(void const *ip, void *op, int p) {
   int i = threadIdx.x;

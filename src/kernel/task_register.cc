@@ -3792,6 +3792,7 @@ int TaskRegister::register_dit_task(std::string const &name,
       {"dit_time", {1, 0}},
       {"dit_condition", {3, 0}},
       {"dit_linear", {3, 3}},
+      {"dit_gang_linear", {3, 3}},
       {"dit_silu", {1, 0}},
       {"dit_add_pos", {2, 0}},
       {"dit_norm", {2, 1}},
@@ -3822,6 +3823,10 @@ int TaskRegister::register_dit_task(std::string const &name,
   }
   if (name == "dit_attn") {
     call += ",task_desc->task_metadata.kv_idx";
+  }
+  if (name == "dit_gang_linear") {
+    assert((params[0] == 16 || params[0] == 32) && params[2] % 64 == 0);
+    return register_task_variant(TASK_GANG_DIT_LINEAR_MI300, call + ",tile_idx);");
   }
   return register_task_variant(TASK_DIT_MI300, call + ");");
 }

@@ -16,6 +16,8 @@ DiT-XL/2-256 的 28 层 FP32 去噪前向已在 batch 1、4 与官方 PyTorch �
 
 DiT BF16 权重与激活、FP32 累加的 28 层版本也已在 MI300X 实测。batch 1、4 的固定输入前向均通过同精度对照，8 步自由采样仍有条件样本超过 5% 相对 L2 门限。报告附同机 FP32 计时、两种精度的逐步 latent 和逐算子回放。[BF16 性能与采样对照](../results/2026-11-29-MI300X-DiT-BF16/README.md)
 
+DiT-XL/2-256 的 BF16 chiplet 调度对照已覆盖完整 28 层：QKV 与两次 MLP 投影独立启用 gang。两种 batch 均以全开最快，完整去噪前向分别为 42.03 和 137.35 ms；测试输出与普通调度逐位一致。[五组计时与物理 XCD 时间线](../results/2026-11-30-MI300X-DiT-gang-profiling/README.md)
+
 ## 两个模型应选哪组 Fleet 性能基线
 
 下表给出同一 MI300X 上两条短提示各生成 32 个新 token 时的 decode 延迟，单位为 ms/token，取七轮中位数。表中的 W13 和 W2 均指路由专家投影。

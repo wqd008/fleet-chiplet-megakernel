@@ -2,6 +2,8 @@
 
 完整 28 层去噪网络采用 BF16 权重与激活、FP32 累加。在实际网络 batch 1 和 4 下，固定输入的噪声预测与学习方差均通过同精度 PyTorch 对照。按下文逐样本 5% 的标准，八步自由采样在 B1 和 B4 下均有超限样本。两种精度都使用 Fleet 的普通 worker 调度。加速比比较两种精度的整图实现。[同机对比与逐样本结果](comparison.json) · [FP32 原始报告](../2026-11-29-MI300X-DiT-XL-2-256/README.md)
 
+QKV 和 MLP 投影的物理 XCD 调度已有单独的五组对照，含逐位验证与 worker 时间线。[BF16 chiplet 调度对照](../2026-11-30-MI300X-DiT-gang-profiling/README.md)
+
 ## 去噪前向性能
 
 | 实际网络 batch | 本轮 FP32 中位数（七次范围），ms | BF16 中位数（七次范围），ms | FP32 / BF16 | FP32 → BF16 图像/秒 |

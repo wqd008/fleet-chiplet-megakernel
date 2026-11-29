@@ -1,0 +1,42 @@
+{
+  "batch": 1,
+  "blocks": 28,
+  "dtype": "bfloat16",
+  "policy": "plain",
+  "gang_support": false,
+  "gang_qkv": false,
+  "gang_mlp": false,
+  "checkpoint_sha256": "9ec1876e4c03471bca126663a30e2d1b20610b6d2f87850a39a36f25cc685521",
+  "gpu": "AMD Instinct MI300X VF",
+  "torch": "2.12.0+rocm7.14.0",
+  "hip": "7.14.60850",
+  "workers": 296,
+  "launch_ms": [
+    44.61110305786133,
+    44.6550407409668,
+    44.21183776855469,
+    44.72195053100586,
+    44.785980224609375,
+    44.5505256652832,
+    44.0731201171875
+  ],
+  "median_ms": 44.61110305786133,
+  "archived_output_bitwise_equal": true,
+  "trace": {
+    "descriptors": 141515,
+    "gang_descriptors": 0,
+    "worker_intervals": 141515,
+    "physical_xcds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "span_ms": 33.53158171503003,
+    "time_unit_ns_per_tick": 10.021902402402402
+  }
+}

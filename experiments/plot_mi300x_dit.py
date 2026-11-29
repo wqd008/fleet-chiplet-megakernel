@@ -19,7 +19,7 @@ def main():
     with np.load(path / "trace-0-1.npz") as d, np.load(
         path / "trace-nodes.npz"
     ) as nodes:
-        keep = d["kind"] == 186
+        keep = np.isin(d["kind"], (186, 187))
         idx = nodes["task_node"][d["task"][keep]]
         layer = nodes["layer"][idx]
         op = nodes["operator"][idx]

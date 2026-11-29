@@ -1,5 +1,7 @@
 """Fleet FP32/BF16 DiT-XL/2-256 denoiser for gfx942, using the original DiT state dict."""
 
+import os
+
 import torch
 from mirage.core import CyTBGraph
 from mirage.kernel import TBGraph
@@ -20,11 +22,25 @@ class FleetDiT:
     With all blocks it is the [batch, 8, 32, 32] denoiser output in NCHW order.
     """
 
-    def __init__(self, state, batch=1, layers=28, inspect=False, dtype=torch.float32):
+    def __init__(
+        self,
+        state,
+        batch=1,
+        layers=28,
+        inspect=False,
+        dtype=torch.float32,
+        *,
+        gang_qkv=False,
+        gang_mlp=False,
+    ):
         if not 1 <= batch <= 4 or not 1 <= layers <= 28:
             raise ValueError("expected batch 1–4 and 1–28 blocks")
         if dtype not in (torch.float32, torch.bfloat16):
             raise ValueError("DiT supports float32 and bfloat16")
+        if (gang_qkv or gang_mlp) and os.environ.get("USE_GANG", "0") != "1":
+            raise ValueError(
+                "DiT gang projections require USE_GANG=1 before compilation"
+            )
         self.dtype = dtype
         self.batch = batch
         self.runtime = SingleRequestDecoder(1, 1, 1)
@@ -61,7 +77,7 @@ class FleetDiT:
             self.mpk.kn_graph.register_task(tb, "dit_" + op, list(params))
             return output
 
-        def linear(x, prefix, rows, k, n):
+        def linear(x, prefix, rows, k, n, gang=False):
             m = 1 if rows == 1 else 16
             if batch * (rows // m) * (n // min(n, 64)) > 4096:
                 m = 32
@@ -70,6 +86,20 @@ class FleetDiT:
                 # gfx942 MIOpen patch Conv2d stores before bias: round to
                 # nearest for B1, truncate for the measured B4 IGEMM kernel.
                 params += (2 if batch == 4 else 1,)
+            if gang:
+                stripe = (1, -1, -1)
+                return task(
+                    "gang_linear",
+                    (8, 1, 1),
+                    [
+                        (x, stripe),
+                        (weight(prefix + ".weight", (n, k)), ALL),
+                        (weight(prefix + ".bias"), ALL),
+                    ],
+                    (batch, rows, n),
+                    stripe,
+                    params,
+                )
             return task(
                 "linear",
                 (batch, rows // m, n // min(n, 64)),
@@ -120,7 +150,7 @@ class FleetDiT:
             prefix = f"blocks.{i}."
             mod = linear(c, prefix + "adaLN_modulation.1", 1, 1152, 6912)
             n = task("norm", tokens, [(x, ROW), (mod, IMAGE)], hidden, ROW, (0,))
-            qkv = linear(n, prefix + "attn.qkv", 256, 1152, 3456)
+            qkv = linear(n, prefix + "attn.qkv", 256, 1152, 3456, gang_qkv)
             attn = task(
                 "attn",
                 (batch, 64, 16),
@@ -134,9 +164,9 @@ class FleetDiT:
                 "gate", tokens, [(x, ROW), (proj, ROW), (mod, IMAGE)], hidden, ROW, (2,)
             )
             n = task("norm", tokens, [(x, ROW), (mod, IMAGE)], hidden, ROW, (3,))
-            ff = linear(n, prefix + "mlp.fc1", 256, 1152, 4608)
+            ff = linear(n, prefix + "mlp.fc1", 256, 1152, 4608, gang_mlp)
             ff = task("gelu", tokens, [(ff, ROW)], (batch, 256, 4608), ROW)
-            ff = linear(ff, prefix + "mlp.fc2", 256, 4608, 1152)
+            ff = linear(ff, prefix + "mlp.fc2", 256, 4608, 1152, gang_mlp)
             x = task(
                 "gate",
                 tokens,
