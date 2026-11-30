@@ -14,7 +14,7 @@
 
 batch 1 全开比普通版少 12.46 ms（−4.06%），比编入但关闭少 30.96 ms（−9.51%）。batch 4 全开比普通版多 60.84 ms（+5.63%），比编入但关闭多 18.97 ms（+1.69%）。只考虑编入 gang 的四种构建，batch 4 的最低中位数出现在仅 MLP 配置。仅 MLP 和仅 QKV 的样本范围重叠。[普通 B1](b1-plain/result.json) · [全开 B1](b1-both/result.json) · [普通 B4](b4-plain/result.json) · [全开 B4](b4-both/result.json)
 
-全开将 B1 的整图任务描述符数量从 492,253 降至 299,389，B4 从 1,009,774 降至 784,654。B4 的延迟仍然上升。此次测量给出了整图耗时和任务数。区分调度器分发、投影执行和下游等待各自的贡献还需要 512 版的时间线。[各配置任务数](task-counts.json)
+全开将 B1 的整图任务描述符数量从 492,253 降至 299,389，B4 从 1,009,774 降至 784,654。B4 的延迟仍然上升。后续的 B4 时间线将主要回退定位在 QKV 全部完成至 attention 全部完成的区间，28 层合计增加 63.49 ms。[各配置任务数](task-counts.json) · [B4 物理 XCD 时间线与阶段计时](../2026-11-30-MI300X-DiT-512-B4-XCD/README.md)
 
 五种策略在固定输入与扰动输入上均和当轮普通版逐元素 BF16 位相同，每次计时结束也检查了固定输出。两种 batch 各自的 `ref-b*/forward.safetensors` 保存了输入与普通 Fleet、官方 PyTorch 输出。逐策略的 `outputs.safetensors` 保存了两个测试输入的输出。[逐组核对记录](comparison.json)
 

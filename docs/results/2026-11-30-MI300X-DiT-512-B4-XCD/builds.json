@@ -1,0 +1,128 @@
+{
+  "plain": {
+    "clean": {
+      "metadata": {
+        "group_segment_fixed_size": 6112,
+        "private_segment_fixed_size": 64,
+        "sgpr_count": 106,
+        "vgpr_count": 171,
+        "sgpr_spill_count": 125,
+        "vgpr_spill_count": 0
+      },
+      "graph_sha256": "2123a1b7ce59d9e0d6b8620ab7a1a05db5932af623f38ad66b797867c62bb75d",
+      "worker_sha256": "50f15d5b5bcbb6997259484b729a05b053c4393fe6f584e984711b37e1b4366e",
+      "instructions": 9288
+    },
+    "trace": {
+      "metadata": {
+        "group_segment_fixed_size": 6112,
+        "private_segment_fixed_size": 64,
+        "sgpr_count": 106,
+        "vgpr_count": 244,
+        "sgpr_spill_count": 115,
+        "vgpr_spill_count": 0
+      },
+      "graph_sha256": "2123a1b7ce59d9e0d6b8620ab7a1a05db5932af623f38ad66b797867c62bb75d",
+      "worker_sha256": "070df56397e93d0bf25244337ecd15acc69fdba0ce19f0173bfa78be4e57ebff",
+      "instructions": 9450
+    },
+    "dispatch": {
+      "metadata": {
+        "group_segment_fixed_size": 6112,
+        "private_segment_fixed_size": 64,
+        "sgpr_count": 106,
+        "vgpr_count": 171,
+        "sgpr_spill_count": 125,
+        "vgpr_spill_count": 0
+      },
+      "graph_sha256": "2123a1b7ce59d9e0d6b8620ab7a1a05db5932af623f38ad66b797867c62bb75d",
+      "worker_sha256": "7db5ad336d737615982be9ae20b2054d344a555f68c61983fe40fe5a61e3b13b",
+      "instructions": 9288
+    },
+    "scheduler_worker_normalized_isa_equal": true
+  },
+  "compiled": {
+    "clean": {
+      "metadata": {
+        "group_segment_fixed_size": 6128,
+        "private_segment_fixed_size": 64,
+        "sgpr_count": 106,
+        "vgpr_count": 174,
+        "sgpr_spill_count": 154,
+        "vgpr_spill_count": 0
+      },
+      "graph_sha256": "2123a1b7ce59d9e0d6b8620ab7a1a05db5932af623f38ad66b797867c62bb75d",
+      "worker_sha256": "c1d575a8572aeb3fe05db6e89b752a43b5000e66c1062a47e1986bae68d21321",
+      "instructions": 9901
+    },
+    "trace": {
+      "metadata": {
+        "group_segment_fixed_size": 6128,
+        "private_segment_fixed_size": 64,
+        "sgpr_count": 106,
+        "vgpr_count": 246,
+        "sgpr_spill_count": 158,
+        "vgpr_spill_count": 0
+      },
+      "graph_sha256": "2123a1b7ce59d9e0d6b8620ab7a1a05db5932af623f38ad66b797867c62bb75d",
+      "worker_sha256": "f5efb8dd4514adb5845bcd1d21f4accbbae769db9e9dbbb377ebb7c1ebb50ffe",
+      "instructions": 10101
+    },
+    "dispatch": {
+      "metadata": {
+        "group_segment_fixed_size": 6128,
+        "private_segment_fixed_size": 64,
+        "sgpr_count": 106,
+        "vgpr_count": 174,
+        "sgpr_spill_count": 154,
+        "vgpr_spill_count": 0
+      },
+      "graph_sha256": "2123a1b7ce59d9e0d6b8620ab7a1a05db5932af623f38ad66b797867c62bb75d",
+      "worker_sha256": "3d14e45f210eb683a7dba95edaba0002cb8b91b90ebd3c15abfffb13efba98c8",
+      "instructions": 9901
+    },
+    "scheduler_worker_normalized_isa_equal": true
+  },
+  "both": {
+    "clean": {
+      "metadata": {
+        "group_segment_fixed_size": 6128,
+        "private_segment_fixed_size": 64,
+        "sgpr_count": 106,
+        "vgpr_count": 172,
+        "sgpr_spill_count": 126,
+        "vgpr_spill_count": 0
+      },
+      "graph_sha256": "c9fad063e07a09c0a5deaf514f021eaf2ef0a734dcfda8764c884eef1c4c6677",
+      "worker_sha256": "7db1df46edc166b432acbc4a085cf1c4a4dcdd9fbad28a1ae813bd356ea26494",
+      "instructions": 9801
+    },
+    "trace": {
+      "metadata": {
+        "group_segment_fixed_size": 6128,
+        "private_segment_fixed_size": 64,
+        "sgpr_count": 106,
+        "vgpr_count": 252,
+        "sgpr_spill_count": 135,
+        "vgpr_spill_count": 0
+      },
+      "graph_sha256": "c9fad063e07a09c0a5deaf514f021eaf2ef0a734dcfda8764c884eef1c4c6677",
+      "worker_sha256": "257a4aa58f91429704b909d9f49f5a21df1b856b73f63753889ccb024cf006e2",
+      "instructions": 10114
+    },
+    "dispatch": {
+      "metadata": {
+        "group_segment_fixed_size": 6128,
+        "private_segment_fixed_size": 64,
+        "sgpr_count": 106,
+        "vgpr_count": 172,
+        "sgpr_spill_count": 126,
+        "vgpr_spill_count": 0
+      },
+      "graph_sha256": "c9fad063e07a09c0a5deaf514f021eaf2ef0a734dcfda8764c884eef1c4c6677",
+      "worker_sha256": "8e2af1aa3cd23f6cd2f4d866e6ba79d92f216950e429508fb647eed1401d169b",
+      "instructions": 9801
+    },
+    "scheduler_worker_normalized_isa_equal": true
+  }
+}

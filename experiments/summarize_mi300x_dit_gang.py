@@ -18,8 +18,8 @@ def same_bf16_bits(a, b):
     )
 
 
-def trace_summary(path):
-    with np.load(path / "trace-0-1.npz") as d, np.load(
+def trace_summary(path, trial=0):
+    with np.load(path / f"trace-{trial}-1.npz") as d, np.load(
         path / "trace-nodes.npz"
     ) as nodes:
         keep = np.isin(d["kind"], (186, 187))

@@ -31,15 +31,19 @@ def main():
     probes = p.add_mutually_exclusive_group()
     probes.add_argument("--trace", action="store_true")
     probes.add_argument("--dispatch", action="store_true")
+    p.add_argument("--probe-trials", type=int, default=1, help="full worker captures")
+    p.add_argument("--stage-events", action="store_true", help="observe decoder-block completion counters with dispatch")
     args = p.parse_args()
+    if args.probe_trials < 1 or (args.stage_events and not args.dispatch):
+        p.error("positive --probe-trials required; --stage-events requires --dispatch")
     meta = json.loads((args.baseline / "result.json").read_text())
     batch = meta["batch"]
     if (
         meta["dtype"] != "bfloat16"
         or meta["blocks"] != 28
-        or ((args.trace or args.dispatch) and batch != 1)
+        or batch not in (1, 4)
     ):
-        p.error("expected a full BF16 baseline; traces support batch 1")
+        p.error("expected a full BF16 baseline at batch 1 or 4")
     with args.checkpoint.open("rb") as f:
         assert hashlib.file_digest(f, "sha256").hexdigest() == meta["checkpoint_sha256"]
     if args.alternate == "last-patch" and not meta["passed"]:
@@ -112,11 +116,11 @@ def main():
         "archived_output_bitwise_equal": True,
     }
     if args.trace:
-        result["trace"] = capture_forward(model, z, t, y)
+        result["trace"] = capture_forward(model, z, t, y, trials=args.probe_trials)
         if not torch.equal(model.output, expected):
             raise ValueError("instrumented output differs")
     if args.dispatch:
-        result["dispatch"] = capture_dispatch(model)
+        result["dispatch"] = capture_dispatch(model, stages=args.stage_events)
     Path("result.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     print(args.policy, batch, result["median_ms"], flush=True)
 

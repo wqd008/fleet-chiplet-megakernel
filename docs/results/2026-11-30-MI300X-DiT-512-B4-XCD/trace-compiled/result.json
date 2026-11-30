@@ -1,0 +1,103 @@
+{
+  "batch": 4,
+  "blocks": 28,
+  "image_size": 512,
+  "tokens": 1024,
+  "dtype": "bfloat16",
+  "policy": "compiled",
+  "gang_support": true,
+  "gang_qkv": false,
+  "gang_mlp": false,
+  "checkpoint_sha256": "21eb44f14a72d7476b0e29a1c1cb78ec0f311c98740351952b0a0ba681513510",
+  "gpu": "AMD Instinct MI300X VF",
+  "torch": "2.12.0+rocm7.14.0",
+  "hip": "7.14.60850",
+  "workers": 296,
+  "launch_ms": [
+    1177.930908203125,
+    1171.2713623046875,
+    1164.54833984375,
+    1165.0672607421875,
+    1167.495361328125,
+    1174.1309814453125,
+    1167.2220458984375
+  ],
+  "median_ms": 1167.495361328125,
+  "archived_output_bitwise_equal": true,
+  "trace": {
+    "descriptors": 1009772,
+    "gang_descriptors": 0,
+    "worker_intervals": 1009772,
+    "physical_xcds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "span_ms": 1069.2572900473874,
+    "time_unit_ns_per_tick": 10.02200871578783,
+    "trials": [
+      {
+        "descriptors": 1009772,
+        "gang_descriptors": 0,
+        "worker_intervals": 1009772,
+        "physical_xcds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "span_ms": 1069.2572900473874,
+        "time_unit_ns_per_tick": 10.02200871578783
+      },
+      {
+        "descriptors": 1009772,
+        "gang_descriptors": 0,
+        "worker_intervals": 1009772,
+        "physical_xcds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "span_ms": 1069.45712890118,
+        "time_unit_ns_per_tick": 10.02200871578783
+      },
+      {
+        "descriptors": 1009772,
+        "gang_descriptors": 0,
+        "worker_intervals": 1009772,
+        "physical_xcds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "span_ms": 1069.5285557572975,
+        "time_unit_ns_per_tick": 10.02200871578783
+      }
+    ],
+    "launch_ms": [
+      1168.6944580078125,
+      1168.9794921875,
+      1168.892333984375
+    ],
+    "capacity": 4096
+  }
+}

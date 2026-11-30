@@ -26,7 +26,11 @@ def main():
         default=8,
         help="record two expert masks for 8 experts or two active counts for 64",
     )
+    p.add_argument("--interval-capacity", type=int, default=2048, help="records per worker")
+    p.add_argument("--watch-capacity", type=int, default=2048, help="completion events per run")
     args = p.parse_args()
+    if min(args.interval_capacity, args.watch_capacity) < 1:
+        p.error("probe capacities must be positive")
     if args.dispatch and not args.scheduler_only:
         p.error("--dispatch requires --scheduler-only")
     args.output.mkdir(parents=True, exist_ok=True)
@@ -48,7 +52,8 @@ def main():
     if args.scheduler_only:
         before(
             "__device__ __forceinline__ void execute_scheduler(",
-            Path(__file__).with_name("scheduler_watch.inc").read_text(),
+            f"#define MIX_WATCH_CAPACITY {args.watch_capacity}\n"
+            + Path(__file__).with_name("scheduler_watch.inc").read_text(),
         )
         before("  // CANNOT use syncthreads below", "  observe_expert_events(config);")
         if args.dispatch:
@@ -77,7 +82,8 @@ extern "C" int watch_dispatch(uint64_t *out) {
 
     before(
         "__device__ __forceinline__ void execute_worker(",
-        (Path(__file__).with_name("xcd_trace.inc")).read_text(),
+        f"#define MIX_INTERVAL_CAPACITY {args.interval_capacity}\n"
+        + Path(__file__).with_name("xcd_trace.inc").read_text(),
     )
     before(
         "  worker_queues[0] = config.worker_queues[worker_id];",
@@ -132,7 +138,7 @@ extern "C" int watch_dispatch(uint64_t *out) {
         const int *slots=(const int*)task_desc->output_ptrs[1];
 ROUTER_PROBE
       }
-      if (ix<2048) mix_intervals[worker_id][ix]={probe_start,end,
+      if (ix<mix_capacity) mix_intervals[worker_id][ix]={probe_start,end,
         (uint32_t)get_task_position_index(task_ids[queue_pos]),
         (uint32_t)task_desc->task_type | (masks<<16)};
       mix_counts[worker_id]=ix+1;
