@@ -22,6 +22,8 @@ DiT-XL/2-512 的 1024-token、28 层 BF16 去噪前向已在新 MI300X 上完成
 
 DiT-512 的 batch 4 物理 XCD 时间线已完成。三种策略覆盖 28 层、8 个 XCD，复测全普通 1086.44 ms、QKV 与 MLP 全开 1141.52 ms。全开时四张图共用一个 QKV 完成事件，attention 失去按图提前启动的机会。独立 scheduler 观测显示，28 层从 QKV 完成到 attention 完成合计多用 63.49 ms。[三组时间线、原始事件与归因范围](../results/2026-11-30-MI300X-DiT-512-B4-XCD/README.md)
 
+DiT-512 的 BF16 八步采样与到最终 latent 的计时已完成。全普通和 QKV、MLP 全开的轨迹逐位相同。对照同精度 PyTorch，三个条件样本都在第 2 步首次超出 5%。B1 全开最快（4.742 s），B4 普通最快（8.690 s），两者均为两种已测 Fleet 策略间的比较。VAE 解码尚未计时。[八步逐样本对照与端到端计时](../results/2026-11-30-MI300X-DiT-512-sampling/README.md)
+
 ## 两个模型应选哪组 Fleet 性能基线
 
 下表给出同一 MI300X 上两条短提示各生成 32 个新 token 时的 decode 延迟，单位为 ms/token，取七轮中位数。表中的 W13 和 W2 均指路由专家投影。

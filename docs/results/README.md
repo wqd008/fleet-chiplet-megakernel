@@ -29,6 +29,7 @@
 | 256，BF16 与同机 FP32 性能，八步 CFG 采样的误差 | [BF16 性能与轨迹](2026-11-29-MI300X-DiT-BF16/README.md) · [首次超限的逐步归因](2026-11-29-MI300X-DiT-BF16/sampling-attribution/README.md) |
 | 256，QKV 和 MLP 独立开关 gang | [五种调度的延迟和物理 XCD 时间线](2026-11-30-MI300X-DiT-gang-profiling/README.md) |
 | 512，1024 个图像 token，batch 1、4 | [完整去噪前向、数值验证和五种策略](2026-11-30-MI300X-DiT-XL-2-512/README.md) |
+| 512，八步 CFG 采样和到最终 latent 的墙钟时间 | [逐样本轨迹、同输入回放和三种实现的延迟](2026-11-30-MI300X-DiT-512-sampling/README.md) · [原始计时与逐步误差](2026-11-30-MI300X-DiT-512-sampling/summary.json) |
 | 512，为什么 batch 4 全开 gang 变慢 | [八个 XCD 的时间线与阶段计时](2026-11-30-MI300X-DiT-512-B4-XCD/README.md) · [可缩放的第 13 层 Perfetto 时间线](2026-11-30-MI300X-DiT-512-B4-XCD/block13-perfetto.json.gz) |
 
 ## 原始数据、代码和早期记录

@@ -2,6 +2,8 @@
 
 同一张 MI300X 上，512 版 batch 1 的最快策略是 QKV 与 MLP 全开，294.68 ms。batch 4 的最快策略是普通调度，1081.24 ms。此前 256 版两个 batch 均由全开取得最低延迟。两个分辨率各自的策略排名来自同一实例内的对比，两次实验使用不同实例。[512 版逐策略汇总](comparison.json) · [256 版实测](../2026-11-30-MI300X-DiT-gang-profiling/README.md)
 
+八步采样实验沿用这份权重和归档输入，给出从初始 latent 到最终 latent 的墙钟延迟，并跟踪每个条件样本与 PyTorch 的差异。[DiT-512 八步采样与端到端计时](../2026-11-30-MI300X-DiT-512-sampling/README.md)
+
 ## 完整去噪延迟
 
 | 配置 | batch 1 中位数（范围），ms | batch 4 中位数（范围），ms |

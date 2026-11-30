@@ -32,6 +32,24 @@ def difference(actual, expected):
     }
 
 
+def guided_denoiser(denoise, batch, forward_with_cfg):
+    """Apply official CFG at the requested physical network batch."""
+    def forward(z, t, y):
+        if batch == 1:
+            return torch.cat(
+                [
+                    denoise(zz, tt, yy).clone()
+                    for zz, tt, yy in zip(
+                        z.split(1), t.split(1), y.split(1), strict=True
+                    )
+                ]
+            )
+        return denoise(z, t, y)
+
+    adapter = SimpleNamespace(forward=forward)
+    return lambda z, t, **kw: forward_with_cfg(adapter, z, t, **kw)
+
+
 def check_sample(
     model,
     fleet,
@@ -54,24 +72,9 @@ def check_sample(
 
     # Run the original three-channel CFG formula in both paths. With a physical
     # batch of one, a conditional and an unconditional launch serve each step.
-    def guided(denoise):
-        def forward(z, t, y):
-            if batch == 1:
-                return torch.cat(
-                    [
-                        denoise(zz, tt, yy).clone()
-                        for zz, tt, yy in zip(
-                            z.split(1), t.split(1), y.split(1), strict=True
-                        )
-                    ]
-                )
-            return denoise(z, t, y)
-
-        adapter = SimpleNamespace(forward=forward)
-        return lambda z, t, **kw: type(model).forward_with_cfg(adapter, z, t, **kw)
-
-    ref_guided = guided(lambda z, t, y: model(z.to(fleet.dtype), t, y))
-    fleet_guided = guided(fleet)
+    ref_guided = guided_denoiser(lambda z, t, y: model(z.to(fleet.dtype), t, y),
+                                 batch, type(model).forward_with_cfg)
+    fleet_guided = guided_denoiser(fleet, batch, type(model).forward_with_cfg)
     inputs = []
 
     def record(z, t, **kwargs):
