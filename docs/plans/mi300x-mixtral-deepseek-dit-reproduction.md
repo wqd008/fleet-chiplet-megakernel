@@ -33,6 +33,8 @@ DiT-512 的 batch 4 物理 XCD 时间线已完成。三种策略覆盖 28 层、
 
 在 W13 已开的条件下再打开 W2，Mixtral 的 decode 延迟增加 26.9%，DeepSeekMoE 降低 1.0%。DeepSeekMoE 全开的延迟比编入但不开启低 8.7%，比未编入 gang 的全普通高 46.2%。后续比较新框架在此负载上的端到端性能，可分别采用 Mixtral 的只开 W13 和 DeepSeekMoE 的全普通作为各自最快的 Fleet 对照；分析调度策略本身时，可用同一模型编入 gang 但不开启的结果作参照。[Mixtral 逐组数据](../results/2026-11-29-MI300X-Mixtral-gang-profiling/summary.json) · [DeepSeekMoE 逐组数据](../results/2026-11-29-MI300X-DeepSeekMoE-gang-profiling/summary.json)
 
+完整 decoder 的并发 batch 8、32 已补测，两个模型均覆盖五种路由专家调度。在两条短提示交错组批、每请求生成 32 个新 token 的设置中，两种并发度下全普通均有最高吞吐。Mixtral 分别为 91.39、124.24 token/s，DeepSeekMoE 分别为 533.82、848.72 token/s。DeepSeekMoE 在 batch 32 开启 W2 gang 会改变两条提示的自由生成轨迹，报告另列五种策略沿同一批 token 前缀的计时。[多请求计时、数值对照与复跑入口](../results/2026-11-30-MI300X-MoE-multibatch/README.md)
+
 ## 第一个可交付结果：Mixtral 真实单层
 
 2026-11-29 已完成这个里程碑。第 0 层的普通和 gang W2 在 batch 1、8、32 均已通过真机对照。下列步骤保留为原始计划。[Mixtral 单层实测报告](../results/2026-11-29-MI300X-Mixtral-layer0.md)

@@ -1,0 +1,42 @@
+{
+  "transformers": [
+    {
+      "prompt": 0,
+      "common_input_steps": 11,
+      "first_different_token": 11,
+      "fleet_id": 5679,
+      "reference_id": 3340,
+      "max_l2": 0.009246880188584328,
+      "max_peak": 0.014000000432133675
+    },
+    {
+      "prompt": 1,
+      "common_input_steps": 32,
+      "first_different_token": null,
+      "fleet_id": null,
+      "reference_id": null,
+      "max_l2": 0.07235588133335114,
+      "max_peak": 0.051500000059604645
+    }
+  ],
+  "fleet": [
+    {
+      "prompt": 0,
+      "common_input_steps": 32,
+      "first_different_token": null,
+      "fleet_id": null,
+      "reference_id": null,
+      "max_l2": 0.0,
+      "max_peak": 0.0
+    },
+    {
+      "prompt": 1,
+      "common_input_steps": 32,
+      "first_different_token": null,
+      "fleet_id": null,
+      "reference_id": null,
+      "max_l2": 0.0,
+      "max_peak": 0.0
+    }
+  ]
+}
