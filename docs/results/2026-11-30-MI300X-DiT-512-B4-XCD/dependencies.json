@@ -1,0 +1,50 @@
+{
+  "plain": {
+    "attn_qkv->attn": {
+      "dependency_events": 4,
+      "images_per_event_range": [
+        1,
+        1
+      ]
+    },
+    "mlp_fc1->gelu": {
+      "dependency_events": 32,
+      "images_per_event_range": [
+        1,
+        1
+      ]
+    },
+    "mlp_fc2->gate": {
+      "dependency_events": 128,
+      "images_per_event_range": [
+        1,
+        1
+      ]
+    },
+    "attention_output_groups_per_image": 32
+  },
+  "both": {
+    "attn_qkv->attn": {
+      "dependency_events": 1,
+      "images_per_event_range": [
+        4,
+        4
+      ]
+    },
+    "mlp_fc1->gelu": {
+      "dependency_events": 8,
+      "images_per_event_range": [
+        4,
+        4
+      ]
+    },
+    "mlp_fc2->gate": {
+      "dependency_events": 8,
+      "images_per_event_range": [
+        4,
+        4
+      ]
+    },
+    "attention_output_groups_per_image": 32
+  }
+}

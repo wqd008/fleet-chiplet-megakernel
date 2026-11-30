@@ -1,0 +1,22 @@
+{
+  "1": {
+    "round": {
+      "relative_l2": 7.384388709397172e-07,
+      "mismatches": 1
+    },
+    "truncate": {
+      "relative_l2": 0.0040764762088656425,
+      "mismatches": 377433
+    }
+  },
+  "4": {
+    "round": {
+      "relative_l2": 0.004097145516425371,
+      "mismatches": 1511228
+    },
+    "truncate": {
+      "relative_l2": 9.06701473013527e-07,
+      "mismatches": 5
+    }
+  }
+}

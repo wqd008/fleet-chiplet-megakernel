@@ -1,4 +1,4 @@
-"""Fleet graph for a single-request, BF16 Mixtral decoder on MI300X."""
+"""Fleet graph for a paged BF16 Mixtral decoder on MI300X."""
 import json
 from contextlib import ExitStack
 
@@ -8,17 +8,17 @@ from transformers import MixtralConfig
 from transformers.models.mixtral.modeling_mixtral import MixtralRotaryEmbedding
 
 import mirage as mi
-from mirage.mpk.single_request import SingleRequestDecoder
+from mirage.mpk.single_request import PagedDecoder
 
 
-class FleetMixtral(SingleRequestDecoder):
-    def __init__(self, checkpoint, capacity, page_size, chunk_size, gang_w2, trace=None, *, gang_w13=False):
+class FleetMixtral(PagedDecoder):
+    def __init__(self, checkpoint, capacity, page_size, chunk_size, gang_w2, trace=None, *, gang_w13=False, batch_size=1):
         self.config = cfg = MixtralConfig.from_pretrained(checkpoint, local_files_only=True)
         if cfg.model_type != "mixtral" or cfg.hidden_act != "silu":
             raise ValueError("expected a Mixtral checkpoint with SiLU experts")
         if capacity > cfg.max_position_embeddings or (cfg.sliding_window and capacity > cfg.sliding_window):
             raise ValueError("requested sequence exceeds the supported full-attention window")
-        super().__init__(capacity, page_size, chunk_size, trace)
+        super().__init__(capacity, page_size, chunk_size, trace, batch_size=batch_size)
         pages, meta, mpk = self.num_pages, self.meta, self.mpk
         device = torch.device("cuda")
         # The compiled runtime holds raw pointers. Keep every attached tensor alive.
@@ -83,7 +83,7 @@ class FleetMixtral(SingleRequestDecoder):
                 cache_shape = (pages, page_size, kv, dim)
                 mpk.paged_attention_layer(qkv, attach(empty(*cache_shape), f"k_cache_{i}"),
                                           attach(empty(*cache_shape), f"v_cache_{i}"), None, None,
-                                          cos, sin, attn, (1, kv, 1), block)
+                                          cos, sin, attn, (batch_size, kv, 1), block)
                 mpk.linear_with_residual_layer(attn, weight(prefix + "self_attn.o_proj.weight"), x,
                                                residual, (hidden // 64, 1, 1), block)
                 mpk.rmsnorm_layer(residual, weight(prefix + "post_attention_layernorm.weight"), ffn_norm,

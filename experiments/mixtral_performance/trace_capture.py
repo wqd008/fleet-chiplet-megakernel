@@ -19,8 +19,9 @@ class Capture:
         lib.mix_clock.argtypes = [ctypes.POINTER(ctypes.c_uint64)]
         self.workers = workers
         self.capture_steps = capture_steps
+        self.capacity = lib.mix_interval_capacity() if hasattr(lib, "mix_interval_capacity") else 2048
         self.rec = np.zeros(
-            (304, 2048),
+            (304, self.capacity),
             dtype=[("a", "<u8"), ("b", "<u8"), ("task", "<u4"), ("kind", "<u4")],
         )
         self.count = np.zeros(304, np.uint32)
@@ -58,9 +59,9 @@ class Capture:
             self.rec.ctypes.data, self.count.ctypes.data, self.xcd.ctypes.data
         ):
             raise RuntimeError("interval capture failed")
-        if self.count.max() > 2048 or not self.count[: self.workers].all():
+        if self.count.max() > self.capacity or not self.count[: self.workers].all():
             raise ValueError("incomplete worker trace")
-        w, j = np.nonzero(np.arange(2048) < self.count[:, None])
+        w, j = np.nonzero(np.arange(self.capacity) < self.count[:, None])
         r = self.rec[w, j]
         if (r["b"] < r["a"]).any() or set(self.xcd[w]) != set(range(8)):
             raise ValueError("invalid interval or XCD coverage")

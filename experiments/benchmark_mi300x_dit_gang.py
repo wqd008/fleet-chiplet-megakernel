@@ -27,20 +27,27 @@ def main():
         help="archived b1-bf16 or b4-bf16 directory",
     )
     p.add_argument("--policy", choices=POLICIES, required=True)
+    p.add_argument("--alternate", choices=("trajectory", "last-patch"), default="trajectory")
     probes = p.add_mutually_exclusive_group()
     probes.add_argument("--trace", action="store_true")
     probes.add_argument("--dispatch", action="store_true")
+    p.add_argument("--probe-trials", type=int, default=1, help="full worker captures")
+    p.add_argument("--stage-events", action="store_true", help="observe decoder-block completion counters with dispatch")
     args = p.parse_args()
+    if args.probe_trials < 1 or (args.stage_events and not args.dispatch):
+        p.error("positive --probe-trials required; --stage-events requires --dispatch")
     meta = json.loads((args.baseline / "result.json").read_text())
     batch = meta["batch"]
     if (
         meta["dtype"] != "bfloat16"
         or meta["blocks"] != 28
-        or ((args.trace or args.dispatch) and batch != 1)
+        or batch not in (1, 4)
     ):
-        p.error("expected a full BF16 baseline; traces support batch 1")
+        p.error("expected a full BF16 baseline at batch 1 or 4")
     with args.checkpoint.open("rb") as f:
         assert hashlib.file_digest(f, "sha256").hexdigest() == meta["checkpoint_sha256"]
+    if args.alternate == "last-patch" and not meta["passed"]:
+        p.error("the forward-only reference must pass the PyTorch checks")
     qkv = args.policy in ("qkv", "both")
     mlp = args.policy in ("mlp", "both")
     os.environ["USE_GANG"] = str(int(args.policy != "plain"))
@@ -48,19 +55,24 @@ def main():
     model = FleetDiT(state, batch, 28, dtype=torch.bfloat16, gang_qkv=qkv, gang_mlp=mlp)
     del state
     data = load_file(args.baseline / "forward.safetensors", device="cuda:0")
-    traj = load_file(args.baseline / "trajectory.safetensors", device="cuda:0")
     z, t, y = (data[k] for k in ("latent", "timestep", "class_id"))
     expected = data["fleet_output"]
     # Alternate inputs exercise conditional/null paths and output-buffer reuse.
     # Save outputs outside timing: cross-policy comparisons use a fresh plain run.
-    sampled_z = traj["official"][0]
-    half = sampled_z[: len(sampled_z) // 2]
-    sample = torch.cat([half, half])
     cases = [("fixed", z, t, y)]
-    for idx, (zz, yy) in enumerate(
-        zip(sample.split(batch), traj["labels"].split(batch), strict=True)
-    ):
-        cases.append((f"step2_{idx}", zz, torch.full_like(yy, 856), yy))
+    if args.alternate == "last-patch":
+        changed = z.clone()
+        changed[:, :, -2:, -2:] += 1.0
+        cases.append(("last_patch", changed, t, y))
+    else:
+        traj = load_file(args.baseline / "trajectory.safetensors", device="cuda:0")
+        sampled_z = traj["official"][0]
+        half = sampled_z[: len(sampled_z) // 2]
+        sample = torch.cat([half, half])
+        for idx, (zz, yy) in enumerate(
+            zip(sample.split(batch), traj["labels"].split(batch), strict=True)
+        ):
+            cases.append((f"step2_{idx}", zz, torch.full_like(yy, 856), yy))
     outputs = {}
     for name, xx, tt, yy in cases:
         out = model(xx, tt, yy).clone()
@@ -87,6 +99,8 @@ def main():
     result = {
         "batch": batch,
         "blocks": 28,
+        "image_size": z.shape[-1] * 8,
+        "tokens": (z.shape[-1] // 2) ** 2,
         "dtype": "bfloat16",
         "policy": args.policy,
         "gang_support": args.policy != "plain",
@@ -102,11 +116,11 @@ def main():
         "archived_output_bitwise_equal": True,
     }
     if args.trace:
-        result["trace"] = capture_forward(model, z, t, y)
+        result["trace"] = capture_forward(model, z, t, y, trials=args.probe_trials)
         if not torch.equal(model.output, expected):
             raise ValueError("instrumented output differs")
     if args.dispatch:
-        result["dispatch"] = capture_dispatch(model)
+        result["dispatch"] = capture_dispatch(model, stages=args.stage_events)
     Path("result.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     print(args.policy, batch, result["median_ms"], flush=True)
 

@@ -18,6 +18,10 @@ DiT BF16 权重与激活、FP32 累加的 28 层版本也已在 MI300X 实测。
 
 DiT-XL/2-256 的 BF16 chiplet 调度对照已覆盖完整 28 层：QKV 与两次 MLP 投影独立启用 gang。两种 batch 均以全开最快，完整去噪前向分别为 42.03 和 137.35 ms；测试输出与普通调度逐位一致。[五组计时与物理 XCD 时间线](../results/2026-11-30-MI300X-DiT-gang-profiling/README.md)
 
+DiT-XL/2-512 的 1024-token、28 层 BF16 去噪前向已在新 MI300X 上完成。batch 1 和 4 通过同精度 PyTorch 对照，五种调度在固定和扰动输入上逐位一致。batch 1 全开最快（294.68 ms），batch 4 全普通最快（1081.24 ms），全开耗时 1142.08 ms。[512 版计时、误差与复跑入口](../results/2026-11-30-MI300X-DiT-XL-2-512/README.md)
+
+DiT-512 的 batch 4 物理 XCD 时间线已完成。三种策略覆盖 28 层、8 个 XCD，复测全普通 1086.44 ms、QKV 与 MLP 全开 1141.52 ms。全开时四张图共用一个 QKV 完成事件，attention 失去按图提前启动的机会。独立 scheduler 观测显示，28 层从 QKV 完成到 attention 完成合计多用 63.49 ms。[三组时间线、原始事件与归因范围](../results/2026-11-30-MI300X-DiT-512-B4-XCD/README.md)
+
 ## 两个模型应选哪组 Fleet 性能基线
 
 下表给出同一 MI300X 上两条短提示各生成 32 个新 token 时的 decode 延迟，单位为 ms/token，取七轮中位数。表中的 W13 和 W2 均指路由专家投影。
@@ -28,6 +32,8 @@ DiT-XL/2-256 的 BF16 chiplet 调度对照已覆盖完整 28 层：QKV 与两次
 | DeepSeekMoE-16B | **12.65** | 20.26 | 18.68 | 20.04 | 18.49 |
 
 在 W13 已开的条件下再打开 W2，Mixtral 的 decode 延迟增加 26.9%，DeepSeekMoE 降低 1.0%。DeepSeekMoE 全开的延迟比编入但不开启低 8.7%，比未编入 gang 的全普通高 46.2%。后续比较新框架在此负载上的端到端性能，可分别采用 Mixtral 的只开 W13 和 DeepSeekMoE 的全普通作为各自最快的 Fleet 对照；分析调度策略本身时，可用同一模型编入 gang 但不开启的结果作参照。[Mixtral 逐组数据](../results/2026-11-29-MI300X-Mixtral-gang-profiling/summary.json) · [DeepSeekMoE 逐组数据](../results/2026-11-29-MI300X-DeepSeekMoE-gang-profiling/summary.json)
+
+完整 decoder 的并发 batch 8、32 已补测，两个模型均覆盖五种路由专家调度。在两条短提示交错组批、每请求生成 32 个新 token 的设置中，两种并发度下全普通均有最高吞吐。Mixtral 分别为 91.39、124.24 token/s，DeepSeekMoE 分别为 533.82、848.72 token/s。DeepSeekMoE 在 batch 32 开启 W2 gang 会改变两条提示的自由生成轨迹，报告另列五种策略沿同一批 token 前缀的计时。[多请求计时、数值对照与复跑入口](../results/2026-11-30-MI300X-MoE-multibatch/README.md)
 
 ## 第一个可交付结果：Mixtral 真实单层
 

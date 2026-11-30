@@ -1,14 +1,14 @@
 // Sample completion counters on the second wave of scheduler block 0.
 // The worker's sources, task dispatch and shared-memory allocation are untouched.
-__device__ int watch_ids[2048], watch_count;
-__device__ uint64_t watch_ticks[2048], watch_stamp;
+__device__ int watch_ids[MIX_WATCH_CAPACITY], watch_count;
+__device__ uint64_t watch_ticks[MIX_WATCH_CAPACITY], watch_stamp;
 __global__ void watch_take_stamp() { watch_stamp=__builtin_amdgcn_s_memrealtime(); }
 extern "C" int watch_clock(uint64_t *out) {
   watch_take_stamp<<<1,1>>>();
   return hipMemcpyFromSymbol(out,HIP_SYMBOL(watch_stamp),sizeof(*out))!=hipSuccess;
 }
 extern "C" int watch_configure(const int *ids,int n) {
-  if (n<0 || n>2048) return 1;
+  if (n<0 || n>MIX_WATCH_CAPACITY) return 1;
   if (n && hipMemcpyToSymbol(HIP_SYMBOL(watch_ids),ids,n*sizeof(int))!=hipSuccess) return 2;
   return hipMemcpyToSymbol(HIP_SYMBOL(watch_count),&n,sizeof(n))!=hipSuccess;
 }

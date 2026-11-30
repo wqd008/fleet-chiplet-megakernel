@@ -18,8 +18,8 @@ def same_bf16_bits(a, b):
     )
 
 
-def trace_summary(path):
-    with np.load(path / "trace-0-1.npz") as d, np.load(
+def trace_summary(path, trial=0):
+    with np.load(path / f"trace-{trial}-1.npz") as d, np.load(
         path / "trace-nodes.npz"
     ) as nodes:
         keep = np.isin(d["kind"], (186, 187))
@@ -111,7 +111,10 @@ def trace_summary(path):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    root = p.parse_args().root
+    p.add_argument("--forward-only", action="store_true",
+                   help="use ref-b1/ref-b4 from this run and summarize uninstrumented timing")
+    args = p.parse_args()
+    root = args.root
     result = {"batch": {}, "trace": {}}
     for batch in (1, 4):
         data = {}
@@ -121,6 +124,8 @@ def main():
             / "docs/results/2026-11-29-MI300X-DiT-BF16"
             / f"b{batch}-bf16/forward.safetensors"
         )
+        if args.forward_only:
+            archive = root / f"ref-b{batch}" / "forward.safetensors"
         assert same_bf16_bits(baseline["fixed"], load_file(archive)["fleet_output"])
         for policy in POLICIES:
             path = root / f"b{batch}-{policy}"
@@ -141,7 +146,7 @@ def main():
                 v["median_ms"] / data["compiled"]["median_ms"] - 1
             )
         result["batch"][batch] = data
-    for policy in POLICIES:
+    for policy in (() if args.forward_only else POLICIES):
         path = root / f"trace-{policy}"
         t = trace_summary(path)
         for op in PROJECTIONS:

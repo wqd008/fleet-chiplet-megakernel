@@ -1,0 +1,114 @@
+{
+  "batch": 4,
+  "image_size": 512,
+  "tokens": 1024,
+  "blocks": 28,
+  "dtype": "bfloat16",
+  "sampler_tolerance": 0.05,
+  "sampler_same_input": [],
+  "sampler_network_calls_per_step": 1,
+  "torch": "2.12.0+rocm7.14.0",
+  "gpu": "AMD Instinct MI300X VF",
+  "checkpoint_sha256": "21eb44f14a72d7476b0e29a1c1cb78ec0f311c98740351952b0a0ba681513510",
+  "t": [
+    724,
+    415,
+    103,
+    999
+  ],
+  "y": [
+    207,
+    360,
+    1000,
+    1000
+  ],
+  "seed": 314,
+  "checks": {
+    "attention0": {
+      "relative_l2": 0.0005164850736036897,
+      "max_item_relative_l2": 0.0005762999644502997,
+      "max_abs": 0.00390625
+    },
+    "block0": {
+      "relative_l2": 0.0003533839189913124,
+      "max_item_relative_l2": 0.00045799094368703663,
+      "max_abs": 1.0
+    },
+    "block13": {
+      "relative_l2": 0.003903572214767337,
+      "max_item_relative_l2": 0.005267700180411339,
+      "max_abs": 4.0
+    },
+    "block27": {
+      "relative_l2": 0.006860489025712013,
+      "max_item_relative_l2": 0.011258705519139767,
+      "max_abs": 32.0
+    },
+    "epsilon": {
+      "relative_l2": 0.004048972390592098,
+      "max_item_relative_l2": 0.007878155447542667,
+      "max_abs": 0.03125
+    },
+    "variance": {
+      "relative_l2": 0.007088901475071907,
+      "max_item_relative_l2": 0.019925905391573906,
+      "max_abs": 0.015625
+    }
+  },
+  "changed_last_patch": {
+    "attention0": {
+      "relative_l2": 0.0005216695717535913,
+      "max_item_relative_l2": 0.0005845635896548629,
+      "max_abs": 0.00390625
+    },
+    "block0": {
+      "relative_l2": 0.00034333954681642354,
+      "max_item_relative_l2": 0.0004038604092784226,
+      "max_abs": 1.0
+    },
+    "block13": {
+      "relative_l2": 0.004211755469441414,
+      "max_item_relative_l2": 0.006054027937352657,
+      "max_abs": 6.0
+    },
+    "block27": {
+      "relative_l2": 0.007059477269649506,
+      "max_item_relative_l2": 0.01168106123805046,
+      "max_abs": 32.0
+    },
+    "epsilon": {
+      "relative_l2": 0.004141373094171286,
+      "max_item_relative_l2": 0.008231264539062977,
+      "max_abs": 0.0390625
+    },
+    "variance": {
+      "relative_l2": 0.007190173491835594,
+      "max_item_relative_l2": 0.02083176001906395,
+      "max_abs": 0.015625
+    }
+  },
+  "first_query_delta": {
+    "relative_l2": 0.055395402014255524,
+    "max_item_relative_l2": 0.19119639694690704,
+    "max_abs": 0.00390625
+  },
+  "first_query_delta_norm": 0.1457972526550293,
+  "reference_delta_norm": 0.1456547975540161,
+  "tolerance": 0.05,
+  "launch_ms": [
+    1072.0721435546875,
+    1089.732177734375,
+    1083.6610107421875,
+    1078.863525390625,
+    1069.9559326171875,
+    1076.94921875,
+    1082.4937744140625
+  ],
+  "median_ms": 1078.863525390625,
+  "sampling_steps": 0,
+  "sampling_seed": 79,
+  "cfg": 4.0,
+  "sampler_wall_ms": null,
+  "sampling_trajectory": [],
+  "passed": true
+}

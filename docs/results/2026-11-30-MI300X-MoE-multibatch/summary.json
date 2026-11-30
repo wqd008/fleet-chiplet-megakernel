@@ -1,0 +1,1000 @@
+{
+  "deepseek-b8": {
+    "plain": {
+      "metrics": {
+        "prefill_ms": 95.41166496276855,
+        "decode_ms_per_step": 12.287796143562563,
+        "new_tokens_per_s": 533.8234199331921
+      },
+      "decode_range_ms": [
+        12.26739748062626,
+        12.294030866315287
+      ],
+      "hf_fixed_passed": 64,
+      "hf_fixed_total": 64,
+      "hf_max_l2": 0.015945715829730034,
+      "hf_max_peak": 0.018433179706335068,
+      "fixed_top1_matches": 60,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 8,
+      "graph_sha256": "026d3fa577d38a114b29314208b58a44f4e5578041db3d5eee9513465be11c70",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 456,
+        "120": 7131,
+        "116": 3584,
+        "108": 896,
+        "118": 1324,
+        "185": 224,
+        "172": 27,
+        "170": 11880,
+        "171": 6912,
+        "173": 1728,
+        "110": 800,
+        "111": 1
+      }
+    },
+    "compiled": {
+      "metrics": {
+        "prefill_ms": 152.54166221618652,
+        "decode_ms_per_step": 19.566619626937374,
+        "new_tokens_per_s": 335.66206275684516
+      },
+      "decode_range_ms": [
+        19.55549572360131,
+        19.578779405163182
+      ],
+      "hf_fixed_passed": 64,
+      "hf_fixed_total": 64,
+      "hf_max_l2": 0.015945715829730034,
+      "hf_max_peak": 0.018433179706335068,
+      "fixed_top1_matches": 60,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 8,
+      "graph_sha256": "026d3fa577d38a114b29314208b58a44f4e5578041db3d5eee9513465be11c70",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 456,
+        "120": 7131,
+        "116": 3584,
+        "108": 896,
+        "118": 1324,
+        "185": 224,
+        "172": 27,
+        "170": 11880,
+        "171": 6912,
+        "173": 1728,
+        "110": 800,
+        "111": 1
+      }
+    },
+    "w13": {
+      "metrics": {
+        "prefill_ms": 140.86113929748535,
+        "decode_ms_per_step": 18.504068805325417,
+        "new_tokens_per_s": 356.58817846058247
+      },
+      "decode_range_ms": [
+        18.485213310487808,
+        18.51550797493227
+      ],
+      "hf_fixed_passed": 64,
+      "hf_fixed_total": 64,
+      "hf_max_l2": 0.015945715829730034,
+      "hf_max_peak": 0.018433179706335068,
+      "fixed_top1_matches": 60,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 8,
+      "graph_sha256": "b168d018ea63384949beddb7f22b3e0cba6ae53eff51bab56fbad2495ae9fdda",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 456,
+        "120": 7131,
+        "116": 3584,
+        "108": 896,
+        "118": 1324,
+        "185": 224,
+        "172": 27,
+        "174": 216,
+        "171": 6912,
+        "173": 1728,
+        "110": 800,
+        "111": 1
+      }
+    },
+    "w2": {
+      "metrics": {
+        "prefill_ms": 151.2154083251953,
+        "decode_ms_per_step": 19.34865822330598,
+        "new_tokens_per_s": 339.33673345470606
+      },
+      "decode_range_ms": [
+        19.33460223290228,
+        19.367276345529863
+      ],
+      "hf_fixed_passed": 64,
+      "hf_fixed_total": 64,
+      "hf_max_l2": 0.015945715829730034,
+      "hf_max_peak": 0.018433179706335068,
+      "fixed_top1_matches": 60,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 8,
+      "graph_sha256": "37d4c4a66ee7ae12c24564a79cb7516059fd2452f57444c4c725cc80d0eb4e53",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 456,
+        "120": 7131,
+        "116": 3584,
+        "108": 896,
+        "118": 1324,
+        "185": 224,
+        "172": 27,
+        "170": 11880,
+        "175": 216,
+        "173": 1728,
+        "110": 800,
+        "111": 1
+      }
+    },
+    "both": {
+      "metrics": {
+        "prefill_ms": 139.92288208007812,
+        "decode_ms_per_step": 18.360981541295207,
+        "new_tokens_per_s": 359.3197074649692
+      },
+      "decode_range_ms": [
+        18.337302977038966,
+        18.36539662268854
+      ],
+      "hf_fixed_passed": 64,
+      "hf_fixed_total": 64,
+      "hf_max_l2": 0.015945715829730034,
+      "hf_max_peak": 0.018433179706335068,
+      "fixed_top1_matches": 60,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 8,
+      "graph_sha256": "f5c09242d3a90d12ac6d3fbe22d1981c029908a4558b40168b447fe241b7faa5",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 456,
+        "120": 7131,
+        "116": 3584,
+        "108": 896,
+        "118": 1324,
+        "185": 224,
+        "172": 27,
+        "174": 216,
+        "175": 216,
+        "173": 1728,
+        "110": 800,
+        "111": 1
+      }
+    }
+  },
+  "deepseek-b32": {
+    "plain": {
+      "metrics": {
+        "prefill_ms": 237.51807403564453,
+        "decode_ms_per_step": 31.12968543268019,
+        "new_tokens_per_s": 848.7187779040386
+      },
+      "decode_range_ms": [
+        31.10684444058326,
+        31.144093913416707
+      ],
+      "hf_fixed_passed": 256,
+      "hf_fixed_total": 256,
+      "hf_max_l2": 0.02293306030333042,
+      "hf_max_peak": 0.028139811009168625,
+      "fixed_top1_matches": 256,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 0,
+      "graph_sha256": "08df8128fb71354800c6ac107a9ca8d400d687d7364fc2bd0479f44f214b125d",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 1824,
+        "120": 7131,
+        "116": 14336,
+        "108": 896,
+        "118": 5212,
+        "185": 896,
+        "172": 27,
+        "170": 11880,
+        "171": 6912,
+        "173": 6912,
+        "110": 800,
+        "111": 1
+      }
+    },
+    "compiled": {
+      "metrics": {
+        "prefill_ms": 498.5515899658203,
+        "decode_ms_per_step": 65.2074228102161,
+        "new_tokens_per_s": 405.7054545072208
+      },
+      "decode_range_ms": [
+        65.1609264496834,
+        65.23304539342081
+      ],
+      "hf_fixed_passed": 256,
+      "hf_fixed_total": 256,
+      "hf_max_l2": 0.02293306030333042,
+      "hf_max_peak": 0.028139811009168625,
+      "fixed_top1_matches": 256,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 0,
+      "graph_sha256": "08df8128fb71354800c6ac107a9ca8d400d687d7364fc2bd0479f44f214b125d",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 1824,
+        "120": 7131,
+        "116": 14336,
+        "108": 896,
+        "118": 5212,
+        "185": 896,
+        "172": 27,
+        "170": 11880,
+        "171": 6912,
+        "173": 6912,
+        "110": 800,
+        "111": 1
+      }
+    },
+    "w13": {
+      "metrics": {
+        "prefill_ms": 476.41881561279297,
+        "decode_ms_per_step": 63.34904184649068,
+        "new_tokens_per_s": 418.8974339074633
+      },
+      "decode_range_ms": [
+        63.287963251913745,
+        63.39073008875693
+      ],
+      "hf_fixed_passed": 256,
+      "hf_fixed_total": 256,
+      "hf_max_l2": 0.02293306030333042,
+      "hf_max_peak": 0.028139811009168625,
+      "fixed_top1_matches": 256,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 0,
+      "graph_sha256": "afb58f0d4f08321cf5cf0479e7ee863bcb6c4b29bb8f9a98249466c80c96b6b4",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 1824,
+        "120": 7131,
+        "116": 14336,
+        "108": 896,
+        "118": 5212,
+        "185": 896,
+        "172": 27,
+        "174": 216,
+        "171": 6912,
+        "173": 6912,
+        "110": 800,
+        "111": 1
+      }
+    },
+    "w2": {
+      "metrics": {
+        "prefill_ms": 358.89929580688477,
+        "decode_ms_per_step": 45.17892357610887,
+        "new_tokens_per_s": 580.6491239864611
+      },
+      "decode_range_ms": [
+        45.1570913253292,
+        45.19587941323557
+      ],
+      "hf_fixed_passed": 256,
+      "hf_fixed_total": 256,
+      "hf_max_l2": 0.015945717692375183,
+      "hf_max_peak": 0.018433179706335068,
+      "fixed_top1_matches": 240,
+      "same_as_plain": {
+        "free": {
+          "bitwise": false,
+          "max_abs": 9.625,
+          "max_step_relative_l2": 0.28113171458244324
+        },
+        "fixed": {
+          "bitwise": false,
+          "max_abs": 0.71875,
+          "max_step_relative_l2": 0.016801757737994194
+        }
+      },
+      "greedy_equal_to_plain": false,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 32,
+      "graph_sha256": "54b42f5da3eb004474e634b339078541041af47c3e90f72544d17564b14ffa60",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 1824,
+        "120": 7131,
+        "116": 14336,
+        "108": 896,
+        "118": 5212,
+        "185": 896,
+        "172": 27,
+        "170": 11880,
+        "175": 216,
+        "173": 6912,
+        "110": 800,
+        "111": 1
+      }
+    },
+    "both": {
+      "metrics": {
+        "prefill_ms": 339.3865737915039,
+        "decode_ms_per_step": 43.74899870349515,
+        "new_tokens_per_s": 602.5136946655659
+      },
+      "decode_range_ms": [
+        43.725043635214526,
+        43.761406806207475
+      ],
+      "hf_fixed_passed": 256,
+      "hf_fixed_total": 256,
+      "hf_max_l2": 0.015945717692375183,
+      "hf_max_peak": 0.018433179706335068,
+      "fixed_top1_matches": 240,
+      "same_as_plain": {
+        "free": {
+          "bitwise": false,
+          "max_abs": 9.625,
+          "max_step_relative_l2": 0.28113171458244324
+        },
+        "fixed": {
+          "bitwise": false,
+          "max_abs": 0.71875,
+          "max_step_relative_l2": 0.016801757737994194
+        }
+      },
+      "greedy_equal_to_plain": false,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 32,
+      "graph_sha256": "eb2ec40b6bc494bd8b51f363f6f524faa43dab3a03d37bc2ffec174c921759ec",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 1824,
+        "120": 7131,
+        "116": 14336,
+        "108": 896,
+        "118": 5212,
+        "185": 896,
+        "172": 27,
+        "174": 216,
+        "175": 216,
+        "173": 6912,
+        "110": 800,
+        "111": 1
+      }
+    }
+  },
+  "mixtral-b8": {
+    "plain": {
+      "metrics": {
+        "prefill_ms": 571.6208114624023,
+        "decode_ms_per_step": 71.84410390546245,
+        "new_tokens_per_s": 91.38545469400394
+      },
+      "decode_range_ms": [
+        71.80072932089529,
+        71.8506614931168
+      ],
+      "hf_fixed_passed": 60,
+      "hf_fixed_total": 64,
+      "hf_max_l2": 0.0316171795129776,
+      "hf_max_peak": 0.03541666641831398,
+      "fixed_top1_matches": 64,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 8,
+      "graph_sha256": "52654a9b8573d3ece3e89fbfa2890007e4ce8a3a8dc372cb0f9e72d700ea8800",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 520,
+        "120": 3354,
+        "116": 2048,
+        "108": 2048,
+        "172": 32,
+        "170": 114688,
+        "118": 512,
+        "171": 16384,
+        "173": 4096,
+        "110": 250,
+        "111": 1
+      }
+    },
+    "compiled": {
+      "metrics": {
+        "prefill_ms": 589.4537658691406,
+        "decode_ms_per_step": 74.35775756835938,
+        "new_tokens_per_s": 88.33816222279737
+      },
+      "decode_range_ms": [
+        74.32544929750505,
+        74.42576156123992
+      ],
+      "hf_fixed_passed": 60,
+      "hf_fixed_total": 64,
+      "hf_max_l2": 0.0316171795129776,
+      "hf_max_peak": 0.03541666641831398,
+      "fixed_top1_matches": 64,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 8,
+      "graph_sha256": "52654a9b8573d3ece3e89fbfa2890007e4ce8a3a8dc372cb0f9e72d700ea8800",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 520,
+        "120": 3354,
+        "116": 2048,
+        "108": 2048,
+        "172": 32,
+        "170": 114688,
+        "118": 512,
+        "171": 16384,
+        "173": 4096,
+        "110": 250,
+        "111": 1
+      }
+    },
+    "w13": {
+      "metrics": {
+        "prefill_ms": 550.6220779418945,
+        "decode_ms_per_step": 75.18446793094758,
+        "new_tokens_per_s": 88.73697017916437
+      },
+      "decode_range_ms": [
+        75.13405929073211,
+        75.23206403178554
+      ],
+      "hf_fixed_passed": 60,
+      "hf_fixed_total": 64,
+      "hf_max_l2": 0.0316171795129776,
+      "hf_max_peak": 0.03541666641831398,
+      "fixed_top1_matches": 64,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 8,
+      "graph_sha256": "dd645194c3f0be90b6fed87c71461045a44aa166a101ccf1de93e5154301a111",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 520,
+        "120": 3354,
+        "116": 2048,
+        "108": 2048,
+        "172": 32,
+        "174": 256,
+        "118": 512,
+        "171": 16384,
+        "173": 4096,
+        "110": 250,
+        "111": 1
+      }
+    },
+    "w2": {
+      "metrics": {
+        "prefill_ms": 711.4460220336914,
+        "decode_ms_per_step": 104.37077331542969,
+        "new_tokens_per_s": 64.79953623822408
+      },
+      "decode_range_ms": [
+        104.31678722750756,
+        104.42496072092364
+      ],
+      "hf_fixed_passed": 60,
+      "hf_fixed_total": 64,
+      "hf_max_l2": 0.0316171795129776,
+      "hf_max_peak": 0.03541666641831398,
+      "fixed_top1_matches": 64,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 8,
+      "graph_sha256": "c6ed15f678b5ded46bf76b7010f8441c5e942f0b0cc12533b0883fc58712d103",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 520,
+        "120": 3354,
+        "116": 2048,
+        "108": 2048,
+        "172": 32,
+        "170": 114688,
+        "118": 512,
+        "175": 256,
+        "173": 4096,
+        "110": 250,
+        "111": 1
+      }
+    },
+    "both": {
+      "metrics": {
+        "prefill_ms": 671.2930374145508,
+        "decode_ms_per_step": 105.46950334118259,
+        "new_tokens_per_s": 64.90082244198238
+      },
+      "decode_range_ms": [
+        105.42628036006805,
+        105.5124986710087
+      ],
+      "hf_fixed_passed": 60,
+      "hf_fixed_total": 64,
+      "hf_max_l2": 0.0316171795129776,
+      "hf_max_peak": 0.03541666641831398,
+      "fixed_top1_matches": 64,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 8,
+      "graph_sha256": "d2e55913c796ac9438d9eeabd5dea77be6b3c04d773edb8772e42a865cd2a1f8",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 520,
+        "120": 3354,
+        "116": 2048,
+        "108": 2048,
+        "172": 32,
+        "174": 256,
+        "118": 512,
+        "175": 256,
+        "173": 4096,
+        "110": 250,
+        "111": 1
+      }
+    }
+  },
+  "mixtral-b32": {
+    "plain": {
+      "metrics": {
+        "prefill_ms": 1677.212646484375,
+        "decode_ms_per_step": 211.60902700116557,
+        "new_tokens_per_s": 124.23870211679298
+      },
+      "decode_range_ms": [
+        211.47595264065652,
+        211.88114043205016
+      ],
+      "hf_fixed_passed": 240,
+      "hf_fixed_total": 256,
+      "hf_max_l2": 0.03161736577749252,
+      "hf_max_peak": 0.03541666641831398,
+      "fixed_top1_matches": 256,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 32,
+      "graph_sha256": "678479a48510e7cd634c18d61a940275af9797489ec92a9145e2cd6d647e8043",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 2080,
+        "120": 3354,
+        "116": 8192,
+        "108": 2048,
+        "172": 32,
+        "170": 114688,
+        "118": 2048,
+        "171": 16384,
+        "173": 16384,
+        "110": 250,
+        "111": 1
+      }
+    },
+    "compiled": {
+      "metrics": {
+        "prefill_ms": 1686.7176208496094,
+        "decode_ms_per_step": 213.00365128055697,
+        "new_tokens_per_s": 123.4382162763555
+      },
+      "decode_range_ms": [
+        212.92970964985508,
+        213.04273839150704
+      ],
+      "hf_fixed_passed": 240,
+      "hf_fixed_total": 256,
+      "hf_max_l2": 0.03161736577749252,
+      "hf_max_peak": 0.03541666641831398,
+      "fixed_top1_matches": 256,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 32,
+      "graph_sha256": "678479a48510e7cd634c18d61a940275af9797489ec92a9145e2cd6d647e8043",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 2080,
+        "120": 3354,
+        "116": 8192,
+        "108": 2048,
+        "172": 32,
+        "170": 114688,
+        "118": 2048,
+        "171": 16384,
+        "173": 16384,
+        "110": 250,
+        "111": 1
+      }
+    },
+    "w13": {
+      "metrics": {
+        "prefill_ms": 1681.0480041503906,
+        "decode_ms_per_step": 226.52491366478705,
+        "new_tokens_per_s": 117.58816545823734
+      },
+      "decode_range_ms": [
+        226.46002443375127,
+        226.58845864572834
+      ],
+      "hf_fixed_passed": 240,
+      "hf_fixed_total": 256,
+      "hf_max_l2": 0.03161736577749252,
+      "hf_max_peak": 0.03541666641831398,
+      "fixed_top1_matches": 256,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 32,
+      "graph_sha256": "495e5337189290e5ffb6e73e42f4ef11e801eb6865e7a712d6459dd56fa92c1b",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 2080,
+        "120": 3354,
+        "116": 8192,
+        "108": 2048,
+        "172": 32,
+        "174": 256,
+        "118": 2048,
+        "171": 16384,
+        "173": 16384,
+        "110": 250,
+        "111": 1
+      }
+    },
+    "w2": {
+      "metrics": {
+        "prefill_ms": 2105.377899169922,
+        "decode_ms_per_step": 325.03561007591986,
+        "new_tokens_per_s": 84.0281974137614
+      },
+      "decode_range_ms": [
+        324.87939453125,
+        325.23995676348284
+      ],
+      "hf_fixed_passed": 240,
+      "hf_fixed_total": 256,
+      "hf_max_l2": 0.03161736577749252,
+      "hf_max_peak": 0.03541666641831398,
+      "fixed_top1_matches": 256,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 32,
+      "graph_sha256": "8e53fff848c73a7344e9e7e7b94b566e1ca00c1598c89c41a16bf528bdf90358",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 2080,
+        "120": 3354,
+        "116": 8192,
+        "108": 2048,
+        "172": 32,
+        "170": 114688,
+        "118": 2048,
+        "175": 256,
+        "173": 16384,
+        "110": 250,
+        "111": 1
+      }
+    },
+    "both": {
+      "metrics": {
+        "prefill_ms": 2092.936309814453,
+        "decode_ms_per_step": 337.37142156785535,
+        "new_tokens_per_s": 81.54970601036321
+      },
+      "decode_range_ms": [
+        337.26866986674645,
+        337.52396811208416
+      ],
+      "hf_fixed_passed": 240,
+      "hf_fixed_total": 256,
+      "hf_max_l2": 0.03161736577749252,
+      "hf_max_peak": 0.03541666641831398,
+      "fixed_top1_matches": 256,
+      "same_as_plain": {
+        "free": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        },
+        "fixed": {
+          "bitwise": true,
+          "max_abs": 0.0,
+          "max_step_relative_l2": 0.0
+        }
+      },
+      "greedy_equal_to_plain": true,
+      "slot_permutation_bitwise": true,
+      "slot_permutation_max_abs": 0.0,
+      "free_requests_matching_single_ids": 32,
+      "graph_sha256": "4924d367ce3ee4d1b8b58b034a298ac0ad1942ce3605a700c67bd54edce72300",
+      "task_counts": {
+        "0": 1,
+        "10": 1,
+        "101": 1,
+        "119": 2080,
+        "120": 3354,
+        "116": 8192,
+        "108": 2048,
+        "172": 32,
+        "174": 256,
+        "118": 2048,
+        "175": 256,
+        "173": 16384,
+        "110": 250,
+        "111": 1
+      }
+    }
+  }
+}

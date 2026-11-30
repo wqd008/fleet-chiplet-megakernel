@@ -1,6 +1,8 @@
 // Diagnostic JIT only: one buffer per worker on the 304-CU MI300X VF.
 struct MixInterval { uint64_t begin, end; uint32_t task, kind; };
-__device__ MixInterval mix_intervals[304][2048];
+constexpr int mix_capacity = MIX_INTERVAL_CAPACITY;
+extern "C" int mix_interval_capacity() { return mix_capacity; }
+__device__ MixInterval mix_intervals[304][mix_capacity];
 __device__ unsigned mix_counts[304], mix_xcd[304], mix_trace_enabled;
 __device__ uint64_t mix_stamp;
 __global__ void mix_take_stamp() { mix_stamp = __builtin_amdgcn_s_memrealtime(); }

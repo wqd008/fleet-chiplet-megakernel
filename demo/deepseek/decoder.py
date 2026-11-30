@@ -7,11 +7,11 @@ from types import SimpleNamespace
 import mirage as mi
 import torch
 from ffn import BLOCK, dense_ffn, moe_ffn, pack_dense_weights
-from mirage.mpk.single_request import SingleRequestDecoder
+from mirage.mpk.single_request import PagedDecoder
 from safetensors import safe_open
 
 
-class FleetDeepSeek(SingleRequestDecoder):
+class FleetDeepSeek(PagedDecoder):
     def __init__(
         self,
         checkpoint,
@@ -22,6 +22,7 @@ class FleetDeepSeek(SingleRequestDecoder):
         gang_w2=False,
         gang_w13=False,
         inspect_layers=False,
+        batch_size=1,
     ):
         cfg = SimpleNamespace(**json.loads((checkpoint / "config.json").read_text()))
         if (
@@ -38,7 +39,7 @@ class FleetDeepSeek(SingleRequestDecoder):
         if capacity > cfg.max_position_embeddings:
             raise ValueError("request exceeds the supported context")
         self.config = cfg
-        super().__init__(capacity, page_size, chunk_size)
+        super().__init__(capacity, page_size, chunk_size, batch_size=batch_size)
         self.storage = []
         mpk = self.mpk
 
@@ -176,7 +177,7 @@ class FleetDeepSeek(SingleRequestDecoder):
                     cos,
                     sin,
                     attn,
-                    (1, kv, 1),
+                    (batch_size, kv, 1),
                     BLOCK,
                 )
                 mpk.linear_with_residual_layer(

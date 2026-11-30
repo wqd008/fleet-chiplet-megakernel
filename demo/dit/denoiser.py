@@ -1,4 +1,4 @@
-"""Fleet FP32/BF16 DiT-XL/2-256 denoiser for gfx942, using the original DiT state dict."""
+"""Fleet FP32/BF16 DiT-XL/2 denoiser for gfx942, using the original DiT state dict."""
 
 import os
 
@@ -19,7 +19,7 @@ class FleetDiT:
     """Compile a fixed image batch. The returned tensor is reused on each invocation.
 
     With fewer than 28 blocks the output is the final selected block's hidden state.
-    With all blocks it is the [batch, 8, 32, 32] denoiser output in NCHW order.
+    With all blocks it is the [batch, 8, side, side] denoiser output in NCHW order.
     """
 
     def __init__(
@@ -41,6 +41,11 @@ class FleetDiT:
             raise ValueError(
                 "DiT gang projections require USE_GANG=1 before compilation"
             )
+        positions = tuple(state["pos_embed"].shape)
+        if positions not in ((1, 256, 1152), (1, 1024, 1152)):
+            raise ValueError(f"expected DiT-XL/2-256 or -512 position weights, got {positions}")
+        rows = positions[1]
+        side = 32 if rows == 256 else 64
         self.dtype = dtype
         self.batch = batch
         self.runtime = SingleRequestDecoder(1, 1, 1)
@@ -79,8 +84,8 @@ class FleetDiT:
 
         def linear(x, prefix, rows, k, n, gang=False):
             m = 1 if rows == 1 else 16
-            if batch * (rows // m) * (n // min(n, 64)) > 4096:
-                m = 32
+            while batch * (rows // m) * (n // min(n, 64)) > 4096:
+                m *= 2
             params = (m, k, n)
             if prefix == "x_embedder.proj" and dtype == torch.bfloat16:
                 # gfx942 MIOpen patch Conv2d stores before bias: round to
@@ -113,15 +118,15 @@ class FleetDiT:
                 params,
             )
 
-        self.latent = empty((batch, 4, 32, 32))
+        self.latent = empty((batch, 4, side, side))
         self.times = empty((batch,), torch.float32)
         self.labels = empty((batch,), torch.int32)
         latent = attach("latent", self.latent)
         time = attach("timestep", self.times)
         labels = attach("class_id", self.labels)
         one = (batch, 1, 1)
-        tokens = (batch, 256, 1)
-        hidden = (batch, 256, 1152)
+        tokens = (batch, rows, 1)
+        hidden = (batch, rows, 1152)
         t = task("time", one, [(time, IMAGE)], (batch, 1, 256), ROW)
         t = linear(t, "t_embedder.mlp.0", 1, 256, 1152)
         t = task("silu", one, [(t, ROW)], (batch, 1, 1152), ROW)
@@ -137,36 +142,40 @@ class FleetDiT:
             (batch, 1, 1152),
             ROW,
         )
-        x = task("patch", tokens, [(latent, IMAGE)], (batch, 256, 16), ROW)
-        x = linear(x, "x_embedder.proj", 256, 16, 1152)
+        x = task("patch", tokens, [(latent, IMAGE)], (batch, rows, 16), ROW)
+        x = linear(x, "x_embedder.proj", rows, 16, 1152)
         x = task(
             "add_pos",
             tokens,
-            [(x, ROW), (weight("pos_embed", (256, 1152)), (-1, 0, -1))],
+            [(x, ROW), (weight("pos_embed", (rows, 1152)), (-1, 0, -1))],
             hidden,
             ROW,
         )
+        # Larger batches group more queries per task to fit the 4096-block limit.
+        queries = 4
+        while batch * (rows // queries) * 16 > 4096:
+            queries *= 2
         for i in range(layers):
             prefix = f"blocks.{i}."
             mod = linear(c, prefix + "adaLN_modulation.1", 1, 1152, 6912)
             n = task("norm", tokens, [(x, ROW), (mod, IMAGE)], hidden, ROW, (0,))
-            qkv = linear(n, prefix + "attn.qkv", 256, 1152, 3456, gang_qkv)
+            qkv = linear(n, prefix + "attn.qkv", rows, 1152, 3456, gang_qkv)
             attn = task(
                 "attn",
-                (batch, 64, 16),
+                (batch, rows // queries, 16),
                 [(qkv, IMAGE)],
                 hidden,
                 TILE,
                 observe="attention0" if inspect and i == 0 else None,
             )
-            proj = linear(attn, prefix + "attn.proj", 256, 1152, 1152)
+            proj = linear(attn, prefix + "attn.proj", rows, 1152, 1152)
             x = task(
                 "gate", tokens, [(x, ROW), (proj, ROW), (mod, IMAGE)], hidden, ROW, (2,)
             )
             n = task("norm", tokens, [(x, ROW), (mod, IMAGE)], hidden, ROW, (3,))
-            ff = linear(n, prefix + "mlp.fc1", 256, 1152, 4608, gang_mlp)
-            ff = task("gelu", tokens, [(ff, ROW)], (batch, 256, 4608), ROW)
-            ff = linear(ff, prefix + "mlp.fc2", 256, 4608, 1152, gang_mlp)
+            ff = linear(n, prefix + "mlp.fc1", rows, 1152, 4608, gang_mlp)
+            ff = task("gelu", tokens, [(ff, ROW)], (batch, rows, 4608), ROW)
+            ff = linear(ff, prefix + "mlp.fc2", rows, 4608, 1152, gang_mlp)
             x = task(
                 "gate",
                 tokens,
@@ -179,8 +188,8 @@ class FleetDiT:
         if layers == 28:
             mod = linear(c, "final_layer.adaLN_modulation.1", 1, 1152, 2304)
             n = task("norm", tokens, [(x, ROW), (mod, IMAGE)], hidden, ROW, (0,))
-            patches = linear(n, "final_layer.linear", 256, 1152, 32)
-            task("unpatch", tokens, [(patches, ROW)], (batch, 8, 32, 32), IMAGE)
+            patches = linear(n, "final_layer.linear", rows, 1152, 32)
+            task("unpatch", tokens, [(patches, ROW)], (batch, 8, side, side), IMAGE)
         self.output = self.storage[-1]
         self.mpk.compile()
 

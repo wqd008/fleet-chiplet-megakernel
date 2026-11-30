@@ -1,0 +1,65 @@
+{
+  "1": {
+    "batch": 1,
+    "blocks": 28,
+    "image_size": 256,
+    "tokens": 256,
+    "dtype": "bfloat16",
+    "policy": "both",
+    "gang_support": true,
+    "gang_qkv": true,
+    "gang_mlp": true,
+    "checkpoint_sha256": "9ec1876e4c03471bca126663a30e2d1b20610b6d2f87850a39a36f25cc685521",
+    "gpu": "AMD Instinct MI300X VF",
+    "torch": "2.12.0+rocm7.14.0",
+    "hip": "7.14.60850",
+    "workers": 296,
+    "launch_ms": [
+      41.87068176269531,
+      42.00699234008789,
+      41.98883056640625,
+      41.84618377685547,
+      41.961647033691406,
+      42.17393112182617,
+      41.61726379394531
+    ],
+    "median_ms": 41.961647033691406,
+    "archived_output_bitwise_equal": true,
+    "bitwise_vs_previous_256": {
+      "fixed": true,
+      "step2_0": true,
+      "step2_1": true
+    }
+  },
+  "4": {
+    "batch": 4,
+    "blocks": 28,
+    "image_size": 256,
+    "tokens": 256,
+    "dtype": "bfloat16",
+    "policy": "both",
+    "gang_support": true,
+    "gang_qkv": true,
+    "gang_mlp": true,
+    "checkpoint_sha256": "9ec1876e4c03471bca126663a30e2d1b20610b6d2f87850a39a36f25cc685521",
+    "gpu": "AMD Instinct MI300X VF",
+    "torch": "2.12.0+rocm7.14.0",
+    "hip": "7.14.60850",
+    "workers": 296,
+    "launch_ms": [
+      139.40309143066406,
+      137.11932373046875,
+      138.7198028564453,
+      139.05322265625,
+      137.9081268310547,
+      140.27618408203125,
+      138.60406494140625
+    ],
+    "median_ms": 138.7198028564453,
+    "archived_output_bitwise_equal": true,
+    "bitwise_vs_previous_256": {
+      "fixed": true,
+      "step2_0": true
+    }
+  }
+}
