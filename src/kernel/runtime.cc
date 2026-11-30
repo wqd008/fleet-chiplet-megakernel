@@ -706,7 +706,7 @@ TaskGraphResult print_task_graph(
   code.e("#include <vector>");
   code.e("#include <thread>");
   code.e("#include <unistd.h>");
-  // Each DiT projection has eight consecutive 32-token stripe descriptors.
+  // Each DiT projection has eight consecutive token-stripe descriptors.
   // Publish their starts so pre-dispatch can assign stripe x to physical XCD x.
   std::string dit_groups;
   for (size_t i = 0; i < all_tasks.size(); ++i) {

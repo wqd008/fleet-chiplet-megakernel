@@ -26,6 +26,7 @@ def capture_forward(fleet, x, t, y):
     if not torch.equal(actual, expected):
         raise ValueError("worker probe changed output")
     graph = json.loads(Path("permanent_output_dir/task_graph.json").read_bytes())
+    token_count = (fleet.latent.shape[-1] // 2) ** 2
     names, mapping = [], {}
     layer = -1
     ids, stripes = [], []
@@ -56,8 +57,8 @@ def capture_forward(fleet, x, t, y):
             # FullTaskDesc serializes byte offsets and element strides.
             width = output["strides"][1]
             stripe = (
-                output["offset"] // (fleet.output.element_size() * width) % 256
-            ) // 32
+                output["offset"] // (fleet.output.element_size() * width) % token_count
+            ) // (token_count // 8)
         stripes.append(stripe)
     np.savez_compressed(
         "trace-nodes.npz",
@@ -76,7 +77,7 @@ def capture_forward(fleet, x, t, y):
             raise ValueError("duplicate ordinary descriptor")
         node_idx = np.asarray(ids)[task]
         xcd = d["xcd"][keep]
-        # One descriptor per 32-token stripe, broadcast to workers on its
+        # One descriptor per token stripe, broadcast to workers on its
         # physical XCD. The host emits the eight stripes in ascending order.
         population = np.bincount(capture.xcd[: fleet.mpk.num_workers], minlength=8)
         for node in np.unique(node_idx[gang]):

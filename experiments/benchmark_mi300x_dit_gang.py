@@ -27,6 +27,7 @@ def main():
         help="archived b1-bf16 or b4-bf16 directory",
     )
     p.add_argument("--policy", choices=POLICIES, required=True)
+    p.add_argument("--alternate", choices=("trajectory", "last-patch"), default="trajectory")
     probes = p.add_mutually_exclusive_group()
     probes.add_argument("--trace", action="store_true")
     probes.add_argument("--dispatch", action="store_true")
@@ -41,6 +42,8 @@ def main():
         p.error("expected a full BF16 baseline; traces support batch 1")
     with args.checkpoint.open("rb") as f:
         assert hashlib.file_digest(f, "sha256").hexdigest() == meta["checkpoint_sha256"]
+    if args.alternate == "last-patch" and not meta["passed"]:
+        p.error("the forward-only reference must pass the PyTorch checks")
     qkv = args.policy in ("qkv", "both")
     mlp = args.policy in ("mlp", "both")
     os.environ["USE_GANG"] = str(int(args.policy != "plain"))
@@ -48,19 +51,24 @@ def main():
     model = FleetDiT(state, batch, 28, dtype=torch.bfloat16, gang_qkv=qkv, gang_mlp=mlp)
     del state
     data = load_file(args.baseline / "forward.safetensors", device="cuda:0")
-    traj = load_file(args.baseline / "trajectory.safetensors", device="cuda:0")
     z, t, y = (data[k] for k in ("latent", "timestep", "class_id"))
     expected = data["fleet_output"]
     # Alternate inputs exercise conditional/null paths and output-buffer reuse.
     # Save outputs outside timing: cross-policy comparisons use a fresh plain run.
-    sampled_z = traj["official"][0]
-    half = sampled_z[: len(sampled_z) // 2]
-    sample = torch.cat([half, half])
     cases = [("fixed", z, t, y)]
-    for idx, (zz, yy) in enumerate(
-        zip(sample.split(batch), traj["labels"].split(batch), strict=True)
-    ):
-        cases.append((f"step2_{idx}", zz, torch.full_like(yy, 856), yy))
+    if args.alternate == "last-patch":
+        changed = z.clone()
+        changed[:, :, -2:, -2:] += 1.0
+        cases.append(("last_patch", changed, t, y))
+    else:
+        traj = load_file(args.baseline / "trajectory.safetensors", device="cuda:0")
+        sampled_z = traj["official"][0]
+        half = sampled_z[: len(sampled_z) // 2]
+        sample = torch.cat([half, half])
+        for idx, (zz, yy) in enumerate(
+            zip(sample.split(batch), traj["labels"].split(batch), strict=True)
+        ):
+            cases.append((f"step2_{idx}", zz, torch.full_like(yy, 856), yy))
     outputs = {}
     for name, xx, tt, yy in cases:
         out = model(xx, tt, yy).clone()
@@ -87,6 +95,8 @@ def main():
     result = {
         "batch": batch,
         "blocks": 28,
+        "image_size": z.shape[-1] * 8,
+        "tokens": (z.shape[-1] // 2) ** 2,
         "dtype": "bfloat16",
         "policy": args.policy,
         "gang_support": args.policy != "plain",

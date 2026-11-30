@@ -131,6 +131,7 @@ def main():
     parser.add_argument("--official", type=Path, required=True)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--batch", type=int, choices=(1, 4), default=1)
+    parser.add_argument("--image-size", type=int, choices=(256, 512), default=256)
     parser.add_argument("--layers", type=int, choices=(1, 28), default=28)
     parser.add_argument("--dtype", choices=("float32", "bfloat16"), default="float32")
     parser.add_argument("--sample-steps", type=int, default=0)
@@ -158,8 +159,11 @@ def main():
     with args.checkpoint.open("rb") as stream:
         checksum = hashlib.file_digest(stream, "sha256").hexdigest()
     state = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
+    side = args.image_size // 8
+    if tuple(state["pos_embed"].shape) != (1, (side // 2) ** 2, 1152):
+        parser.error("checkpoint position embeddings do not match --image-size")
     with torch.device("meta"):
-        ref = DiT_XL_2(input_size=32)
+        ref = DiT_XL_2(input_size=side)
     ref.load_state_dict(state, strict=True, assign=True)
     ref = ref.to(device="cuda", dtype=dtype).eval()
     if bf16:
@@ -169,7 +173,7 @@ def main():
         )
     print("Building graph", args.batch, args.layers, flush=True)
     fleet = FleetDiT(state, args.batch, args.layers, inspect=True, dtype=dtype)
-    x = torch.randn(args.batch, 4, 32, 32, device="cuda")
+    x = torch.randn(args.batch, 4, side, side, device="cuda")
     t = torch.tensor([724, 415, 103, 999][: args.batch], device="cuda")
     y = torch.tensor([207, 360, 1000, 1000][: args.batch], device="cuda")
     captures = {}
@@ -250,6 +254,8 @@ def main():
     )
     result = {
         "batch": args.batch,
+        "image_size": args.image_size,
+        "tokens": (side // 2) ** 2,
         "blocks": args.layers,
         "dtype": args.dtype,
         "sampler_tolerance": sampler_tolerance,

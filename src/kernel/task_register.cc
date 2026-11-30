@@ -3813,6 +3813,21 @@ int TaskRegister::register_dit_task(std::string const &name,
   for (int param : params) {
     call += "," + std::to_string(param);
   }
+  if (name == "dit_gang_linear" || name == "dit_attn") {
+    int tokens = output->dtensor.dim[1];
+    assert(tokens == 256 || tokens == 1024);
+    call += "," + std::to_string(tokens);
+    if (name == "dit_attn") {
+      assert(tokens % bg.grid_dim.y == 0);
+      call += "," + std::to_string(tokens / bg.grid_dim.y);
+    }
+  }
+  if (name == "dit_patch" || name == "dit_unpatch") {
+    auto input = static_cast<tb::TBInputOp *>(bg.operators.front());
+    int side = (name == "dit_patch" ? input : output)->dtensor.dim[2];
+    assert(side == 32 || side == 64);
+    call += "," + std::to_string(side);
+  }
   call += ">(";
   for (int i = 0; i < sig.first; ++i) {
     call += "task_desc->input_ptrs[" + std::to_string(i) + "],";
@@ -3825,7 +3840,7 @@ int TaskRegister::register_dit_task(std::string const &name,
     call += ",task_desc->task_metadata.kv_idx";
   }
   if (name == "dit_gang_linear") {
-    assert((params[0] == 16 || params[0] == 32) && params[2] % 64 == 0);
+    assert(params[0] >= 16 && params[0] % 16 == 0 && params[2] % 64 == 0);
     return register_task_variant(TASK_GANG_DIT_LINEAR_MI300, call + ",tile_idx);");
   }
   return register_task_variant(TASK_DIT_MI300, call + ");");

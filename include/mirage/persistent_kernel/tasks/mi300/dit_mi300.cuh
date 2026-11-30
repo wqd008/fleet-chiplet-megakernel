@@ -1,6 +1,6 @@
 #pragma once
 
-// Fixed DiT-XL/2-256 tiles. Each task runs on one 256-thread worker (four
+// DiT-XL/2 tiles. Each task runs on one 256-thread worker (four
 // wave64s).
 namespace kernel {
 namespace dit_detail {
@@ -58,7 +58,7 @@ __device__ __forceinline__ void
       }
     }
   } else {
-    static_assert((M == 16 || M == 32) && K % 4 == 0 && tile % 16 == 0);
+    static_assert((M >= 16 && M % 16 == 0) && K % 4 == 0 && tile % 16 == 0);
     int lane = i % 64, wave = i / 64;
     if (wave * 16 >= tile) {
       return;
@@ -104,34 +104,36 @@ __device__ __forceinline__ void
   }
 }
 
-// Shard pointers start at token 32*x of image zero. Preserve the original
+// Shard pointers start at token (Tokens/8)*x of image zero. Preserve the original
 // image stride and invoke precisely the ordinary M x 64 tile (including bias).
-template <typename T, int M, int K, int N>
+template <typename T, int M, int K, int N, int Tokens = 256>
 __device__ __forceinline__ void dit_gang_linear(
     void const *ap, void const *wp, void const *bp, void *op, int tile) {
   int col = (tile % (N / 64)) * 64;
   int row_tile = tile / (N / 64);
-  int row = (row_tile / (32 / M)) * 256 + (row_tile % (32 / M)) * M;
+  constexpr int tiles_per_stripe = Tokens / 8 / M;
+  static_assert(Tokens % (8 * M) == 0);
+  int row = (row_tile / tiles_per_stripe) * Tokens + (row_tile % tiles_per_stripe) * M;
   dit_linear<T, M, K, N>((T const *)ap + row * K,
                          (T const *)wp + col * K,
                          (T const *)bp + col,
                          (T *)op + row * N + col);
 }
 
-template <typename T>
+template <typename T, int Side = 32>
 __device__ __forceinline__ void dit_patch(void const *ip, void *op, int p) {
   int i = threadIdx.x;
   if (i < 16) {
     ((T *)op)[i] =
-        ((T const *)ip)[(i / 4) * 1024 + (p / 16 * 2 + (i % 4) / 2) * 32 +
-                        p % 16 * 2 + i % 2];
+        ((T const *)ip)[(i / 4) * Side * Side + (p / (Side / 2) * 2 + (i % 4) / 2) * Side +
+                        p % (Side / 2) * 2 + i % 2];
   }
 }
-template <typename T>
+template <typename T, int Side = 32>
 __device__ __forceinline__ void dit_unpatch(void const *ip, void *op, int p) {
   int i = threadIdx.x;
   if (i < 32) {
-    ((T *)op)[(i % 8) * 1024 + (p / 16 * 2 + i / 16) * 32 + p % 16 * 2 +
+    ((T *)op)[(i % 8) * Side * Side + (p / (Side / 2) * 2 + i / 16) * Side + p % (Side / 2) * 2 +
               (i / 8) % 2] = ((T const *)ip)[i];
   }
 }
@@ -204,7 +206,7 @@ __device__ __forceinline__ void dit_gelu(void const *ip, void *op) {
         0.5f * x * (1 + tanhf(0.7978845608f * (x + 0.044715f * x * x * x)));
   }
 }
-template <typename T>
+template <typename T, int Tokens = 256, int Queries = 4>
 __device__ __forceinline__ void
     dit_attn(void const *ip, void *op, int group, int head) {
   // The input view contains one image, with full Q,K,V concatenated on each
@@ -212,71 +214,85 @@ __device__ __forceinline__ void
   auto in = (T const *)ip + head * 72;
   __shared__ float tmp[256], prob[256];
   int k = threadIdx.x;
-  for (int row = 0; row < 4; ++row) {
-    int q = 4 * group + row;
-    float s = 0;
-    for (int d = 0; d < 72; ++d) {
-      s = fmaf(in[q * 3456 + d], in[k * 3456 + 1152 + d], s);
-    }
-    s *= 0.117851130197758f;
-    if constexpr (sizeof(T) == 2) {
-      // One wave covers a 64-key FlashAttention tile. Keep its denominator
-      // in FP32, and round the unnormalized probabilities entering P @ V.
-      __shared__ float prefix_max[4], rescale[4];
-      int wave = k / 64, lane = k % 64;
-      float m = s;
-      for (int d = 32; d; d /= 2) {
-        m = fmaxf(m, __shfl_xor(m, d, 64));
+  for (int row = 0; row < Queries; ++row) {
+    int q = Queries * group + row;
+    float accumulated = 0, denominator = 0;
+    float previous_max = -INFINITY;
+    for (int base = 0; base < Tokens; base += 256) {
+      float s = 0;
+      for (int d = 0; d < 72; ++d) {
+        s = fmaf(in[q * 3456 + d], in[(base + k) * 3456 + 1152 + d], s);
       }
-      if (lane == 0) {
-        tmp[wave] = m;
-      }
-      __syncthreads();
-      if (k == 0) {
-        float running = tmp[0];
-        for (int tile = 0; tile < 4; ++tile) {
-          float next = fmaxf(running, tmp[tile]);
-          rescale[tile] = expf(running - next);
-          prefix_max[tile] = next;
-          running = next;
+      s *= 0.117851130197758f;
+      if constexpr (sizeof(T) == 2) {
+        // One wave covers a 64-key FlashAttention tile. Keep its denominator
+        // in FP32, and round the unnormalized probabilities entering P @ V.
+        __shared__ float prefix_max[4], rescale[4];
+        int wave = k / 64, lane = k % 64;
+        float m = s;
+        for (int d = 32; d; d /= 2) {
+          m = fmaxf(m, __shfl_xor(m, d, 64));
         }
-      }
-      __syncthreads();
-      float e = expf(s - prefix_max[wave]);
-      prob[k] = dit_detail::stored<T>(e);
-      for (int d = 32; d; d /= 2) {
-        e += __shfl_down(e, d, 64);
-      }
-      if (lane == 0) {
-        tmp[wave] = e;
-      }
-      __syncthreads();
-      if (k < 72) {
-        float v = 0, denominator = 0;
-        // Unrolling all 256 value loads exhausts VGPRs in the persistent worker.
-#pragma clang loop unroll(disable)
-        for (int tile = 0; tile < 4; ++tile) {
-          v *= rescale[tile];
-          denominator = fmaf(denominator, rescale[tile], tmp[tile]);
-#pragma clang loop unroll(disable)
-          for (int j = tile * 64; j < (tile + 1) * 64; ++j) {
-            v = fmaf(prob[j], in[j * 3456 + 2304 + k], v);
+        if (lane == 0) {
+          tmp[wave] = m;
+        }
+        __syncthreads();
+        if (k == 0) {
+          float running = base == 0 ? tmp[0] : previous_max;
+          for (int tile = 0; tile < 4; ++tile) {
+            float next = fmaxf(running, tmp[tile]);
+            rescale[tile] = expf(running - next);
+            prefix_max[tile] = next;
+            running = next;
           }
+          previous_max = running;
         }
-        ((T *)op)[row * 1152 + k] = v / denominator;
+        __syncthreads();
+        float e = expf(s - prefix_max[wave]);
+        prob[k] = dit_detail::stored<T>(e);
+        for (int d = 32; d; d /= 2) {
+          e += __shfl_down(e, d, 64);
+        }
+        if (lane == 0) {
+          tmp[wave] = e;
+        }
+        __syncthreads();
+        if (k < 72) {
+          float v = accumulated;
+          // Unrolling all 256 value loads exhausts VGPRs in the persistent worker.
+#pragma clang loop unroll(disable)
+          for (int tile = 0; tile < 4; ++tile) {
+            v *= rescale[tile];
+            denominator = fmaf(denominator, rescale[tile], tmp[tile]);
+#pragma clang loop unroll(disable)
+            for (int j = tile * 64; j < (tile + 1) * 64; ++j) {
+              v = fmaf(prob[j], in[(base + j) * 3456 + 2304 + k], v);
+            }
+          }
+          accumulated = v;
+        }
+      } else {
+        float maximum = fmaxf(previous_max, dit_detail::reduce(s, tmp, true));
+        float scale = expf(previous_max - maximum);
+        previous_max = maximum;
+        float e = expf(s - maximum);
+        float total = dit_detail::reduce(e, tmp);
+        denominator = fmaf(denominator, scale, total);
+        prob[k] = Tokens == 256 ? e / total : e;
+        __syncthreads();
+        if (k < 72) {
+          float v = accumulated * scale;
+          for (int j = 0; j < 256; ++j) {
+            v = fmaf(prob[j], in[(base + j) * 3456 + 2304 + k], v);
+          }
+          accumulated = v;
+        }
       }
-    } else {
-      float e = expf(s - dit_detail::reduce(s, tmp, true));
-      float total = dit_detail::reduce(e, tmp);
-      prob[k] = e / total;
       __syncthreads();
-      if (k < 72) {
-        float v = 0;
-        for (int j = 0; j < 256; ++j) {
-          v = fmaf(prob[j], in[j * 3456 + 2304 + k], v);
-        }
-        ((T *)op)[row * 1152 + k] = v;
-      }
+    }
+    if (k < 72) {
+      ((T *)op)[row * 1152 + k] = sizeof(T) == 4 && Tokens == 256
+          ? accumulated : accumulated / denominator;
     }
     __syncthreads();
   }

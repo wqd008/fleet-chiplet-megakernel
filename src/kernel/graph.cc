@@ -846,8 +846,10 @@ void Graph::register_task(char const *task_type, std::vector<int> params) {
     if (gang) {
       assert(bg.grid_dim.x == 8 && bg.grid_dim.y == 1 && bg.grid_dim.z == 1);
       auto output = static_cast<threadblock::TBInputOp *>(bg.operators.back());
+      int stripe = output->dtensor.dim[1] / 8;
+      assert(output->dtensor.dim[1] % 8 == 0 && stripe % params[0] == 0);
       gang_task_tiles_per_xcd[op] =
-          output->dtensor.dim[0] * (32 / params[0]) * (params[2] / 64);
+          output->dtensor.dim[0] * (stripe / params[0]) * (params[2] / 64);
     }
   } else if (name == "residual_add_mi300") {
     int variant_id = task_register->register_residual_add_mi300_task(customized->bgraph);
